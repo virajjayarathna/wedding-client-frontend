@@ -53,12 +53,8 @@ export interface WeddingInfo {
   venueAddress?: string | null;
   venueMapsUrl?: string | null;
   rsvpDeadline?: string | null;
-  bridePhone?: string | null;
-  groomPhone?: string | null;
   brideFatherName?: string | null;
-  brideFatherPhone?: string | null;
   groomFatherName?: string | null;
-  groomFatherPhone?: string | null;
   timeline: TimelineEvent[];
   musicUrl?: string | null;
   musicType?: MusicType | null;
