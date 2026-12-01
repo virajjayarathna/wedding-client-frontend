@@ -26,8 +26,12 @@ export function backendFetch(path: string, { clientIp, headers, signal, ...init 
   });
 }
 
-/** Guest tokens are base64url (new) or cuid (legacy). Anything else never reaches the API. */
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
+/**
+ * Guest tokens are base64url (new) or cuid (legacy); the admin preview link
+ * uses the wedding slug instead, which the backend allows down to 2 chars
+ * (`upsertWeddingSchema.weddingSlug`). Anything else never reaches the API.
+ */
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{2,128}$/;
 
 export function isPlausibleToken(token: string): boolean {
   return TOKEN_PATTERN.test(token);
