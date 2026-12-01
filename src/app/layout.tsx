@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Toaster } from 'sonner';
 import { env } from '@/lib/env.server';
 import { fontVariables } from './fonts';
+import { Providers } from './providers';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -37,8 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body>
-        {children}
-        <Toaster position="bottom-center" richColors closeButton />
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

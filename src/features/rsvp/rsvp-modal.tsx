@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import type { GuestDetails, WeddingInfo } from '@/domain/invite';
 import type { RsvpRequest } from '@/domain/rsvp';
+import { userMessage } from '@/lib/api-error';
+import { useSubmitRsvp } from './hooks';
 
 interface RsvpModalProps {
   isOpen: boolean;
@@ -16,18 +18,6 @@ interface RsvpModalProps {
   guest: GuestDetails;
 }
 
-async function submitRsvp(token: string, body: RsvpRequest): Promise<void> {
-  const res = await fetch(`/api/invite/${encodeURIComponent(token)}/rsvp`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const data: unknown = await res.json().catch(() => null);
-    const message = (data as { message?: unknown } | null)?.message;
-    throw new Error(typeof message === 'string' ? message : 'Could not send your RSVP. Please try again.');
-  }
-}
 
 export default function RsvpModal({
   isOpen, onClose, token, wedding, guest,
@@ -36,7 +26,7 @@ export default function RsvpModal({
   const [attendants, setAttendants] = useState(guest.attendingCount ?? 1);
   const [dietary, setDietary] = useState(guest.dietaryNotes ?? '');
   const [notes, setNotes] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const { mutateAsync, isPending: submitting } = useSubmitRsvp(token);
 
   const deadlinePassed = !!wedding.rsvpDeadline && new Date() > new Date(wedding.rsvpDeadline);
 
@@ -45,9 +35,8 @@ export default function RsvpModal({
     if (deadlinePassed) return toast.error('The RSVP deadline has passed.');
     if (!rsvpStatus) return toast.error('Please select your attendance status');
     
-    setSubmitting(true);
     try {
-      await submitRsvp(token, {
+      await mutateAsync({
         rsvpStatus,
         attendingCount: rsvpStatus === 'ATTENDING' ? attendants : undefined,
         dietaryNotes: dietary.trim() || undefined,
@@ -75,9 +64,7 @@ export default function RsvpModal({
       }
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not send your RSVP. Please try again.');
-    } finally {
-      setSubmitting(false);
+      toast.error(userMessage(err));
     }
   };
 

@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import type { InvitePayload } from '@/domain/invite';
+import { useEffect, useRef } from 'react';
 import { toSpotifyEmbedUrl } from '@/features/music/spotify';
 import { guestContacts, guestDisplayName } from '@/features/invite/model';
+import { useInvite } from '@/features/invite/queries';
+import { useInviteUiStore } from '@/stores/invite-ui-store';
 import ParticleCanvas from '@/components/effects/particle-canvas';
 import EnvelopeWelcome from '@/features/envelope/envelope-welcome';
 import HeroSection from '@/features/invitation/hero-section';
@@ -17,16 +18,17 @@ import Footer from '@/features/invitation/invite-footer';
 import FloatingNav from '@/components/layout/floating-nav';
 import RsvpModal from '@/features/rsvp/rsvp-modal';
 
-interface InviteViewProps {
-  token: string;
-  invite: InvitePayload;
-}
+export function InviteView({ token }: { token: string }) {
+  const { wedding, guest } = useInvite(token);
+  const isEnvelopeOpen = useInviteUiStore((s) => s.envelopeOpened);
+  const openEnvelope = useInviteUiStore((s) => s.openEnvelope);
+  const isRsvpModalOpen = useInviteUiStore((s) => s.rsvpOpen);
+  const setIsRsvpModalOpen = useInviteUiStore((s) => s.setRsvpOpen);
+  const isPlaying = useInviteUiStore((s) => s.musicPlaying);
+  const setIsPlaying = useInviteUiStore((s) => s.setMusicPlaying);
 
-export function InviteView({ token, invite }: InviteViewProps) {
-  const { wedding, guest } = invite;
-  const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
-  const [isRsvpModalOpen, setIsRsvpModalOpen] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
+  // A different invite (or a revisit) starts from the closed envelope.
+  useEffect(() => () => useInviteUiStore.getState().reset(), [token]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const guestName = guestDisplayName(guest);
@@ -59,7 +61,7 @@ export function InviteView({ token, invite }: InviteViewProps) {
       {uploadedAudioUrl && <audio ref={audioRef} src={uploadedAudioUrl} loop preload="none" />}
 
       {!isEnvelopeOpen && (
-        <EnvelopeWelcome guestName={guestName} onOpen={handleStartInteraction} onSequenceComplete={() => setIsEnvelopeOpen(true)} />
+        <EnvelopeWelcome guestName={guestName} onOpen={handleStartInteraction} onSequenceComplete={openEnvelope} />
       )}
 
       {isEnvelopeOpen && (
