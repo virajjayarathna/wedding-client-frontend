@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, Send } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import api, { getErrorMessage } from '@/lib/api';
 import type { RsvpStatus } from '@/lib/types';

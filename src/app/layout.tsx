@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from 'sonner';
 import './globals.css';
 
 /**
@@ -39,18 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         {children}
-        <Toaster
-          position="bottom-center"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: '#333230',
-              color: '#fff',
-              borderRadius: '8px',
-              fontSize: '14px',
-            },
-          }}
-        />
+        <Toaster position="bottom-center" richColors />
       </body>
     </html>
   );

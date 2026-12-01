@@ -47,7 +47,7 @@ export default function InviteClient() {
       setLoading(false);
       return;
     }
-    api.get(`/invite/${token}`)
+    api.get<{ data: InvitePayload }>(`/invite/${token}`)
       .then(res => {
         setData(res.data.data);
       })
