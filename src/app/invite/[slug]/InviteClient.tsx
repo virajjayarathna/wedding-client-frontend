@@ -6,6 +6,7 @@ import { Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api, { getErrorMessage, API_URL } from '@/lib/api';
 import type { InvitePayload } from '@/lib/types';
+import { toSpotifyEmbedUrl } from '@/lib/spotify';
 
 // Components
 import ParticleCanvas from '@/components/ui/ParticleCanvas';
@@ -119,15 +120,21 @@ export default function InviteClient() {
     (c): c is { id: string; name: string; phone: string } => !!c
   );
 
+  // Spotify can't be played through our own <audio> tag — it's an embedded
+  // iframe with its own player — so the two music modes render completely
+  // differently, and the custom mute/play toggle below only applies to UPLOAD.
+  const spotifyEmbedUrl = wedding.musicType === 'SPOTIFY' && wedding.musicUrl ? toSpotifyEmbedUrl(wedding.musicUrl) : null;
+  const hasUploadedAudio = wedding.musicType !== 'SPOTIFY' && !!wedding.musicUrl;
+
   return (
     <main className="min-h-screen bg-ivory text-charcoal font-sans relative">
-      {/* Background Audio */}
-      {wedding.musicUrl && (
-        <audio 
-          ref={audioRef} 
-          src={wedding.musicUrl} 
-          loop 
-          autoPlay={false} 
+      {/* Background Audio (self-hosted MP3) */}
+      {hasUploadedAudio && (
+        <audio
+          ref={audioRef}
+          src={wedding.musicUrl!}
+          loop
+          autoPlay={false}
         />
       )}
 
@@ -171,14 +178,30 @@ export default function InviteClient() {
           )}
 
           <ContactSection contacts={contacts} />
-          
+
           <Footer brideName={wedding.brideName} groomName={wedding.groomName} ceremonyType={wedding.ceremonyType} />
 
+          {/* Spotify mini-player — has its own play/pause, so it sits above the
+              floating nav instead of being wired into the mute toggle. */}
+          {spotifyEmbedUrl && (
+            <div className="fixed bottom-24 left-1/2 z-40 w-[90%] max-w-sm -translate-x-1/2 overflow-hidden rounded-xl shadow-lg">
+              <iframe
+                src={spotifyEmbedUrl}
+                width="100%"
+                height="80"
+                frameBorder="0"
+                allow="autoplay; encrypted-media"
+                loading="lazy"
+                title="Spotify player"
+              />
+            </div>
+          )}
+
           {/* Floating Navigation */}
-          <FloatingNav 
+          <FloatingNav
             onRsvpClick={() => setIsRsvpModalOpen(true)}
             pdfUrl={`${API_URL}/invite/${token}/pdf`}
-            onToggleMusic={wedding.musicUrl ? toggleAudio : undefined}
+            onToggleMusic={hasUploadedAudio ? toggleAudio : undefined}
             isPlaying={isPlaying}
           />
         </>
