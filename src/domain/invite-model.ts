@@ -25,7 +25,28 @@ export function guestDisplayName(guest: Pick<GuestDetails, 'title' | 'firstName'
     guest.title === 'FAMILY'
       ? `${title} ${guest.lastName} Family`
       : [title, guest.firstName, guest.lastName].filter(Boolean).join(' ');
-  return (guest.isFamily ? `${base} and Family` : base).replace(/\s+/g, ' ').trim();
+  // "The Perera Family" already names the whole family.
+  const withFamily = guest.isFamily && guest.title !== 'FAMILY' ? `${base} and Family` : base;
+  return withFamily.replace(/\s+/g, ' ').trim();
+}
+
+const HONORIFIC = /^(mr|mrs|ms|miss|dr|prof|rev|hon|brig|maj|col|capt|gen|lt)\.?\s+/i;
+
+/**
+ * "Mr. & Mrs. Nimal Perera" for a parent named on the card. Admins type the
+ * father's name with or without a title: "Nimal Perera", "Mr. Nimal Perera"
+ * and "Dr. Nimal Perera" become "Mr. & Mrs. Nimal Perera" / "Dr. & Mrs.
+ * Nimal Perera" — never "Mr. & Mrs. Mr. …".
+ */
+export function parentsLine(fatherName: string): string {
+  const name = fatherName.trim();
+  const match = HONORIFIC.exec(name);
+  if (!match) return `Mr. & Mrs. ${name}`;
+  const rest = name.slice(match[0].length);
+  const title = match[1] ?? '';
+  if (/^(mr|mrs|ms|miss)$/i.test(title)) return `Mr. & Mrs. ${rest}`;
+  const pretty = title.charAt(0).toUpperCase() + title.slice(1).toLowerCase();
+  return `${pretty}. & Mrs. ${rest}`;
 }
 
 /** Homecoming cards are the groom's side: groom first. Weddings: bride first. */

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { buildFaces, buildSpreads, FaceContent, type BookCopy } from './pages';
 import { useSpreadNav } from './use-spread-nav';
+import { SectionHeading } from '@/components/layout/section-heading';
 import styles from './book.module.css';
 
 /**
@@ -46,19 +47,7 @@ export default function Book({ images, copy }: BookProps) {
 
   return (
     <div className={styles.wrap}>
-      <motion.div
-        className={styles.heading}
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.8 }}
-      >
-        <h2 className="font-serif text-3xl md:text-4xl text-charcoal">Gallery</h2>
-        <div className="w-16 h-[1px] bg-gold/50 mx-auto my-3" />
-        <p className="font-sans text-charcoal/60 uppercase tracking-[4px] text-[10px]">
-          Our memories
-        </p>
-      </motion.div>
+      <SectionHeading eyebrow="Our memories" title="Gallery" className={styles.heading} />
 
       <div
         className={styles.stage}

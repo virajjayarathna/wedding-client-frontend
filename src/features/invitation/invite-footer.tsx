@@ -1,29 +1,16 @@
-'use client';
+import type { WeddingInfo } from '@/domain/invite';
+import { coupleNames } from '@/domain/invite-model';
+import { formatDate } from '@/lib/format';
 
-import type { CeremonyType } from '@/domain/invite';
-
-interface FooterProps {
-  brideName: string;
-  groomName: string;
-  ceremonyType?: CeremonyType | null;
-}
-
-export default function Footer({ brideName, groomName, ceremonyType }: FooterProps) {
-  // Home-coming cards are sent from the groom's side, so the couple reads
-  // groom-first there instead of the default bride-first order.
-  const isHomeComing = ceremonyType === 'HOME_COMING';
-  const firstName = isHomeComing ? groomName : brideName;
-  const secondName = isHomeComing ? brideName : groomName;
-
+export function InviteFooter({ wedding }: { wedding: WeddingInfo }) {
+  const [first, second] = coupleNames(wedding);
   return (
-    <footer className="py-12 px-6 text-center bg-charcoal text-ivory relative z-10 border-t border-gold-light/20 pb-32 md:pb-24">
-      <div className="w-12 h-[1px] bg-gold/30 mx-auto mb-6" />
-      <p className="font-sans text-[10px] md:text-xs tracking-[3px] uppercase text-ivory/60">
-        Made with love for
+    <footer className="paper-texture bg-surface px-6 pb-36 pt-20 text-center">
+      <p className="eyebrow">With love</p>
+      <p className="mt-4 display-script text-5xl text-foreground sm:text-6xl">
+        {first} <span className="font-heading text-[0.45em] italic text-primary-ink">&amp;</span> {second}
       </p>
-      <h3 className="font-serif text-2xl text-gold mt-4 font-light">
-        {firstName} &amp; {secondName}
-      </h3>
+      <p className="mt-4 text-sm tracking-[0.2em] text-muted-foreground">{formatDate(wedding.weddingDate)}</p>
     </footer>
   );
 }

@@ -1,111 +1,94 @@
-'use client';
-
 import type { WeddingInfo } from '@/domain/invite';
-import { motion } from 'framer-motion';
+import { coupleNames, parentsLine } from '@/domain/invite-model';
+import { MediaImage } from '@/components/media/media-image';
+import { Ornament } from '@/components/layout/ornament';
+import { Reveal } from '@/components/layout/reveal';
+import { formatLongDate, formatTime } from '@/lib/format';
 
 interface InvitationCardProps {
   wedding: WeddingInfo;
   guestName: string;
 }
 
-export default function InvitationCard({ wedding, guestName }: InvitationCardProps) {
-  // Read the resolved theme rather than the raw record. The invite page emits
-  // --gold / --gold-light for the couple's palette, so the card's rules and
-  // monogram stay in step with the rest of the page even when the wedding has
-  // no explicit primaryColor saved.
-  const primaryColor = 'var(--gold)';
-  const accentColor = 'var(--gold-light)';
-  // The card's body copy is set in the theme's heading face, not a hard-coded
-  // Playfair — swapping the heading font has to carry through here or the
-  // invitation reads as a different design from the sections around it.
-  const formalFont = 'var(--font-serif)';
-
-  // Home-coming cards are sent from the groom's side, so the couple reads
-  // groom-first and the celebrate line swaps "daughter & son" accordingly.
-  // Anything other than HOME_COMING (including a missing value) keeps the
-  // original wedding wording.
-  const isHomeComing = wedding?.ceremonyType === 'HOME_COMING';
-  const firstName = isHomeComing ? wedding?.groomName : wedding?.brideName;
-  const secondName = isHomeComing ? wedding?.brideName : wedding?.groomName;
+/**
+ * The printed card, in the traditional Sri Lankan form: both families
+ * request the honour of the guest's presence at the wedding of "their
+ * daughter & son". A homecoming is hosted from the groom's side, so his
+ * family leads and the line reads "son & daughter".
+ */
+export function InvitationCard({ wedding, guestName }: InvitationCardProps) {
+  const [first, second] = coupleNames(wedding);
+  const isHomeComing = wedding.ceremonyType === 'HOME_COMING';
+  const fathers = (isHomeComing
+    ? [wedding.groomFatherName, wedding.brideFatherName]
+    : [wedding.brideFatherName, wedding.groomFatherName]
+  ).filter((name): name is string => Boolean(name));
+  const monogram = `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
 
   return (
-    <section className="py-24 px-4 md:px-6 relative z-10 w-full flex justify-center section-bg-card">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 1 }}
-        className="w-full max-w-2xl p-8 md:p-14 text-center relative bg-card flex flex-col items-center"
-        style={{
-          border: `1px solid ${accentColor}`,
-          boxShadow: '0 20px 40px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div
-          className="absolute inset-0 pointer-events-none m-4 md:m-5"
-          style={{ border: `2px solid ${primaryColor}`, opacity: 1 }}
-        />
-        <div
-          className="absolute inset-0 pointer-events-none m-[22px] md:m-[27px]"
-          style={{ border: `1px solid ${accentColor}`, opacity: 1 }}
-        />
-
-        {wedding?.pdfLogoUrl ? (
-          <div className="mb-6 md:mb-8 h-32 md:h-48 flex items-center justify-center relative z-10 mt-6">
-            <img src={wedding.pdfLogoUrl} alt="Logo" className="max-h-full max-w-full object-contain" />
+    <section id="invitation" aria-label="Your invitation" className="section bg-background">
+      <Reveal className="mx-auto max-w-xl">
+        <article className="frame-double paper-texture rounded-sm bg-card px-6 py-14 text-center shadow-lifted sm:px-14 sm:py-16">
+          <div className="mb-10 flex justify-center">
+            {wedding.pdfLogoUrl ? (
+              <div className="relative h-24 w-40">
+                <MediaImage src={wedding.pdfLogoUrl} alt="" fill sizes="160px" className="object-contain" />
+              </div>
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex size-20 items-center justify-center rounded-full border border-ornament/60 font-heading text-2xl tracking-[0.15em] text-primary-ink"
+              >
+                {monogram}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="mb-6 md:mb-8 flex items-center justify-center relative z-10 mt-8">
-            <div
-              className="text-7xl md:text-8xl flex"
-              style={{
-                color: primaryColor,
-                fontFamily: 'var(--font-script)',
-                lineHeight: 1
-              }}
-            >
-              <span>{wedding?.brideName?.[0]}</span>
-              <span className="-ml-4 md:-ml-6 opacity-90">{wedding?.groomName?.[0]}</span>
+
+          {fathers.length > 0 && (
+            <p className="font-heading text-[0.8rem] uppercase leading-loose tracking-[0.18em] text-foreground">
+              {fathers.map((name, index) => (
+                <span key={name} className="block">
+                  {index > 0 && <span className="my-1 block text-[0.7rem] text-muted-foreground">together with</span>}
+                  {parentsLine(name)}
+                </span>
+              ))}
+            </p>
+          )}
+
+          <p className="mt-6 text-[0.8rem] uppercase tracking-[0.18em] text-muted-foreground">
+            request the honour of the presence of
+          </p>
+
+          <p className="mx-auto mt-6 max-w-sm border-y border-ornament/50 px-4 py-4 font-heading text-xl text-foreground sm:text-2xl">
+            {guestName}
+          </p>
+
+          <p className="mt-6 text-[0.8rem] uppercase leading-relaxed tracking-[0.18em] text-muted-foreground">
+            {isHomeComing ? 'to celebrate the homecoming of their son & daughter' : 'to celebrate the wedding of their daughter & son'}
+          </p>
+
+          <p className="mt-5 display-script text-[clamp(2.6rem,10vw,3.6rem)] text-foreground">
+            {first} <span className="font-heading text-[0.45em] italic text-primary-ink">&amp;</span> {second}
+          </p>
+
+          <Ornament className="my-10" />
+
+          <dl className="grid gap-6 sm:grid-cols-3 sm:gap-4">
+            <div>
+              <dt className="eyebrow">Date</dt>
+              <dd className="mt-2 font-heading text-base text-foreground">{formatLongDate(wedding.weddingDate)}</dd>
             </div>
-          </div>
-        )}
-
-        <div className="font-serif text-[11px] md:text-[13px] tracking-[2px] uppercase text-charcoal mb-3 md:mb-4 leading-[1.3] relative z-10" style={{ fontFamily: formalFont }}>
-          MR. &amp; MRS. {wedding?.brideFatherName?.toUpperCase() || ''}<br />
-          <span className="inline-block my-0.5 text-[11px] md:text-[13px] tracking-[2px]">TOGETHER WITH</span><br />
-          MR. &amp; MRS. {wedding?.groomFatherName?.toUpperCase() || ''}
-        </div>
-
-        <div className="font-serif text-[11px] md:text-[13px] text-charcoal uppercase tracking-[1px] my-4 md:my-6 relative z-10" style={{ fontFamily: formalFont }}>
-          REQUEST THE HONOUR OF THE PRESENCE OF
-        </div>
-
-        <div
-          className="font-serif text-lg md:text-xl text-charcoal my-4 md:my-6 py-4 px-8 w-full max-w-[80%] relative z-10"
-          style={{ borderTop: `1px solid ${accentColor}`, borderBottom: `1px solid ${accentColor}`, fontFamily: formalFont }}
-        >
-          {guestName.toUpperCase()}
-        </div>
-
-        <div className="font-serif text-[10px] md:text-[12px] text-charcoal uppercase tracking-[1px] my-4 md:my-6 leading-[1.8] relative z-10" style={{ fontFamily: formalFont }}>
-          {isHomeComing
-            ? 'TO CELEBRATE THE HOMECOMING OF THEIR SON & DAUGHTER'
-            : 'TO CELEBRATE THE WEDDING OF THEIR DAUGHTER & SON'}
-        </div>
-
-        <h2
-          className="text-5xl md:text-6xl mb-6 relative z-10 pt-4"
-          style={{
-            color: primaryColor,
-            fontFamily: 'var(--font-script)',
-            lineHeight: 1.2,
-            padding: '0 10px'
-          }}
-        >
-          {firstName} <span className="font-serif text-3xl md:text-4xl italic px-2 text-gold" style={{ fontFamily: formalFont }}>&amp;</span> {secondName}
-        </h2>
-
-      </motion.div>
+            <div>
+              <dt className="eyebrow">Time</dt>
+              <dd className="mt-2 font-heading text-base text-foreground">{formatTime(wedding.weddingDate)}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow">Venue</dt>
+              <dd className="mt-2 font-heading text-base text-foreground">{wedding.venueName ?? 'To be announced'}</dd>
+            </div>
+          </dl>
+        </article>
+      </Reveal>
     </section>
   );
 }

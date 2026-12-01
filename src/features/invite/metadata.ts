@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { WeddingInfo } from '@/domain/invite';
-import { coupleNames } from './model';
+import { coupleNames } from '@/domain/invite-model';
 
 const DEFAULT_TITLE = 'Wedding Invitation';
 const DEFAULT_DESCRIPTION = 'You are invited to celebrate our special day.';

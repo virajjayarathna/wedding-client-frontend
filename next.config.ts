@@ -19,6 +19,8 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Remote media optimisation is configured in phase 6 (performance).
+  images: { unoptimized: true },
   devIndicators: false,
   async headers() {
     return [

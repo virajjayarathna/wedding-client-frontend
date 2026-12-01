@@ -1,111 +1,113 @@
 'use client';
 
+import { CalendarPlus, Clock, MapPin, Navigation } from 'lucide-react';
 import type { WeddingInfo } from '@/domain/invite';
-import { motion } from 'framer-motion';
-import { MapPin, Calendar } from 'lucide-react';
-import { format } from 'date-fns';
+import { coupleNames } from '@/domain/invite-model';
+import { MediaImage } from '@/components/media/media-image';
+import { Reveal } from '@/components/layout/reveal';
+import { SectionHeading } from '@/components/layout/section-heading';
+import { Button } from '@/components/ui/button';
+import { formatLongDate, formatTime } from '@/lib/format';
+import { googleCalendarUrl, icsFile, type CalendarEvent } from './calendar';
 
-interface VenueSectionProps {
-  wedding: WeddingInfo;
+function calendarEvent(wedding: WeddingInfo): CalendarEvent {
+  const [first, second] = coupleNames(wedding);
+  const occasion = wedding.ceremonyType === 'HOME_COMING' ? 'Homecoming' : 'Wedding';
+  return {
+    title: `${occasion} of ${first} & ${second}`,
+    description: 'We can’t wait to celebrate with you.',
+    location: [wedding.venueName, wedding.venueAddress].filter(Boolean).join(', '),
+    startIso: wedding.weddingDate,
+    durationHours: 5,
+  };
 }
 
-export default function VenueSection({ wedding }: VenueSectionProps) {
-  const weddingDateStr = wedding.weddingDate
-    ? format(new Date(wedding.weddingDate), 'EEEE, MMMM do, yyyy')
-    : '';
+function downloadIcs(wedding: WeddingInfo) {
+  const ics = icsFile(calendarEvent(wedding), `${wedding.weddingSlug || 'wedding'}@invite`);
+  if (!ics) return;
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'wedding.ics';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
-  // Google Calendar Link generator
-  const getGoogleCalendarUrl = () => {
-    if (!wedding.weddingDate) return '#';
-    const startDate = new Date(wedding.weddingDate);
-    const endDate = new Date(startDate.getTime() + 4 * 60 * 60 * 1000); // Assume 4 hours long
-
-    const formatDate = (d: Date) => d.toISOString().replace(/-|:|\.\d\d\d/g, '');
-
-    const params = new URLSearchParams({
-      action: 'TEMPLATE',
-      text: `Wedding of ${wedding.brideName || ''} & ${wedding.groomName || ''}`,
-      dates: `${formatDate(startDate)}/${formatDate(endDate)}`,
-      details: 'We cannot wait to celebrate with you!',
-      location: wedding.venueAddress || wedding.venueName || '',
-    });
-
-    return `https://calendar.google.com/calendar/render?${params.toString()}`;
-  };
+export function VenueSection({ wedding }: { wedding: WeddingInfo }) {
+  const googleUrl = googleCalendarUrl(calendarEvent(wedding));
 
   return (
-    <section id="location" className="py-24 section-bg-venue relative overflow-hidden">
-      <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
-        <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8 }}
-        >
-          {wedding.heroPhotoUrl ? (
-            <div className="rounded-2xl overflow-hidden shadow-2xl relative aspect-[4/5] border border-gold-light/30 p-2 bg-card">
-              <img src={wedding.heroPhotoUrl} alt="The Couple" className="w-full h-full object-cover rounded-xl" />
-            </div>
-          ) : (
-            <div className="rounded-[2rem] bg-gradient-to-tr from-ivory to-cream aspect-[4/5] opacity-50" />
-          )}
-        </motion.div>
+    <section id="venue" aria-labelledby="venue-title" className="section bg-background scroll-mt-4">
+      <div className="section-inner">
+        <SectionHeading id="venue-title" eyebrow="When & where" title="The celebration" />
 
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col gap-10"
-        >
-          <div>
-            <h2 className="font-serif text-4xl md:text-5xl mb-8 text-charcoal">When & Where</h2>
-
-            <div className="flex items-start gap-4 mb-8">
-              <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center shrink-0 text-gold border border-gold/20">
-                <Calendar size={20} />
-              </div>
-              <div>
-                <h4 className="font-serif text-xl mb-1 text-charcoal">Date</h4>
-                <p className="font-sans text-charcoal/70 leading-relaxed">{weddingDateStr}</p>
-                {wedding.weddingDate && (
-                  <div className="mt-4">
-                    <a
-                      href={getGoogleCalendarUrl()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm uppercase tracking-wider font-semibold text-charcoal hover:text-gold transition-colors border-b border-charcoal/30 pb-1"
-                    >
-                      <Calendar size={16} /> Add to Calendar
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center shrink-0 text-gold border border-gold/20">
-                <MapPin size={20} />
-              </div>
-              <div>
-                <h4 className="font-serif text-xl mb-1 text-charcoal">{wedding.venueName || 'Venue TBD'}</h4>
-                <p className="font-sans text-charcoal/70 whitespace-pre-wrap leading-relaxed">{wedding.venueAddress}</p>
-                <div className="mt-6 flex flex-col items-start gap-6">
-                  {wedding.venueMapsUrl && (
-                    <a
-                      href={wedding.venueMapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-block text-sm uppercase tracking-wider font-semibold text-charcoal hover:text-gold transition-colors border-b border-charcoal/30 pb-1"
-                    >
-                      View on Google Maps
-                    </a>
-                  )}
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          {wedding.heroPhotoUrl && (
+            <Reveal className="mx-auto w-full max-w-md">
+              <div className="frame-double relative aspect-[4/5] overflow-hidden rounded-sm bg-card p-2 shadow-lifted">
+                <div className="relative h-full w-full overflow-hidden">
+                  <MediaImage
+                    src={wedding.heroPhotoUrl}
+                    alt={`${coupleNames(wedding).join(' and ')}`}
+                    fill
+                    sizes="(min-width: 768px) 28rem, 90vw"
+                    className="object-cover"
+                  />
                 </div>
               </div>
+            </Reveal>
+          )}
+
+          <Reveal delay={0.1} className={wedding.heroPhotoUrl ? '' : 'md:col-span-2 mx-auto max-w-lg'}>
+            <ul className="space-y-8">
+              <li className="flex gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ornament/50 text-primary-ink">
+                  <Clock className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="eyebrow">Date & time</p>
+                  <p className="mt-1.5 font-heading text-xl text-foreground">{formatLongDate(wedding.weddingDate)}</p>
+                  <p className="text-muted-foreground">{formatTime(wedding.weddingDate)} onwards</p>
+                </div>
+              </li>
+              <li className="flex gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ornament/50 text-primary-ink">
+                  <MapPin className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="eyebrow">Venue</p>
+                  <p className="mt-1.5 font-heading text-xl text-foreground">{wedding.venueName ?? 'To be announced'}</p>
+                  {wedding.venueAddress && (
+                    <address className="whitespace-pre-line not-italic text-muted-foreground">{wedding.venueAddress}</address>
+                  )}
+                </div>
+              </li>
+            </ul>
+
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              {wedding.venueMapsUrl && (
+                <Button asChild>
+                  <a href={wedding.venueMapsUrl} target="_blank" rel="noopener noreferrer">
+                    <Navigation aria-hidden="true" />
+                    Get directions
+                  </a>
+                </Button>
+              )}
+              {googleUrl && (
+                <Button asChild variant="outline">
+                  <a href={googleUrl} target="_blank" rel="noopener noreferrer">
+                    <CalendarPlus aria-hidden="true" />
+                    Google Calendar
+                  </a>
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => downloadIcs(wedding)}>
+                <CalendarPlus aria-hidden="true" />
+                Apple / Outlook
+              </Button>
             </div>
-          </div>
-        </motion.div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

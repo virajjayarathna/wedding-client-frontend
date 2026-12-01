@@ -142,6 +142,18 @@ const server = createServer(async (req, res) => {
     if (token === TOKENS.closed) return send(res, 403, { success: false, message: 'The RSVP deadline has passed.' });
     const body = await readBody(req);
     rsvpLog.push({ token, body, internalKey: req.headers['x-internal-key'] ?? null, clientIp: req.headers['x-client-ip'] ?? null });
+    // Persist like the real backend, so a refetch after RSVP shows the answer.
+    const answer = body as { rsvpStatus?: string; attendingCount?: number; dietaryNotes?: string } | null;
+    const stored = invite as { guest: Record<string, unknown> };
+    if (answer?.rsvpStatus) {
+      stored.guest = {
+        ...stored.guest,
+        rsvpStatus: answer.rsvpStatus,
+        attendingCount: answer.rsvpStatus === 'ATTENDING' ? (answer.attendingCount ?? 1) : null,
+        dietaryNotes: answer.dietaryNotes ?? null,
+        rsvpSubmittedAt: new Date().toISOString(),
+      };
+    }
     return send(res, 200, { success: true, data: body, message: 'RSVP submitted successfully!' });
   }
 

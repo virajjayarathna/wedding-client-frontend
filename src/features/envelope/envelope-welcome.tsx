@@ -1,120 +1,115 @@
 'use client';
 
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import styles from './envelope.module.css';
 
 interface EnvelopeWelcomeProps {
   guestName: string;
+  /** Two letters for the wax seal, e.g. "RK". */
+  monogram: string;
+  /** Fired synchronously inside the tap — audio may only start from a gesture. */
   onOpen: () => void;
-  onSequenceComplete: () => void;
+  /** Fired once the opening sequence has finished. */
+  onOpened: () => void;
 }
 
-export default function EnvelopeWelcome({ guestName, onOpen, onSequenceComplete }: EnvelopeWelcomeProps) {
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [isDone, setIsDone] = useState(false);
+const SEQUENCE_MS = 2400;
 
-  const handleTap = () => {
-    if (isAnimating || isDone) return;
-    setIsAnimating(true);
-    
-    // Trigger audio playback immediately on user interaction
-    onOpen(); 
-    
-    // Sequence timing
-    // 1. Flap opens: 0 -> 0.8s
-    // 2. Card slides up: 0.5s -> 1.7s
-    // 3. Whole overlay fades out: 1.5s -> 2.3s
-    setTimeout(() => {
-      setIsDone(true);
-      onSequenceComplete();
-    }, 2500);
+/**
+ * The sealed envelope a guest taps to open their invitation. A real <button>
+ * (keyboard + screen reader), and under reduced motion it opens immediately
+ * with no flap/card animation.
+ */
+export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: EnvelopeWelcomeProps) {
+  const reduced = useReducedMotion();
+  const [opening, setOpening] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const open = () => {
+    if (opening || done) return;
+    onOpen();
+    if (reduced) {
+      setDone(true);
+      onOpened();
+      return;
+    }
+    setOpening(true);
+    window.setTimeout(() => {
+      setDone(true);
+      onOpened();
+    }, SEQUENCE_MS);
   };
 
   return (
     <AnimatePresence>
-      {!isDone && (
+      {!done && (
         <motion.div
           className={styles.overlay}
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05, transition: { duration: 0.8, ease: 'easeInOut' } }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="envelope-guest"
+          exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.7, ease: [0.65, 0, 0.35, 1] } }}
         >
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={reduced ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="text-center px-4 flex flex-col items-center w-full max-w-2xl mx-auto"
+            transition={{ duration: 1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto flex w-full max-w-2xl flex-col items-center px-6 text-center"
           >
-            {/* Vintage top flourish */}
-            <div className={styles.vintageOrnament} />
-
-            <p className="font-sans text-[10px] md:text-xs uppercase tracking-[4px] text-gold-dark mb-4 opacity-80">
-              A Special Invitation For
-            </p>
-
-            <h1 className={`${styles.vintageName} font-serif text-3xl md:text-5xl text-charcoal mb-6 px-4 py-2`}>
+            <div className={styles.vintageOrnament} aria-hidden="true" />
+            <p className="eyebrow mb-4">A special invitation for</p>
+            <h1 id="envelope-guest" className="mb-6 px-4 font-heading text-[clamp(1.75rem,7vw,3rem)] text-foreground">
               {guestName}
             </h1>
-
-            {/* Vintage bottom divider */}
-            <div className={styles.vintageDivider} />
+            <div className={styles.vintageDivider} aria-hidden="true" />
           </motion.div>
 
-          <motion.div
-            className={styles.envelopeContainer}
-            onClick={handleTap}
-            role="button"
-            aria-label="Tap to open envelope"
-            whileHover={!isAnimating && !isDone ? { scale: 1.05 } : {}}
-            whileTap={!isAnimating && !isDone ? { scale: 0.95 } : {}}
-            initial={{ scale: 1, y: 0 }}
-            animate={
-              !isAnimating
-                ? { y: [0, -10, 0], transition: { repeat: Infinity, duration: 3, ease: 'easeInOut' } }
-                : { y: 0 }
-            }
+          <motion.button
+            type="button"
+            onClick={open}
+            disabled={opening}
+            aria-label="Open your invitation"
+            className={`${styles.envelopeContainer} cursor-pointer rounded-md focus-visible:outline-offset-8`}
+            whileTap={!opening && !reduced ? { scale: 0.97 } : undefined}
+            animate={!opening && !reduced ? { y: [0, -8, 0], transition: { repeat: Infinity, duration: 3.2, ease: 'easeInOut' } } : { y: 0 }}
           >
-            {/* The Back (Inside) */}
-            <div className={styles.envelopeBack} />
-
-            {/* The Card (slides up) */}
-            <motion.div
+            <span className={styles.envelopeBack} aria-hidden="true" />
+            <motion.span
+              aria-hidden="true"
               className={styles.cardInside}
-              animate={isAnimating ? { y: '-80%', opacity: [1, 1, 0] } : { y: '0%' }}
+              animate={opening ? { y: '-80%', opacity: [1, 1, 0] } : { y: '0%' }}
               transition={{ duration: 1.2, delay: 0.5, ease: 'easeOut' }}
             >
-              <div className={styles.cardInnerBorder} />
+              <span className={styles.cardInnerBorder} />
               <span className={styles.cardInitials}>✦</span>
-            </motion.div>
-
-            {/* The Front Body (where the side and bottom flaps fold in) */}
-            <div className={styles.envelopeFront}>
-              <div className={styles.envelopeLeftFlap} />
-              <div className={styles.envelopeRightFlap} />
-              <div className={styles.envelopeBottomFlap} />
-            </div>
-
-            {/* The Top Flap (flips open) */}
-            <motion.div
+            </motion.span>
+            <span className={styles.envelopeFront} aria-hidden="true">
+              <span className={styles.envelopeLeftFlap} />
+              <span className={styles.envelopeRightFlap} />
+              <span className={styles.envelopeBottomFlap} />
+            </span>
+            <motion.span
+              aria-hidden="true"
               className={styles.envelopeFlap}
-              animate={isAnimating ? { rotateX: 180, zIndex: 0 } : { rotateX: 0 }}
+              animate={opening ? { rotateX: 180, zIndex: 0 } : { rotateX: 0 }}
               transition={{ duration: 0.8, ease: 'easeInOut' }}
               style={{ transformOrigin: 'top', backfaceVisibility: 'hidden' }}
             >
-              <div className={styles.envelopeFlapShape} />
-              <div className={styles.waxSeal}>
-                <div className={styles.waxSealInner}>
-                  <span className={styles.waxSealLetter}>W</span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+              <span className={styles.envelopeFlapShape} />
+              <span className={styles.waxSeal}>
+                <span className={styles.waxSealInner}>
+                  <span className={styles.waxSealLetter}>{monogram}</span>
+                </span>
+              </span>
+            </motion.span>
+          </motion.button>
 
           <motion.p
+            aria-hidden="true"
             className={styles.instructionText}
-            animate={{ opacity: isAnimating ? 0 : [0.3, 0.7, 0.3] }}
-            transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+            animate={{ opacity: opening ? 0 : reduced ? 0.8 : [0.45, 0.9, 0.45] }}
+            transition={reduced ? { duration: 0 } : { repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
           >
             Tap to open
           </motion.p>

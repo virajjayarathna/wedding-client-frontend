@@ -1,67 +1,48 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import { Phone, MessageCircle } from 'lucide-react';
+import { MessageCircle, Phone } from 'lucide-react';
+import type { RsvpContact } from '@/domain/invite';
+import { Reveal } from '@/components/layout/reveal';
+import { SectionHeading } from '@/components/layout/section-heading';
+import { Button } from '@/components/ui/button';
 import { telHref, whatsAppHref } from '@/lib/safe-url';
 
-interface Contact {
-  name: string;
-  phone: string;
-}
-
-interface ContactSectionProps {
-  contacts?: Contact[];
-}
-
-export default function ContactSection({ contacts }: ContactSectionProps) {
-  if (!contacts || contacts.length === 0) return null;
-
+/** The (at most two) family contacts the admin assigned to this guest. */
+export function ContactSection({ contacts }: { contacts: RsvpContact[] }) {
+  if (contacts.length === 0) return null;
 
   return (
-    <section className="py-24 px-4 md:px-6 relative z-10 w-full flex flex-col items-center section-bg-contact">
-      <div className="max-w-4xl w-full text-center mb-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          <h2 className="font-serif text-4xl md:text-5xl text-charcoal mb-4">Contact Us</h2>
-          <div className="w-16 h-[1px] bg-gold/50 mx-auto mb-6" />
-          <p className="font-sans text-charcoal/60 uppercase tracking-[4px] text-xs">Get in touch</p>
-        </motion.div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-        {contacts.map((contact, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ delay: idx * 0.1 }}
-            className="glass-panel p-8 rounded-2xl border border-gold-light/20 flex flex-col items-center text-center shadow-sm w-full"
-          >
-            <h3 className="font-serif text-2xl text-charcoal mb-2">{contact.name}</h3>
-            <p className="font-sans text-lg text-charcoal/80 mb-8">{contact.phone}</p>
-
-            <div className="flex flex-col sm:flex-row gap-4 w-full mt-auto">
-              <a
-                href={telHref(contact.phone) ?? undefined}
-                className="flex-1 flex justify-center items-center gap-2 py-3 rounded-full border border-gold text-charcoal hover:bg-gold/10 transition-colors shadow-sm"
-              >
-                <Phone size={16} /> Call
-              </a>
-              <a
-                href={whatsAppHref(contact.phone) ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 flex justify-center items-center gap-2 py-3 rounded-full border border-gold text-charcoal hover:bg-gold/10 transition-colors shadow-sm"
-              >
-                <MessageCircle size={16} /> WhatsApp
-              </a>
-            </div>
-          </motion.div>
-        ))}
+    <section aria-labelledby="contacts-title" className="section bg-background">
+      <div className="section-inner">
+        <SectionHeading id="contacts-title" eyebrow="Questions?" title="Get in touch" description="For anything about the day, please reach out to" />
+        <ul className={`mx-auto grid max-w-3xl gap-5 ${contacts.length > 1 ? 'sm:grid-cols-2' : 'max-w-md'}`}>
+          {contacts.map((contact, index) => {
+            const tel = telHref(contact.phone);
+            const whatsApp = whatsAppHref(contact.phone);
+            return (
+              <Reveal as="li" key={contact.id} delay={index * 0.08} className="rounded-xl border border-border bg-card p-6 text-center shadow-soft sm:p-8">
+                <p className="font-heading text-xl text-foreground">{contact.name}</p>
+                <p className="mt-1 text-sm tracking-wide text-muted-foreground">{contact.phone}</p>
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  {tel && (
+                    <Button asChild variant="outline" size="sm">
+                      <a href={tel} aria-label={`Call ${contact.name}`}>
+                        <Phone aria-hidden="true" />
+                        Call
+                      </a>
+                    </Button>
+                  )}
+                  {whatsApp && (
+                    <Button asChild variant="outline" size="sm">
+                      <a href={whatsApp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contact.name}`}>
+                        <MessageCircle aria-hidden="true" />
+                        WhatsApp
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              </Reveal>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

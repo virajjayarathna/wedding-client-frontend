@@ -1,18 +1,30 @@
+import { MessageScreen } from '@/components/state/message-screen';
 import type { InviteFailureKind } from '@/features/invite/get-invite.server';
 
-const HEADINGS: Record<InviteFailureKind, string> = {
-  'not-found': 'Invitation not found',
-  expired: 'This invitation has closed',
-  unavailable: 'We couldn’t open your invitation',
+const COPY: Record<InviteFailureKind, { eyebrow: string; title: string; hint: string }> = {
+  'not-found': {
+    eyebrow: 'Invitation',
+    title: 'We couldn’t find this invitation',
+    hint: 'Please check the link you were sent, or ask the family to share it again.',
+  },
+  expired: {
+    eyebrow: 'Invitation',
+    title: 'This invitation has closed',
+    hint: 'Thank you for your interest. Please contact the family directly.',
+  },
+  unavailable: {
+    eyebrow: 'One moment',
+    title: 'We couldn’t open your invitation',
+    hint: 'This is usually temporary. Please try again in a few minutes.',
+  },
 };
 
 export function InviteUnavailable({ kind, message }: { kind: InviteFailureKind; message: string }) {
+  const copy = COPY[kind];
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 text-center bg-ivory">
-      <div role="alert" className="bg-card p-8 rounded-2xl shadow-xl max-w-md w-full border border-gold-light/20">
-        <h1 className="text-2xl font-serif mb-2 text-charcoal">{HEADINGS[kind]}</h1>
-        <p className="text-charcoal/70 font-sans">{message}</p>
-      </div>
-    </main>
+    <MessageScreen role="alert" eyebrow={copy.eyebrow} title={copy.title}>
+      <p>{message}</p>
+      {message !== copy.hint && <p className="text-sm">{copy.hint}</p>}
+    </MessageScreen>
   );
 }
