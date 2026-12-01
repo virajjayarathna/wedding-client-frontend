@@ -1,4 +1,4 @@
-import LoveStoryGallery from '@/components/sections/LoveStoryGallery';
+import LoveStoryGallery from '@/features/gallery/love-story-gallery';
 
 const IMAGES = Array.from({ length: 8 }, (_, i) => `/lab/${i + 1}.svg`);
 

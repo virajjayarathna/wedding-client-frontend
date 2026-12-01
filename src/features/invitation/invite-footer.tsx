@@ -1,6 +1,6 @@
 'use client';
 
-import type { CeremonyType } from '@/lib/types';
+import type { CeremonyType } from '@/domain/invite';
 
 interface FooterProps {
   brideName: string;

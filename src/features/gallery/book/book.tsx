@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { buildFaces, buildSpreads, FaceContent, type BookCopy } from './pages';
-import { useSpreadNav } from './useSpreadNav';
+import { useSpreadNav } from './use-spread-nav';
 import styles from './book.module.css';
 
 /**

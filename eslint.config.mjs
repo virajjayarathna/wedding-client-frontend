@@ -16,6 +16,9 @@ const eslintConfig = defineConfig([
         { type: "app", pattern: "src/app/**" },
         { type: "lib", pattern: "src/lib/**" },
         { type: "components", pattern: "src/components/**" },
+        { type: "domain", pattern: "src/domain/**" },
+        { type: "stores", pattern: "src/stores/**" },
+        { type: "hooks", pattern: "src/hooks/**" },
       ],
     },
     rules: {
@@ -33,6 +36,26 @@ const eslintConfig = defineConfig([
                 {
                   to: { element: { type: "feature", captured: { feature: "!{{from.feature}}" } } },
                   message: "Features may not import each other's internals. Share code via src/lib or src/components.",
+                },
+              ],
+            },
+            {
+              // Layering: shared code sits below features and routes, never
+              // the other way round. Only src/app composes features.
+              from: [{ element: { type: ["lib", "domain", "components", "hooks", "stores"] } }],
+              disallow: [
+                {
+                  to: { element: { type: ["feature", "app"] } },
+                  message: "Shared layers (lib/domain/components/hooks/stores) may not import features or routes.",
+                },
+              ],
+            },
+            {
+              from: [{ element: { type: ["lib", "domain"] } }],
+              disallow: [
+                {
+                  to: { element: { type: ["components", "stores", "hooks"] } },
+                  message: "lib/ and domain/ are UI-free: no components, stores or hooks.",
                 },
               ],
             },

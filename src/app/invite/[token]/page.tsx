@@ -1,11 +1,11 @@
 import { Suspense, cache } from 'react';
 import type { Metadata } from 'next';
-import InviteClient from './InviteClient';
+import InviteClient from './invite-view';
 import { API_URL } from '@/lib/api';
 import { weddingThemeCss } from '@/lib/theme';
 
 interface InvitePageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ token: string }>;
 }
 
 const DEFAULT_TITLE = 'Wedding Invitation';
@@ -24,9 +24,9 @@ const FALLBACK_OG_IMAGE = '/og-fallback.jpg';
  * expired token is a normal outcome here, and the client component renders the
  * real error state.
  */
-const getInvite = cache(async (slug: string) => {
+const getInvite = cache(async (token: string) => {
   try {
-    const res = await fetch(`${API_URL}/invite/${slug}`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/invite/${encodeURIComponent(token)}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const json = await res.json();
     return json?.data?.wedding ?? null;
@@ -68,8 +68,8 @@ function pickOgImage(wedding: {
  * image — instead of the generic text-only link preview.
  */
 export async function generateMetadata({ params }: InvitePageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const wedding = await getInvite(slug);
+  const { token } = await params;
+  const wedding = await getInvite(token);
 
   // Invalid/expired token, unpublished wedding, or the API being unreachable —
   // fall back to the generic metadata rather than leaking an error.
@@ -119,13 +119,13 @@ export async function generateMetadata({ params }: InvitePageProps): Promise<Met
 }
 
 export default async function InvitePage({ params }: InvitePageProps) {
-  const { slug } = await params;
+  const { token } = await params;
 
   // Resolved on the server so the themed palette is in the HTML from the first
   // paint. Doing this client-side after the invite data loads would show every
   // guest a flash of the default gold palette before their couple's theme
   // swapped in — most visible on the envelope, which is the first thing they see.
-  const wedding = await getInvite(slug);
+  const wedding = await getInvite(token);
   const themeCssText = weddingThemeCss(wedding);
 
   return (

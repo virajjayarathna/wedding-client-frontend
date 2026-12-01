@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { format } from 'date-fns';
-import Book from './book/Book';
+import Book from './book/book';
 import type { BookCopy } from './book/pages';
 
 interface LoveStoryGalleryProps {

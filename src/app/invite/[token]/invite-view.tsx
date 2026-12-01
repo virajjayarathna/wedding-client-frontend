@@ -5,28 +5,28 @@ import { useParams } from 'next/navigation';
 import { Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api, { getErrorMessage, API_URL } from '@/lib/api';
-import type { InvitePayload } from '@/lib/types';
-import { toSpotifyEmbedUrl } from '@/lib/spotify';
+import type { InvitePayload } from '@/domain/invite';
+import { toSpotifyEmbedUrl } from '@/features/music/spotify';
 
 // Components
-import ParticleCanvas from '@/components/ui/ParticleCanvas';
-import EnvelopeWelcome from '@/components/sections/EnvelopeWelcome';
-import HeroSection from '@/components/sections/HeroSection';
-import InvitationCard from '@/components/sections/InvitationCard';
-import CountdownTimer from '@/components/sections/CountdownTimer';
-import LoveStoryGallery from '@/components/sections/LoveStoryGallery';
-import VenueSection from '@/components/sections/VenueSection';
-import TimelineSection from '@/components/sections/TimelineSection';
-import ContactSection from '@/components/sections/ContactSection';
-import Footer from '@/components/sections/Footer';
-import FloatingNav from '@/components/sections/FloatingNav';
-import RsvpModal from '@/components/sections/RsvpModal';
+import ParticleCanvas from '@/components/effects/particle-canvas';
+import EnvelopeWelcome from '@/features/envelope/envelope-welcome';
+import HeroSection from '@/features/invitation/hero-section';
+import InvitationCard from '@/features/invitation/invitation-card';
+import CountdownTimer from '@/features/countdown/countdown-timer';
+import LoveStoryGallery from '@/features/gallery/love-story-gallery';
+import VenueSection from '@/features/venue/venue-section';
+import TimelineSection from '@/features/timeline/timeline-section';
+import ContactSection from '@/features/contacts/contact-section';
+import Footer from '@/features/invitation/invite-footer';
+import FloatingNav from '@/components/layout/floating-nav';
+import RsvpModal from '@/features/rsvp/rsvp-modal';
 
 const TITLE_MAP: Record<string, string> = { MR: 'Mr.', MRS: 'Mrs.', MR_AND_MRS: 'Mr. & Mrs.', MS: 'Ms.', DR: 'Dr.', FAMILY: 'The', MASTER: 'Master', BRIG: 'Brig.', BRIG_AND_MRS: 'Brig. and Mrs.', MAJ: 'Maj.' };
 
 export default function InviteClient() {
   const params = useParams();
-  const token = params.slug as string | null;
+  const token = params.token as string | null;
 
   // Data State
   const [data, setData] = useState<InvitePayload | null>(null);
