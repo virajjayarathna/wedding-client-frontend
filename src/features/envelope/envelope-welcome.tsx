@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import styles from './envelope.module.css';
 
@@ -44,28 +44,25 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
   return (
     <AnimatePresence>
       {!done && (
-        <motion.div
+        <m.div
           className={styles.overlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="envelope-guest"
           exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.7, ease: [0.65, 0, 0.35, 1] } }}
         >
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto flex w-full max-w-2xl flex-col items-center px-6 text-center"
-          >
+          {/* CSS (not JS) entrance: the guest's name is the LCP element, so it
+              must paint from the server HTML before hydration. */}
+          <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-6 text-center animate-in fade-in-0 slide-in-from-bottom-4 duration-1000 fill-mode-both">
             <div className={styles.vintageOrnament} aria-hidden="true" />
             <p className="eyebrow mb-4">A special invitation for</p>
             <h1 id="envelope-guest" className="mb-6 px-4 font-heading text-[clamp(1.75rem,7vw,3rem)] text-foreground">
               {guestName}
             </h1>
             <div className={styles.vintageDivider} aria-hidden="true" />
-          </motion.div>
+          </div>
 
-          <motion.button
+          <m.button
             type="button"
             onClick={open}
             disabled={opening}
@@ -75,7 +72,7 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
             animate={!opening && !reduced ? { y: [0, -8, 0], transition: { repeat: Infinity, duration: 3.2, ease: 'easeInOut' } } : { y: 0 }}
           >
             <span className={styles.envelopeBack} aria-hidden="true" />
-            <motion.span
+            <m.span
               aria-hidden="true"
               className={styles.cardInside}
               animate={opening ? { y: '-80%', opacity: [1, 1, 0] } : { y: '0%' }}
@@ -83,13 +80,13 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
             >
               <span className={styles.cardInnerBorder} />
               <span className={styles.cardInitials}>✦</span>
-            </motion.span>
+            </m.span>
             <span className={styles.envelopeFront} aria-hidden="true">
               <span className={styles.envelopeLeftFlap} />
               <span className={styles.envelopeRightFlap} />
               <span className={styles.envelopeBottomFlap} />
             </span>
-            <motion.span
+            <m.span
               aria-hidden="true"
               className={styles.envelopeFlap}
               animate={opening ? { rotateX: 180, zIndex: 0 } : { rotateX: 0 }}
@@ -102,18 +99,18 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
                   <span className={styles.waxSealLetter}>{monogram}</span>
                 </span>
               </span>
-            </motion.span>
-          </motion.button>
+            </m.span>
+          </m.button>
 
-          <motion.p
+          <m.p
             aria-hidden="true"
             className={styles.instructionText}
             animate={{ opacity: opening ? 0 : reduced ? 0.8 : [0.45, 0.9, 0.45] }}
             transition={reduced ? { duration: 0 } : { repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
           >
             Tap to open
-          </motion.p>
-        </motion.div>
+          </m.p>
+        </m.div>
       )}
     </AnimatePresence>
   );

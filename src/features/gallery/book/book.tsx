@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { buildFaces, buildSpreads, FaceContent, type BookCopy } from './pages';
 import { useSpreadNav } from './use-spread-nav';
 import { SectionHeading } from '@/components/layout/section-heading';
@@ -66,7 +66,7 @@ export default function Book({ images, copy }: BookProps) {
         <div className={styles.seam} />
 
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.div
+          <m.div
             key={index}
             className={styles.spread}
             initial={{ opacity: 0, x: direction * slide }}
@@ -88,7 +88,7 @@ export default function Book({ images, copy }: BookProps) {
                 </div>
               </>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 

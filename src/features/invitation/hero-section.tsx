@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useRef } from 'react';
 import type { WeddingInfo } from '@/domain/invite';
@@ -37,16 +37,17 @@ export function HeroSection({ wedding, onRsvp }: HeroSectionProps) {
     >
       {hasPhoto ? (
         <>
-          <motion.div style={{ y: photoY }} className="absolute inset-0 -z-20 scale-110">
+          <m.div style={{ y: photoY }} className="absolute inset-0 -z-20 scale-110">
             <MediaImage
               src={wedding.coverPhotoUrl ?? ''}
               alt=""
               fill
-              priority
+              preload
+              fetchPriority="high"
               sizes="100vw"
               className="object-cover"
             />
-          </motion.div>
+          </m.div>
           <div
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-gradient-to-b from-black/35 via-black/25 to-black/75"
@@ -56,11 +57,8 @@ export function HeroSection({ wedding, onRsvp }: HeroSectionProps) {
         <div aria-hidden="true" className="paper-texture absolute inset-0 -z-10 bg-surface" />
       )}
 
-      <motion.div
-        initial={reduced ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative mx-auto flex max-w-3xl flex-col items-center px-6 text-center ${hasPhoto ? 'text-white' : 'text-foreground'}`}
+      <div
+        className={`animate-in fade-in-0 slide-in-from-bottom-6 duration-1000 fill-mode-both relative mx-auto flex max-w-3xl flex-col items-center px-6 text-center ${hasPhoto ? 'text-white' : 'text-foreground'}`}
       >
         <p className={`eyebrow mb-6 ${hasPhoto ? 'text-white/85' : ''}`}>
           {isHomeComing ? 'Together with their families · Homecoming' : 'Together with their families'}
@@ -92,7 +90,7 @@ export function HeroSection({ wedding, onRsvp }: HeroSectionProps) {
         >
           RSVP
         </Button>
-      </motion.div>
+      </div>
 
       <a
         href="#invitation"

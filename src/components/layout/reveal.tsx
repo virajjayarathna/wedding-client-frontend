@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 interface RevealProps {
@@ -16,7 +16,7 @@ interface RevealProps {
  */
 export function Reveal({ children, className, delay = 0, as = 'div' }: RevealProps) {
   const reduced = useReducedMotion();
-  const Component = motion[as];
+  const Component = m[as];
   if (reduced) {
     const Static = as;
     return <Static className={className}>{children}</Static>;

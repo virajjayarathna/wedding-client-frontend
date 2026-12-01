@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { parseMediaHosts } from './src/lib/media-hosts';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -19,8 +20,23 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Remote media optimisation is configured in phase 6 (performance).
-  images: { unoptimized: true },
+  images: {
+    // Only allow-listed media hosts are fetched by the optimiser (see
+    // src/lib/media-hosts.ts); everything else renders unoptimised.
+    remotePatterns: parseMediaHosts(process.env.NEXT_PUBLIC_MEDIA_HOSTS).map(({ protocol, hostname, port }) => ({
+      protocol,
+      hostname,
+      port,
+      pathname: '/**',
+    })),
+    formats: ['image/avif', 'image/webp'],
+    // Wedding photos are content-addressed uploads; re-encoding them daily
+    // is plenty.
+    minimumCacheTTL: 86_400,
+    deviceSizes: [384, 640, 828, 1080, 1280, 1920],
+    imageSizes: [96, 160, 256, 384],
+    maximumRedirects: 0,
+  },
   devIndicators: false,
   async headers() {
     return [

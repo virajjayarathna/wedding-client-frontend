@@ -1,7 +1,7 @@
 'use client';
 
 import { Download, Loader2, MapPin, Music2, Pause } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface ActionBarProps {
@@ -23,7 +23,7 @@ const itemClass =
 export function ActionBar({ onRsvp, onDownload, downloading = false, music }: ActionBarProps) {
   const reduced = useReducedMotion();
   return (
-    <motion.nav
+    <m.nav
       aria-label="Invitation actions"
       initial={reduced ? false : { y: 96, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
@@ -55,6 +55,6 @@ export function ActionBar({ onRsvp, onDownload, downloading = false, music }: Ac
           RSVP
         </button>
       </div>
-    </motion.nav>
+    </m.nav>
   );
 }

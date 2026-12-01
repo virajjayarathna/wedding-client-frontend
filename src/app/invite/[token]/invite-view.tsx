@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
 import { coupleNames, guestContacts, guestDisplayName } from '@/domain/invite-model';
 import { ActionBar } from '@/components/layout/action-bar';
 import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
 import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
-import { LoveStoryGallery } from '@/features/gallery/love-story-gallery';
 import { useInvite } from '@/features/invite/queries';
 import { HeroSection } from '@/features/invitation/hero-section';
 import { InvitationCard } from '@/features/invitation/invitation-card';
@@ -16,11 +16,17 @@ import { toSpotifyEmbedUrl } from '@/features/music/spotify';
 import { SpotifyPlayer } from '@/features/music/spotify-player';
 import { useBackgroundMusic } from '@/features/music/use-background-music';
 import { RsvpSection } from '@/features/rsvp/rsvp-section';
-import { RsvpSheet } from '@/features/rsvp/rsvp-sheet';
 import { StorySection } from '@/features/story/story-section';
 import { TimelineSection } from '@/features/timeline/timeline-section';
 import { VenueSection } from '@/features/venue/venue-section';
 import { useInviteUiStore } from '@/stores/invite-ui-store';
+
+// Below the fold / on demand: their code (gallery book; vaul + react-hook-form
+// + zod resolver for the RSVP sheet) stays out of the first-load bundle.
+const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
+  loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
+});
+const RsvpSheet = dynamic(() => import('@/features/rsvp/rsvp-sheet').then((mod) => mod.RsvpSheet), { ssr: false });
 
 /**
  * Composition root for one guest's invitation. Owns no logic of its own:
@@ -37,12 +43,23 @@ export function InviteView({ token }: { token: string }) {
   // A different invite (or a revisit) starts from the sealed envelope.
   useEffect(() => () => useInviteUiStore.getState().reset(), [token]);
 
+  // Warm the RSVP sheet's chunk while the guest reads, so the first tap on
+  // "RSVP" opens instantly.
+  useEffect(() => {
+    if (envelopeOpened) void import('@/features/rsvp/rsvp-sheet');
+  }, [envelopeOpened]);
+
   const names = coupleNames(wedding);
   const guestName = guestDisplayName(guest);
   const spotifyEmbedUrl = wedding.musicType === 'SPOTIFY' && wedding.musicUrl ? toSpotifyEmbedUrl(wedding.musicUrl) : null;
   const music = useBackgroundMusic(wedding.musicType === 'SPOTIFY' ? null : wedding.musicUrl);
   const pdf = usePdfDownload(token);
-  const openRsvp = () => setRsvpOpen(true);
+  // Mount the sheet's code only once a guest first asks for it.
+  const [rsvpRequested, setRsvpRequested] = useState(false);
+  const openRsvp = () => {
+    setRsvpRequested(true);
+    setRsvpOpen(true);
+  };
 
   return (
     <>
@@ -80,7 +97,7 @@ export function InviteView({ token }: { token: string }) {
         </>
       )}
 
-      <RsvpSheet open={rsvpOpen} onOpenChange={setRsvpOpen} token={token} wedding={wedding} guest={guest} />
+      {rsvpRequested && <RsvpSheet open={rsvpOpen} onOpenChange={setRsvpOpen} token={token} wedding={wedding} guest={guest} />}
     </>
   );
 }
