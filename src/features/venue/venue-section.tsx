@@ -1,11 +1,12 @@
 'use client';
 
+import type { WeddingInfo } from '@/domain/invite';
 import { motion } from 'framer-motion';
 import { MapPin, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface VenueSectionProps {
-  wedding: any;
+  wedding: WeddingInfo;
 }
 
 export default function VenueSection({ wedding }: VenueSectionProps) {

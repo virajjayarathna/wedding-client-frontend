@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { Toaster } from 'sonner';
+import { env } from '@/lib/env.server';
+import { fontVariables } from './fonts';
 import './globals.css';
 
-/**
- * Public origin this app is served from. Required for `metadataBase` — without
- * it Next.js resolves relative og:image paths against http://localhost:3000,
- * which link-preview crawlers obviously cannot fetch, so the image silently
- * disappears from the WhatsApp / Facebook card in production.
- */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://invite.colventra.xyz';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  // Without metadataBase, relative og:image paths resolve against
+  // localhost, which link-preview crawlers can't fetch — the image silently
+  // disappears from the WhatsApp / Facebook card in production.
+  metadataBase: new URL(env.siteUrl),
   title: 'Wedding Invitation',
-  description: 'You are invited!',
+  description: 'You are invited to celebrate our special day.',
+  robots: { index: false, follow: false, nocache: true },
+  referrer: 'no-referrer',
   openGraph: {
     title: 'Wedding Invitation',
     description: 'You are invited to celebrate our special day.',
@@ -22,24 +22,23 @@ export const metadata: Metadata = {
   },
 };
 
+// Pinch-zoom stays enabled (WCAG 1.4.4) — no maximumScale / userScalable.
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: 'cover',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Reading the request header opts every page into dynamic rendering, which
+  // is what lets Next stamp proxy.ts's per-request CSP nonce onto its scripts.
+  await headers();
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
-      </head>
-      <body suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <body>
         {children}
-        <Toaster position="bottom-center" richColors />
+        <Toaster position="bottom-center" richColors closeButton />
       </body>
     </html>
   );

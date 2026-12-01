@@ -1,15 +1,24 @@
-// Matches open.spotify.com/{track,album,playlist,episode,show}/{id}, with or
-// without a locale prefix (open.spotify.com/intl-xx/track/...) or query string.
-const SPOTIFY_URL_RE =
-  /open\.spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/;
+const EMBEDDABLE_TYPES = new Set(['track', 'album', 'playlist', 'episode', 'show']);
+const SPOTIFY_ID = /^[A-Za-z0-9]{1,64}$/;
 
 /**
  * Builds the open.spotify.com/embed/... src for a Spotify link pasted into
- * the admin's "Spotify URL" music field, or null if it doesn't look like one.
+ * the admin's "Spotify URL" music field, or null if it isn't one. Parsed with
+ * URL (not a regex over the raw string) so only the real open.spotify.com
+ * host is accepted, with or without an /intl-xx/ locale prefix.
  */
-export function toSpotifyEmbedUrl(url: string): string | null {
-  const match = SPOTIFY_URL_RE.exec(url);
-  if (!match) return null;
-  const [, type, id] = match;
+export function toSpotifyEmbedUrl(value: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.hostname !== 'open.spotify.com') return null;
+
+  const segments = url.pathname.split('/').filter(Boolean);
+  if (segments[0]?.startsWith('intl-')) segments.shift();
+  const [type, id] = segments;
+  if (!type || !id || !EMBEDDABLE_TYPES.has(type) || !SPOTIFY_ID.test(id)) return null;
   return `https://open.spotify.com/embed/${type}/${id}`;
 }

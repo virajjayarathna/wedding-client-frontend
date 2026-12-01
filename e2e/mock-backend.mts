@@ -1,0 +1,156 @@
+// Tiny in-process stand-in for wedding-backend's public invite endpoints, so
+// the real Next.js server (proxy.ts, route handlers, SSR) runs end to end in
+// Playwright without Postgres/S3. Port 4100, prefix /v1 — matches
+// playwright.config.ts's API_BASE_URL.
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+
+const PORT = Number(process.env.MOCK_BACKEND_PORT ?? 4100);
+const ORIGIN = `http://localhost:${PORT}`;
+
+export const TOKENS = {
+  valid: 'valid-token-0001',
+  family: 'family-token-0002',
+  closed: 'closed-token-0003',
+  expired: 'expired-token-0004',
+  xss: 'xss-token-0005',
+} as const;
+
+const PHOTO = (label: string, hue: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},35%,62%)"/><stop offset="1" stop-color="hsl(${hue + 30},30%,30%)"/></linearGradient></defs><rect width="1200" height="1500" fill="url(#g)"/><text x="600" y="760" font-family="serif" font-size="72" fill="rgba(255,255,255,.6)" text-anchor="middle">${label}</text></svg>`;
+
+const inFuture = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+
+function wedding(overrides: Record<string, unknown> = {}) {
+  return {
+    brideName: 'Ruwanthi',
+    groomName: 'Kasun',
+    ceremonyType: 'WEDDING',
+    weddingDate: inFuture(60),
+    weddingSlug: 'ruwanthi-kasun',
+    loveStory: 'We met at university in Kandy and have been inseparable ever since.',
+    coverPhotoUrl: `${ORIGIN}/v1/media/cover.svg`,
+    heroPhotoUrl: `${ORIGIN}/v1/media/hero.svg`,
+    sharePreviewUrl: null,
+    galleryUrls: [1, 2, 3, 4, 5, 6].map((n) => `${ORIGIN}/v1/media/gallery-${n}.svg`),
+    venueName: 'Cinnamon Grand Colombo',
+    venueAddress: '77 Galle Road\nColombo 03',
+    venueMapsUrl: 'https://maps.app.goo.gl/example',
+    rsvpDeadline: inFuture(30),
+    brideFatherName: 'Mr. Sunil Fernando',
+    groomFatherName: 'Mr. Nimal Perera',
+    timeline: [
+      { time: '9:30 AM', title: 'Guests arrive', description: 'Welcome drinks in the lobby' },
+      { time: '10:15 AM', title: 'Poruwa ceremony' },
+      { time: '12:30 PM', title: 'Lunch & celebrations' },
+    ],
+    musicUrl: null,
+    musicType: null,
+    themePreset: 'classic-gold',
+    primaryColor: null,
+    accentColor: null,
+    bgColor: null,
+    surfaceColor: null,
+    cardColor: null,
+    textColor: null,
+    mutedColor: null,
+    fontFamily: null,
+    bodyFont: null,
+    pdfLogoUrl: null,
+    pdfFont: null,
+    ...overrides,
+  };
+}
+
+function guest(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'guest-1',
+    title: 'MR_AND_MRS',
+    isFamily: false,
+    firstName: 'Nuwan',
+    lastName: 'Silva',
+    maxAttendants: 3,
+    rsvpStatus: 'PENDING',
+    attendingCount: null,
+    dietaryNotes: null,
+    rsvpSubmittedAt: null,
+    firstRsvpContact: { id: 'c1', name: 'Sunil Fernando', phone: '077 123 4567' },
+    secondRsvpContact: { id: 'c2', name: 'Nimal Perera', phone: '+94 71 765 4321' },
+    ...overrides,
+  };
+}
+
+const INVITES: Record<string, unknown> = {
+  [TOKENS.valid]: { guest: guest(), wedding: wedding() },
+  [TOKENS.family]: {
+    guest: guest({ title: 'FAMILY', isFamily: true, rsvpStatus: 'ATTENDING', attendingCount: 2 }),
+    wedding: wedding({ ceremonyType: 'HOME_COMING', themePreset: 'emerald' }),
+  },
+  [TOKENS.closed]: { guest: guest(), wedding: wedding({ rsvpDeadline: inFuture(-1) }) },
+  [TOKENS.xss]: {
+    guest: guest({ firstName: '<img src=x onerror=alert(1)>' }),
+    wedding: wedding({
+      venueMapsUrl: 'javascript:alert(document.cookie)',
+      coverPhotoUrl: 'javascript:alert(1)',
+      primaryColor: '#fff;}</style><script>alert(1)</script>',
+      fontFamily: "Inter'; } body { display:none",
+    }),
+  },
+};
+
+export const rsvpLog: unknown[] = [];
+
+function send(res: ServerResponse, status: number, body: unknown, type = 'application/json') {
+  res.writeHead(status, { 'Content-Type': type });
+  res.end(type === 'application/json' ? JSON.stringify(body) : (body as string | Buffer));
+}
+
+async function readBody(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', ORIGIN);
+  const media = url.pathname.match(/^\/v1\/media\/([\w-]+)\.svg$/);
+  if (media) {
+    const name = media[1] ?? 'photo';
+    const hue = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
+    return send(res, 200, PHOTO(name, hue), 'image/svg+xml');
+  }
+
+  if (url.pathname === '/__rsvps') return send(res, 200, rsvpLog);
+
+  const match = url.pathname.match(/^\/v1\/invite\/([^/]+)(\/rsvp|\/pdf)?$/);
+  if (!match) return send(res, 404, { success: false, message: 'Not found' });
+  const token = decodeURIComponent(match[1] ?? '');
+  const action = match[2];
+
+  if (token === TOKENS.expired) {
+    return send(res, 410, { success: false, message: 'This invitation is no longer active.' });
+  }
+  const invite = INVITES[token];
+  if (!invite) return send(res, 404, { success: false, message: 'This invitation link is invalid or has expired.' });
+
+  if (!action && req.method === 'GET') return send(res, 200, { success: true, data: invite });
+
+  if (action === '/rsvp' && req.method === 'POST') {
+    if (token === TOKENS.closed) return send(res, 403, { success: false, message: 'The RSVP deadline has passed.' });
+    const body = await readBody(req);
+    rsvpLog.push({ token, body, internalKey: req.headers['x-internal-key'] ?? null, clientIp: req.headers['x-client-ip'] ?? null });
+    return send(res, 200, { success: true, data: body, message: 'RSVP submitted successfully!' });
+  }
+
+  if (action === '/pdf' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="Ruwanthi & Kasun.pdf"' });
+    return res.end('%PDF-1.4\n%mock\n');
+  }
+
+  return send(res, 405, { success: false, message: 'Method not allowed' });
+});
+
+server.listen(PORT, () => console.log(`mock wedding-backend on ${ORIGIN}`));

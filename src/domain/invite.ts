@@ -1,91 +1,105 @@
-export type RsvpStatus = 'PENDING' | 'ATTENDING' | 'DECLINING' | 'MAYBE';
-export type GuestTitle = string;
-export type MusicType = 'SPOTIFY' | 'UPLOAD';
-
-export interface TimelineEvent {
-  time: string;
-  title: string;
-  description?: string;
-}
-
-export interface RsvpContact {
-  id: string;
-  name: string;
-  phone: string;
-}
-
-export interface GuestDetails {
-  id: string;
-  title: GuestTitle;
-  isFamily?: boolean;
-  firstName: string;
-  lastName: string;
-  maxAttendants: number;
-  rsvpStatus: RsvpStatus;
-  attendingCount?: number | null;
-  dietaryNotes?: string | null;
-  rsvpSubmittedAt?: string | null;
-  firstRsvpContact?: RsvpContact | null;
-  secondRsvpContact?: RsvpContact | null;
-}
+import { z } from 'zod';
+import { safeHttpsUrl, safeMediaUrl } from '@/lib/safe-url';
 
 /**
- * Which card template this invitation renders. WEDDING is the original
- * bride-first card; HOME_COMING is the groom's-side card, which flips the
- * couple order and the "daughter & son" wording. Optional at runtime —
- * responses from an older backend simply fall back to WEDDING.
+ * The invite payload from GET /v1/invite/:token, parsed once at the server
+ * boundary. Every component downstream receives these output types — never
+ * raw API JSON — so:
+ *
+ * - URL fields are already sanitised: a media URL that isn't http(s), or a
+ *   maps link that isn't https, is null by the time anything renders it.
+ * - Optional/decorative fields degrade instead of failing the whole invite
+ *   (`.catch`). Only the fields an invitation can't render without
+ *   (names, date, guest identity) are strict.
  */
-export type CeremonyType = 'WEDDING' | 'HOME_COMING';
 
-export interface WeddingInfo {
-  brideName: string;
-  groomName: string;
-  ceremonyType?: CeremonyType | null;
-  weddingDate: string;
-  weddingSlug: string;
-  loveStory?: string | null;
-  coverPhotoUrl?: string | null;
-  heroPhotoUrl?: string | null;
-  /** 1200x630 image used as og:image for WhatsApp / social link previews. */
-  sharePreviewUrl?: string | null;
-  galleryUrls: string[];
-  venueName?: string | null;
-  venueAddress?: string | null;
-  venueMapsUrl?: string | null;
-  rsvpDeadline?: string | null;
-  brideFatherName?: string | null;
-  groomFatherName?: string | null;
-  timeline: TimelineEvent[];
-  musicUrl?: string | null;
-  musicType?: MusicType | null;
-  primaryColor: string;
-  // ── Theme ──────────────────────────────────────────────────────────────
-  // Resolved into CSS custom properties by src/lib/theme.ts. Every field is
-  // optional at runtime: unset ones fall back to the named preset, and an
-  // unknown preset falls back to Classic Gold — so weddings created before
-  // theming existed keep rendering exactly as they did.
-  /** id of a THEME_PRESETS entry, e.g. 'emerald'. */
-  themePreset?: string | null;
-  accentColor: string;
-  /** Heading font family. */
-  fontFamily: string;
-  bodyFont?: string | null;
-  bgColor?: string | null;
-  surfaceColor?: string | null;
-  cardColor?: string | null;
-  textColor?: string | null;
-  mutedColor?: string | null;
-  pdfLogoUrl?: string | null;
-  pdfFont?: string | null;
-}
+const nullableString = z.string().nullish().catch(null).transform((value) => value ?? null);
+const mediaUrl = z.unknown().optional().transform((value) => safeMediaUrl(value));
+const httpsUrl = z.unknown().optional().transform((value) => safeHttpsUrl(value));
 
-export interface InvitePayload {
-  guest: GuestDetails;
-  wedding: WeddingInfo;
-}
+export const rsvpStatusSchema = z.enum(['PENDING', 'ATTENDING', 'DECLINING', 'MAYBE']);
+export type RsvpStatus = z.infer<typeof rsvpStatusSchema>;
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  message?: string;
-}
+export const ceremonyTypeSchema = z.enum(['WEDDING', 'HOME_COMING']);
+export type CeremonyType = z.infer<typeof ceremonyTypeSchema>;
+
+export const musicTypeSchema = z.enum(['SPOTIFY', 'UPLOAD']);
+export type MusicType = z.infer<typeof musicTypeSchema>;
+
+const timelineEventSchema = z.object({
+  time: z.string().max(40),
+  title: z.string().max(120),
+  description: z.string().max(500).nullish().transform((value) => value ?? undefined),
+});
+export type TimelineEvent = z.infer<typeof timelineEventSchema>;
+
+const rsvpContactSchema = z.object({
+  id: z.string(),
+  name: z.string().max(120),
+  phone: z.string().max(40),
+});
+export type RsvpContact = z.infer<typeof rsvpContactSchema>;
+
+export const guestSchema = z.object({
+  id: z.string(),
+  title: z.string().max(40).catch(''),
+  isFamily: z.boolean().nullish().catch(false).transform(Boolean),
+  firstName: z.string().max(120).catch(''),
+  lastName: z.string().max(120).catch(''),
+  maxAttendants: z.number().int().min(1).max(50).catch(1),
+  rsvpStatus: rsvpStatusSchema.catch('PENDING'),
+  attendingCount: z.number().int().nullish().catch(null).transform((value) => value ?? null),
+  dietaryNotes: nullableString,
+  rsvpSubmittedAt: nullableString,
+  firstRsvpContact: rsvpContactSchema.nullish().catch(null).transform((value) => value ?? null),
+  secondRsvpContact: rsvpContactSchema.nullish().catch(null).transform((value) => value ?? null),
+});
+export type GuestDetails = z.infer<typeof guestSchema>;
+
+export const weddingSchema = z.object({
+  brideName: z.string().min(1).max(120),
+  groomName: z.string().min(1).max(120),
+  ceremonyType: ceremonyTypeSchema.nullish().catch(null).transform((value) => value ?? 'WEDDING'),
+  weddingDate: z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid wedding date'),
+  weddingSlug: z.string().catch(''),
+  loveStory: nullableString,
+  coverPhotoUrl: mediaUrl,
+  heroPhotoUrl: mediaUrl,
+  sharePreviewUrl: mediaUrl,
+  galleryUrls: z
+    .array(z.unknown())
+    .catch([])
+    .transform((urls) => urls.map((url) => safeMediaUrl(url)).filter((url): url is string => url !== null)),
+  venueName: nullableString,
+  venueAddress: nullableString,
+  venueMapsUrl: httpsUrl,
+  rsvpDeadline: nullableString,
+  brideFatherName: nullableString,
+  groomFatherName: nullableString,
+  timeline: z.array(timelineEventSchema).catch([]),
+  musicUrl: mediaUrl,
+  musicType: musicTypeSchema.nullish().catch(null).transform((value) => value ?? null),
+  // Theme fields stay loose strings: lib/theme.ts validates each one against
+  // a strict hex / font allow-list before it can reach the <style> block.
+  themePreset: nullableString,
+  primaryColor: nullableString,
+  accentColor: nullableString,
+  bgColor: nullableString,
+  surfaceColor: nullableString,
+  cardColor: nullableString,
+  textColor: nullableString,
+  mutedColor: nullableString,
+  fontFamily: nullableString,
+  bodyFont: nullableString,
+  pdfLogoUrl: mediaUrl,
+});
+export type WeddingInfo = z.infer<typeof weddingSchema>;
+
+export const invitePayloadSchema = z.object({
+  guest: guestSchema,
+  wedding: weddingSchema,
+});
+export type InvitePayload = z.infer<typeof invitePayloadSchema>;
+
+/** The `{ success, data }` envelope every wedding-backend response uses. */
+export const inviteResponseSchema = z.object({ data: invitePayloadSchema });

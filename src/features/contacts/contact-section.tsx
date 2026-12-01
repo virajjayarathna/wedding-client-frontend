@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Phone, MessageCircle } from 'lucide-react';
+import { telHref, whatsAppHref } from '@/lib/safe-url';
 
 interface Contact {
   name: string;
@@ -15,21 +16,6 @@ interface ContactSectionProps {
 export default function ContactSection({ contacts }: ContactSectionProps) {
   if (!contacts || contacts.length === 0) return null;
 
-  const formatWhatsApp = (phone: string) => {
-    // Remove all non-numeric characters (e.g. +, -, spaces)
-    let cleaned = phone.replace(/\D/g, '');
-    
-    // If the user entered an international prefix (00), strip it
-    if (cleaned.startsWith('00')) {
-      cleaned = cleaned.substring(2);
-    } 
-    // If it's a local 10-digit number starting with 0, assume Sri Lanka (+94)
-    else if (cleaned.startsWith('0') && cleaned.length === 10) {
-      cleaned = '94' + cleaned.substring(1);
-    }
-    
-    return cleaned;
-  };
 
   return (
     <section className="py-24 px-4 md:px-6 relative z-10 w-full flex flex-col items-center section-bg-contact">
@@ -60,13 +46,13 @@ export default function ContactSection({ contacts }: ContactSectionProps) {
 
             <div className="flex flex-col sm:flex-row gap-4 w-full mt-auto">
               <a
-                href={`tel:${contact.phone}`}
+                href={telHref(contact.phone) ?? undefined}
                 className="flex-1 flex justify-center items-center gap-2 py-3 rounded-full border border-gold text-charcoal hover:bg-gold/10 transition-colors shadow-sm"
               >
                 <Phone size={16} /> Call
               </a>
               <a
-                href={`https://wa.me/${formatWhatsApp(contact.phone)}`}
+                href={whatsAppHref(contact.phone) ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 flex justify-center items-center gap-2 py-3 rounded-full border border-gold text-charcoal hover:bg-gold/10 transition-colors shadow-sm"

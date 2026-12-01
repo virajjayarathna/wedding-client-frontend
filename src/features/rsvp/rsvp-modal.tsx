@@ -5,27 +5,36 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
-import api, { getErrorMessage } from '@/lib/api';
-import type { RsvpStatus } from '@/domain/invite';
+import type { GuestDetails, WeddingInfo } from '@/domain/invite';
+import type { RsvpRequest } from '@/domain/rsvp';
 
 interface RsvpModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: string;
-  wedding: any;
-  guest: any;
-  initialStatus: RsvpStatus | '';
-  initialAttendants: number;
-  initialDietary: string;
+  wedding: WeddingInfo;
+  guest: GuestDetails;
+}
+
+async function submitRsvp(token: string, body: RsvpRequest): Promise<void> {
+  const res = await fetch(`/api/invite/${encodeURIComponent(token)}/rsvp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const data: unknown = await res.json().catch(() => null);
+    const message = (data as { message?: unknown } | null)?.message;
+    throw new Error(typeof message === 'string' ? message : 'Could not send your RSVP. Please try again.');
+  }
 }
 
 export default function RsvpModal({
   isOpen, onClose, token, wedding, guest,
-  initialStatus, initialAttendants, initialDietary
 }: RsvpModalProps) {
-  const [rsvpStatus, setRsvpStatus] = useState<RsvpStatus | ''>(initialStatus);
-  const [attendants, setAttendants] = useState(initialAttendants);
-  const [dietary, setDietary] = useState(initialDietary);
+  const [rsvpStatus, setRsvpStatus] = useState<RsvpRequest['rsvpStatus'] | ''>(guest.rsvpStatus !== 'PENDING' ? guest.rsvpStatus : '');
+  const [attendants, setAttendants] = useState(guest.attendingCount ?? 1);
+  const [dietary, setDietary] = useState(guest.dietaryNotes ?? '');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -38,11 +47,11 @@ export default function RsvpModal({
     
     setSubmitting(true);
     try {
-      await api.post(`/invite/${token}/rsvp`, {
+      await submitRsvp(token, {
         rsvpStatus,
         attendingCount: rsvpStatus === 'ATTENDING' ? attendants : undefined,
-        dietaryNotes: dietary,
-        notes,
+        dietaryNotes: dietary.trim() || undefined,
+        notes: notes.trim() || undefined,
       });
       if (rsvpStatus === 'ATTENDING') {
         // Confetti is drawn on a canvas, so it can't inherit CSS variables —
@@ -66,7 +75,7 @@ export default function RsvpModal({
       }
       onClose();
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      toast.error(err instanceof Error ? err.message : 'Could not send your RSVP. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -121,7 +130,7 @@ export default function RsvpModal({
                     <button
                       key={opt.val}
                       type="button"
-                      onClick={() => setRsvpStatus(opt.val as RsvpStatus)}
+                      onClick={() => setRsvpStatus(opt.val as RsvpRequest['rsvpStatus'])}
                       className={`flex items-center justify-center gap-3 h-14 rounded-xl border transition-all ${
                         rsvpStatus === opt.val
                           ? 'border-gold bg-gold/10 text-charcoal shadow-sm'
@@ -156,6 +165,7 @@ export default function RsvpModal({
                     placeholder="e.g. Vegetarian, Nut allergy (Leave blank if none)"
                     value={dietary}
                     onChange={e => setDietary(e.target.value)}
+                    maxLength={500}
                     className="w-full bg-cream border border-charcoal/10 rounded-xl px-4 h-14 text-charcoal placeholder-charcoal/30 outline-none focus:border-gold focus:bg-card transition-all"
                   />
                 </div>
@@ -166,6 +176,7 @@ export default function RsvpModal({
                     rows={3}
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
+                    maxLength={500}
                     className="w-full bg-cream border border-charcoal/10 rounded-xl px-4 py-3 text-charcoal placeholder-charcoal/30 outline-none focus:border-gold focus:bg-card transition-all resize-none"
                   />
                 </div>

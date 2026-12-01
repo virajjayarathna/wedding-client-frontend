@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { invitePayloadSchema } from './invite';
+
+const payload = {
+  guest: {
+    id: 'g1',
+    title: 'MR',
+    firstName: 'Kasun',
+    lastName: 'Perera',
+    maxAttendants: 2,
+    rsvpStatus: 'PENDING',
+  },
+  wedding: {
+    brideName: 'Ruwanthi',
+    groomName: 'Kasun',
+    weddingDate: '2026-11-14T04:30:00.000Z',
+    weddingSlug: 'ruwanthi-kasun',
+    galleryUrls: ['https://cdn.example.com/1.jpg', 'javascript:alert(1)'],
+    venueMapsUrl: 'javascript:alert(document.cookie)',
+    coverPhotoUrl: 'data:text/html,<script>alert(1)</script>',
+    musicUrl: 'https://cdn.example.com/song.mp3',
+    timeline: 'not-an-array',
+  },
+};
+
+describe('invitePayloadSchema', () => {
+  it('neutralises unsafe URLs at the boundary', () => {
+    const { wedding } = invitePayloadSchema.parse(payload);
+    expect(wedding.venueMapsUrl).toBeNull();
+    expect(wedding.coverPhotoUrl).toBeNull();
+    expect(wedding.galleryUrls).toEqual(['https://cdn.example.com/1.jpg']);
+    expect(wedding.musicUrl).toBe('https://cdn.example.com/song.mp3');
+  });
+
+  it('degrades malformed optional fields instead of failing the invite', () => {
+    const { wedding, guest } = invitePayloadSchema.parse(payload);
+    expect(wedding.timeline).toEqual([]);
+    expect(wedding.ceremonyType).toBe('WEDDING');
+    expect(guest.isFamily).toBe(false);
+    expect(guest.firstRsvpContact).toBeNull();
+  });
+
+  it('fails when the couple names are missing', () => {
+    const broken = { ...payload, wedding: { ...payload.wedding, brideName: '' } };
+    expect(invitePayloadSchema.safeParse(broken).success).toBe(false);
+  });
+});

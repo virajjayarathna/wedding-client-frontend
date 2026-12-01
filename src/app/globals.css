@@ -25,9 +25,9 @@
   --color-gold-light: #E6D5B8;
   --color-charcoal: #333230;
   --color-earth: #8C7863;
-  --font-serif: "Playfair Display", "Cormorant Garamond", serif;
-  --font-script: "Great Vibes", cursive;
-  --font-sans: "Montserrat", "Inter", sans-serif;
+  --font-serif: var(--ff-playfair), serif;
+  --font-script: var(--ff-great-vibes), cursive;
+  --font-sans: var(--ff-montserrat), sans-serif;
 }
 
 :root {
@@ -57,9 +57,9 @@
   --seal-dark: #4a0404;
 
   /* Typography */
-  --font-serif: 'Playfair Display', 'Cormorant Garamond', serif;
-  --font-script: 'Great Vibes', cursive;
-  --font-sans: 'Montserrat', 'Inter', sans-serif;
+  --font-serif: var(--ff-playfair), serif;
+  --font-script: var(--ff-great-vibes), cursive;
+  --font-sans: var(--ff-montserrat), sans-serif;
 
   /* Legacy aliases */
   --theme-primary: var(--gold);

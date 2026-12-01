@@ -1,10 +1,11 @@
 'use client';
 
+import type { WeddingInfo } from '@/domain/invite';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { format } from 'date-fns';
 
 interface HeroSectionProps {
-  wedding: any;
+  wedding: WeddingInfo;
 }
 
 export default function HeroSection({ wedding }: HeroSectionProps) {

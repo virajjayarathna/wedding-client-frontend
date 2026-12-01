@@ -1,9 +1,10 @@
 'use client';
 
+import type { WeddingInfo } from '@/domain/invite';
 import { motion } from 'framer-motion';
 
 interface InvitationCardProps {
-  wedding: any;
+  wedding: WeddingInfo;
   guestName: string;
 }
 
@@ -59,7 +60,7 @@ export default function InvitationCard({ wedding, guestName }: InvitationCardPro
               className="text-7xl md:text-8xl flex"
               style={{
                 color: primaryColor,
-                fontFamily: wedding?.pdfFont ? `'${wedding.pdfFont}', cursive` : 'var(--font-script)',
+                fontFamily: 'var(--font-script)',
                 lineHeight: 1
               }}
             >
@@ -96,7 +97,7 @@ export default function InvitationCard({ wedding, guestName }: InvitationCardPro
           className="text-5xl md:text-6xl mb-6 relative z-10 pt-4"
           style={{
             color: primaryColor,
-            fontFamily: wedding?.pdfFont ? `'${wedding.pdfFont}', cursive` : 'var(--font-script)',
+            fontFamily: 'var(--font-script)',
             lineHeight: 1.2,
             padding: '0 10px'
           }}

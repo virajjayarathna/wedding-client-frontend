@@ -60,6 +60,26 @@ export const BODY_FONTS = ['Montserrat', 'Inter', 'Lora', 'Cormorant Garamond'] 
 export const SCRIPT_FONTS = ['Great Vibes'] as const;
 
 /**
+ * Family name → the CSS variable next/font exposes it under (src/app/fonts.ts).
+ * Fonts are self-hosted, so the theme must reference these variables rather
+ * than the literal family names (next/font renames families internally).
+ */
+const FONT_VARIABLES: Readonly<Record<string, string>> = {
+  'Playfair Display': '--ff-playfair',
+  'Cormorant Garamond': '--ff-cormorant',
+  Lora: '--ff-lora',
+  Cinzel: '--ff-cinzel',
+  Montserrat: '--ff-montserrat',
+  Inter: '--ff-inter',
+  'Great Vibes': '--ff-great-vibes',
+};
+
+function fontStack(family: string, fallbackVar: string, generic: string): string {
+  const variable = Object.hasOwn(FONT_VARIABLES, family) ? FONT_VARIABLES[family] : undefined;
+  return [variable ? `var(${variable})` : null, `var(${fallbackVar})`, generic].filter(Boolean).join(', ');
+}
+
+/**
  * Curated palettes. Every preset is a complete theme — picking one is meant to
  * produce a finished-looking invitation with no further tuning.
  *
@@ -300,9 +320,9 @@ export function themeVars(t: ThemeTokens, seal: string = DEFAULT_PRESET.seal): R
     '--color-card': t.card,
     '--color-charcoal': t.text,
     '--color-earth': t.muted,
-    '--font-serif': `'${t.headingFont}', 'Playfair Display', serif`,
-    '--font-script': `'${t.scriptFont}', cursive`,
-    '--font-sans': `'${t.bodyFont}', 'Inter', sans-serif`,
+    '--font-serif': fontStack(t.headingFont, '--ff-playfair', 'serif'),
+    '--font-script': fontStack(t.scriptFont, '--ff-great-vibes', 'cursive'),
+    '--font-sans': fontStack(t.bodyFont, '--ff-montserrat', 'sans-serif'),
 
     // Names used directly by globals.css and the CSS modules
     '--gold': t.primary,
