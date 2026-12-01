@@ -298,64 +298,78 @@ export function resolveTheme(wedding: ThemeFields | null | undefined): ThemeToke
 // ─── Serialisation ───────────────────────────────────────────────────────────
 
 /**
- * Every custom property the invite site reads, as a flat map.
+ * Push `fg` toward black (light backgrounds) or white (dark backgrounds) in
+ * small steps until it reaches `target` contrast against `bg`. Keeps the
+ * couple's hue while guaranteeing WCAG AA for text — antique gold (#D4AF37)
+ * on ivory is ~2:1 as chosen, so it can be an accent but never body text.
+ */
+export function ensureContrast(fg: string, bg: string, target: number): string {
+  const towards = luminance(bg) < 0.35 ? '#ffffff' : '#000000';
+  let colour = fg;
+  for (let step = 1; step <= 20 && contrastRatio(colour, bg) < target; step++) {
+    colour = mix(fg, towards, step * 0.05);
+  }
+  return colour;
+}
+
+/**
+ * The per-couple primitive layer of the design system, as a flat map of
+ * `--wd-*` custom properties. globals.css maps these onto shadcn's semantic
+ * tokens (--background, --primary, --muted-foreground…), and components only
+ * ever use the semantic names — so a theme is applied by overriding these
+ * primitives once at :root, never by threading colours through props.
  *
- * Two naming schemes are emitted on purpose. `--color-*` and `--font-*` are the
- * Tailwind v4 `@theme` names, so utilities like `text-gold` and `bg-cream/50`
- * follow the theme (including their `color-mix` opacity variants). The bare
- * `--gold` / `--bg-ivory` names are what globals.css and the CSS modules were
- * already written against. Both point at the same values.
+ * Raw admin choices are kept for decoration (`--wd-primary` for rules,
+ * ornaments, fills); anything that is *text* goes through ensureContrast.
  */
 export function themeVars(t: ThemeTokens, seal: string = DEFAULT_PRESET.seal): Record<string, string> {
   const dark = isDarkTheme(t);
   // On a dark theme, "deepen" has to mean lighten or the shade vanishes.
   const deepen = (hex: string, amount: number) => mix(hex, dark ? '#ffffff' : '#000000', amount);
+  const darkestInk = luminance(t.text) < luminance(t.background) ? t.text : t.background;
+  const onPrimary = readableOn(t.primary, darkestInk);
 
   return {
-    // Tailwind @theme tokens
-    '--color-gold': t.primary,
-    '--color-gold-light': t.primaryLight,
-    '--color-ivory': t.background,
-    '--color-cream': t.surface,
-    '--color-card': t.card,
-    '--color-charcoal': t.text,
-    '--color-earth': t.muted,
-    '--font-serif': fontStack(t.headingFont, '--ff-playfair', 'serif'),
-    '--font-script': fontStack(t.scriptFont, '--ff-great-vibes', 'cursive'),
-    '--font-sans': fontStack(t.bodyFont, '--ff-montserrat', 'sans-serif'),
+    '--wd-scheme': dark ? 'dark' : 'light',
 
-    // Names used directly by globals.css and the CSS modules
-    '--gold': t.primary,
-    '--gold-light': t.primaryLight,
-    '--gold-dark': deepen(t.primary, 0.28),
-    '--bg-ivory': t.background,
-    '--bg-cream': t.surface,
-    '--card': t.card,
-    '--charcoal': t.text,
-    '--earth-brown': t.muted,
+    // Raw palette
+    '--wd-primary': t.primary,
+    '--wd-primary-light': t.primaryLight,
+    '--wd-bg': t.background,
+    '--wd-surface': t.surface,
+    '--wd-card': t.card,
+    '--wd-ink': t.text,
+    '--wd-muted': t.muted,
 
-    // Derived helpers
-    '--on-primary': readableOn(t.primary, t.text),
-    '--primary-soft': rgba(t.primary, 0.12),
-    '--primary-ring': rgba(t.primary, 0.28),
-    '--hairline': rgba(t.text, dark ? 0.16 : 0.1),
+    // Contrast-guarded text colours (WCAG AA 4.5:1 on page and card)
+    '--wd-ink-safe': ensureContrast(t.text, t.background, 7),
+    '--wd-muted-ink': ensureContrast(ensureContrast(t.muted, t.background, 4.5), t.card, 4.5),
+    '--wd-primary-ink': ensureContrast(ensureContrast(t.primary, t.background, 4.5), t.card, 4.5),
+    // Solid buttons: text colour picked against the darkest ink available,
+    // then the fill itself deepened until the pair reaches 4.5:1 (white on
+    // blush-rose or champagne is ~2–4:1 as chosen).
+    '--wd-on-primary': onPrimary,
+    '--wd-primary-fill': ensureContrast(t.primary, onPrimary, 4.5),
 
-    // Envelope paper is the light accent knocked back toward the ink, which
-    // keeps it reading as aged card stock in every palette instead of turning
-    // into a flat pastel.
-    '--envelope-paper': mix(t.primaryLight, t.text, 0.1),
-    '--envelope-paper-dark': mix(t.primaryLight, t.text, 0.22),
-    '--seal': seal,
-    '--seal-light': mix(seal, '#ffffff', 0.22),
-    '--seal-dark': mix(seal, '#000000', 0.45),
+    // Derived accents
+    '--wd-primary-deep': deepen(t.primary, 0.28),
+    '--wd-primary-soft': rgba(t.primary, 0.12),
+    '--wd-primary-ring': rgba(t.primary, 0.45),
+    '--wd-hairline': rgba(t.text, dark ? 0.16 : 0.1),
+    '--wd-hairline-strong': rgba(t.text, dark ? 0.28 : 0.18),
 
-    // Legacy aliases kept so nothing that referenced them silently breaks
-    '--theme-primary': t.primary,
-    '--theme-accent': t.primaryLight,
-    '--theme-bg': t.background,
-    '--theme-surface': t.card,
-    '--theme-text-dark': t.text,
-    '--theme-text-light': readableOn(t.text, t.background),
+    // Envelope paper: light accent knocked back toward the ink so it reads as
+    // aged card stock in every palette rather than a flat pastel.
+    '--wd-envelope-paper': mix(t.primaryLight, t.text, 0.1),
+    '--wd-envelope-paper-dark': mix(t.primaryLight, t.text, 0.22),
+    '--wd-seal': seal,
+    '--wd-seal-light': mix(seal, '#ffffff', 0.22),
+    '--wd-seal-dark': mix(seal, '#000000', 0.45),
+
+    // Typography
+    '--wd-font-heading': fontStack(t.headingFont, '--ff-playfair', 'serif'),
+    '--wd-font-body': fontStack(t.bodyFont, '--ff-montserrat', 'sans-serif'),
+    '--wd-font-script': fontStack(t.scriptFont, '--ff-great-vibes', 'cursive'),
   };
 }
 
@@ -369,7 +383,7 @@ export function themeVars(t: ThemeTokens, seal: string = DEFAULT_PRESET.seal): R
  * worst drop its own declaration.
  */
 export function themeCss(t: ThemeTokens, seal?: string, selector = ':root'): string {
-  const safe = (value: string) => value.replace(/[^#a-zA-Z0-9 ,.'()\-]/g, '');
+  const safe = (value: string) => value.replace(/[^#a-zA-Z0-9 ,.()\-]/g, '');
   const body = Object.entries(themeVars(t, seal))
     .map(([name, value]) => `  ${name}: ${safe(value)};`)
     .join('\n');
