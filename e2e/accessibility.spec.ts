@@ -1,0 +1,57 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { TOKENS, openInvite } from './support';
+
+/** WCAG 2.1 AA, serious + critical only (moderate/minor are reviewed by hand). */
+async function seriousViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    // Third-party embed we don't control.
+    .exclude('iframe[title="Our song on Spotify"]')
+    .analyze();
+  return results.violations
+    .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+    .map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`);
+}
+
+/** Reveal-on-scroll content starts transparent; scroll it all in before auditing contrast. */
+async function revealAll(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+}
+
+for (const [label, token] of [
+  ['classic gold (light)', TOKENS.valid],
+  ['emerald homecoming', TOKENS.family],
+  ['midnight (dark)', TOKENS.midnight],
+] as const) {
+  test(`envelope screen has no serious violations — ${label}`, async ({ page }) => {
+    await page.goto(`/invite/${token}`);
+    await expect(page.getByRole('button', { name: 'Open your invitation' })).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test(`opened invitation has no serious violations — ${label}`, async ({ page }) => {
+    await openInvite(page, token);
+    await revealAll(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
+
+test('RSVP sheet has no serious violations', async ({ page }) => {
+  await openInvite(page, TOKENS.valid);
+  await page.getByRole('button', { name: 'RSVP', exact: true }).last().click();
+  await page.getByText('Joyfully accepts').click();
+  await expect(page.getByLabel('Dietary requirements')).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test('unavailable screen has no serious violations', async ({ page }) => {
+  await page.goto(`/invite/${TOKENS.expired}`);
+  expect(await seriousViolations(page)).toEqual([]);
+});

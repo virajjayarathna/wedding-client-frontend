@@ -13,6 +13,7 @@ export const TOKENS = {
   closed: 'closed-token-0003',
   expired: 'expired-token-0004',
   xss: 'xss-token-0005',
+  midnight: 'midnight-token-0007',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -85,6 +86,10 @@ const INVITES: Record<string, unknown> = {
     guest: guest({ title: 'FAMILY', isFamily: true, rsvpStatus: 'ATTENDING', attendingCount: 2 }),
     wedding: wedding({ ceremonyType: 'HOME_COMING', themePreset: 'emerald' }),
   },
+  [TOKENS.midnight]: {
+    guest: guest({ id: 'guest-midnight' }),
+    wedding: wedding({ themePreset: 'midnight', musicType: 'SPOTIFY', musicUrl: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC' }),
+  },
   [TOKENS.closed]: { guest: guest(), wedding: wedding({ rsvpDeadline: inFuture(-1) }) },
   [TOKENS.xss]: {
     guest: guest({ firstName: '<img src=x onerror=alert(1)>' }),
@@ -132,6 +137,11 @@ const server = createServer(async (req, res) => {
 
   if (token === TOKENS.expired) {
     return send(res, 410, { success: false, message: 'This invitation is no longer active.' });
+  }
+  // Tests that mutate state ask for a fresh guest: any "fresh-…" token
+  // gets its own pending invite on first use.
+  if (/^fresh-[\w-]+$/.test(token) && !INVITES[token]) {
+    INVITES[token] = { guest: guest({ id: `guest-${token}` }), wedding: wedding() };
   }
   const invite = INVITES[token];
   if (!invite) return send(res, 404, { success: false, message: 'This invitation link is invalid or has expired.' });

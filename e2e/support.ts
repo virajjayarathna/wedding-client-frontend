@@ -1,0 +1,17 @@
+import { expect, type Page } from '@playwright/test';
+
+export const TOKENS = {
+  valid: 'valid-token-0001',
+  family: 'family-token-0002',
+  closed: 'closed-token-0003',
+  expired: 'expired-token-0004',
+  xss: 'xss-token-0005',
+  midnight: 'midnight-token-0007',
+} as const;
+
+/** Load an invite and tap through the envelope. */
+export async function openInvite(page: Page, token: string) {
+  await page.goto(`/invite/${token}`);
+  await page.getByRole('button', { name: 'Open your invitation' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /&/ })).toBeVisible();
+}

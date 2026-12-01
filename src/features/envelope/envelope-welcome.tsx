@@ -66,11 +66,11 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
             type="button"
             onClick={open}
             disabled={opening}
-            aria-label="Open your invitation"
             className={`${styles.envelopeContainer} cursor-pointer rounded-md focus-visible:outline-offset-8`}
             whileTap={!opening && !reduced ? { scale: 0.97 } : undefined}
-            animate={!opening && !reduced ? { y: [0, -8, 0], transition: { repeat: Infinity, duration: 3.2, ease: 'easeInOut' } } : { y: 0 }}
           >
+            {/* Accessible name; the envelope art (incl. the seal monogram) is decorative. */}
+            <span className="sr-only">Open your invitation</span>
             <span className={styles.envelopeBack} aria-hidden="true" />
             <m.span
               aria-hidden="true"
