@@ -8,33 +8,10 @@ import { Reveal } from '@/components/layout/reveal';
 import { SectionHeading } from '@/components/layout/section-heading';
 import { Button } from '@/components/ui/button';
 import { formatLongDate, formatTime } from '@/lib/format';
-import { googleCalendarUrl, icsFile, type CalendarEvent } from './calendar';
-
-function calendarEvent(wedding: WeddingInfo): CalendarEvent {
-  const [first, second] = coupleNames(wedding);
-  const occasion = wedding.ceremonyType === 'HOME_COMING' ? 'Homecoming' : 'Wedding';
-  return {
-    title: `${occasion} of ${first} & ${second}`,
-    description: 'We can’t wait to celebrate with you.',
-    location: [wedding.venueName, wedding.venueAddress].filter(Boolean).join(', '),
-    startIso: wedding.weddingDate,
-    durationHours: 5,
-  };
-}
-
-function downloadIcs(wedding: WeddingInfo) {
-  const ics = icsFile(calendarEvent(wedding), `${wedding.weddingSlug || 'wedding'}@invite`);
-  if (!ics) return;
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'wedding.ics';
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { downloadWeddingIcs, googleCalendarUrl, weddingCalendarEvent } from '@/lib/calendar';
 
 export function VenueSection({ wedding }: { wedding: WeddingInfo }) {
-  const googleUrl = googleCalendarUrl(calendarEvent(wedding));
+  const googleUrl = googleCalendarUrl(weddingCalendarEvent(wedding));
 
   return (
     <section id="venue" aria-labelledby="venue-title" className="section bg-background scroll-mt-4">
@@ -101,7 +78,7 @@ export function VenueSection({ wedding }: { wedding: WeddingInfo }) {
                   </a>
                 </Button>
               )}
-              <Button variant="outline" onClick={() => downloadIcs(wedding)}>
+              <Button variant="outline" onClick={() => downloadWeddingIcs(wedding)}>
                 <CalendarPlus aria-hidden="true" />
                 Apple / Outlook
               </Button>

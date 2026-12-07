@@ -9,6 +9,8 @@ import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
 import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
 import { GardenWelcome } from '@/features/garden/garden-welcome';
+import { HeirloomWelcome } from '@/features/heirloom/heirloom-welcome';
+import { SoundButton } from '@/features/heirloom/venue-and-footer';
 import { useInvite } from '@/features/invite/queries';
 import { HeroSection } from '@/features/invitation/hero-section';
 import { InvitationCard } from '@/features/invitation/invitation-card';
@@ -27,6 +29,12 @@ import { useInviteUiStore } from '@/stores/invite-ui-store';
 // + zod resolver for the RSVP sheet) stays out of the first-load bundle.
 const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
   loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
+});
+// Template 3 brings its own invitation body and an inline RSVP form; neither
+// is shipped to guests on the other templates.
+const HeirloomInvitation = dynamic(() => import('@/features/heirloom/heirloom-invitation').then((mod) => mod.HeirloomInvitation));
+const RsvpInlineForm = dynamic(() => import('@/features/rsvp/rsvp-inline-form').then((mod) => mod.RsvpInlineForm), {
+  loading: () => <div className="min-h-[36rem]" aria-hidden="true" />,
 });
 const RsvpSheet = dynamic(() => import('@/features/rsvp/rsvp-sheet').then((mod) => mod.RsvpSheet), { ssr: false });
 
@@ -48,8 +56,8 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
   // Warm the RSVP sheet's chunk while the guest reads, so the first tap on
   // "RSVP" opens instantly.
   useEffect(() => {
-    if (envelopeOpened) void import('@/features/rsvp/rsvp-sheet');
-  }, [envelopeOpened]);
+    if (envelopeOpened && welcomeTemplate !== 'heirloom') void import('@/features/rsvp/rsvp-sheet');
+  }, [envelopeOpened, welcomeTemplate]);
 
   const names = coupleNames(wedding);
   const guestName = guestDisplayName(guest);
@@ -62,6 +70,32 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
     setRsvpRequested(true);
     setRsvpOpen(true);
   };
+
+  // Template 3 — "Golden Heirloom": its own opening AND invitation body, with
+  // the RSVP inline (no sheet, no action bar; a round music toggle instead).
+  if (welcomeTemplate === 'heirloom') {
+    return (
+      <>
+        {!envelopeOpened && <HeirloomWelcome guestName={guestName} onOpen={music.start} onOpened={openEnvelope} />}
+        <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
+          <HeirloomInvitation
+            wedding={wedding}
+            guestName={guestName}
+            contacts={guestContacts(guest)}
+            rsvp={<RsvpInlineForm token={token} wedding={wedding} guest={guest} guestName={guestName} />}
+            onDownload={pdf.download}
+            downloading={pdf.downloading}
+          />
+        </main>
+        {envelopeOpened && (
+          <>
+            {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
+            {music.available && <SoundButton playing={music.playing} onToggle={music.toggle} />}
+          </>
+        )}
+      </>
+    );
+  }
 
   return (
     <>

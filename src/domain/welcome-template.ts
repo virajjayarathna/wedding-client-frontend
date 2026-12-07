@@ -8,8 +8,13 @@
  *  - envelope: template 1, the sealed envelope with a wax seal (default).
  *  - garden:   template 2, "A Garden in Bloom" — an illustrated garden arch
  *              that reframes to reveal the couple, then their names.
+ *  - heirloom: template 3, "Golden Heirloom" — a blush envelope under a
+ *              scalloped gold seal. Unlike 1 and 2 it also brings its own
+ *              invitation body (features/heirloom): linen paper, a scratch-off
+ *              date heart, a story book, arched gallery and an inline RSVP.
+ *              Colours still come from the theme.
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';

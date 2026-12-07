@@ -8,6 +8,10 @@ describe('parseTemplateAssignments', () => {
     expect(map.get('ruwanthi-kasun')).toBe('envelope');
   });
 
+  it('knows template 3 (heirloom)', () => {
+    expect(parseTemplateAssignments('sanduni-ravindu=Heirloom').get('sanduni-ravindu')).toBe('heirloom');
+  });
+
   it('skips malformed pairs and unknown templates instead of throwing', () => {
     const map = parseTemplateAssignments('a=garden=x,=garden,b=disco,bad slug=garden,c');
     expect(map.size).toBe(0);

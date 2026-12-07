@@ -17,6 +17,7 @@ import { WELCOME_TEMPLATES } from '@/domain/welcome-template';
 const nullableString = z.string().nullish().catch(null).transform((value) => value ?? null);
 const mediaUrl = z.unknown().optional().transform((value) => safeMediaUrl(value));
 const httpsUrl = z.unknown().optional().transform((value) => safeHttpsUrl(value));
+const HEX_COLOUR = /^#[0-9A-Fa-f]{6}$/;
 
 export const rsvpStatusSchema = z.enum(['PENDING', 'ATTENDING', 'DECLINING', 'MAYBE']);
 export type RsvpStatus = z.infer<typeof rsvpStatusSchema>;
@@ -77,6 +78,14 @@ export const weddingSchema = z.object({
   rsvpDeadline: nullableString,
   brideFatherName: nullableString,
   groomFatherName: nullableString,
+  // Dress code (template 3). Colours end up in a style attribute, so only
+  // strict 6-digit hex survives; anything else is dropped, never rendered.
+  dressCode: nullableString,
+  dressCodeNote: nullableString,
+  dressCodeColors: z
+    .array(z.unknown())
+    .catch([])
+    .transform((colours) => colours.filter((colour): colour is string => typeof colour === 'string' && HEX_COLOUR.test(colour)).slice(0, 8)),
   timeline: z.array(timelineEventSchema).catch([]),
   musicUrl: mediaUrl,
   musicType: musicTypeSchema.nullish().catch(null).transform((value) => value ?? null),

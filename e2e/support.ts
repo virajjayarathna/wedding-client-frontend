@@ -10,6 +10,7 @@ export const TOKENS = {
   garden: 'garden-token-0008',
   gardenHome: 'garden-home-token-0009',
   adminPicked: 'admin-picked-token-0010',
+  heirloom: 'heirloom-token-0011',
 } as const;
 
 /** Load an invite and tap through the envelope. */

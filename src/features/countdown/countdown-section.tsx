@@ -4,7 +4,7 @@ import { SectionHeading } from '@/components/layout/section-heading';
 import { Reveal } from '@/components/layout/reveal';
 import { useNow } from '@/hooks/use-now';
 import { formatLongDate } from '@/lib/format';
-import { countdownState, type CountdownParts } from './countdown';
+import { countdownState, type CountdownParts } from '@/lib/countdown';
 
 const UNITS: ReadonlyArray<{ key: keyof CountdownParts; label: string }> = [
   { key: 'days', label: 'Days' },

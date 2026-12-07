@@ -1,3 +1,6 @@
+import type { WeddingInfo } from '@/domain/invite';
+import { coupleNames } from '@/domain/invite-model';
+
 export interface CalendarEvent {
   title: string;
   description: string;
@@ -61,4 +64,29 @@ export function icsFile(event: CalendarEvent, uid: string, now: Date = new Date(
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
+}
+
+/** The wedding as one calendar entry, in ceremony order ("Wedding of Amaya & Kavin"). */
+export function weddingCalendarEvent(wedding: Pick<WeddingInfo, 'ceremonyType' | 'brideName' | 'groomName' | 'venueName' | 'venueAddress' | 'weddingDate'>): CalendarEvent {
+  const [first, second] = coupleNames(wedding);
+  const occasion = wedding.ceremonyType === 'HOME_COMING' ? 'Homecoming' : 'Wedding';
+  return {
+    title: `${occasion} of ${first} & ${second}`,
+    description: 'We can’t wait to celebrate with you.',
+    location: [wedding.venueName, wedding.venueAddress].filter(Boolean).join(', '),
+    startIso: wedding.weddingDate,
+    durationHours: 5,
+  };
+}
+
+/** Saves the wedding as an .ics file (Apple Calendar / Outlook). Browser only. */
+export function downloadWeddingIcs(wedding: Parameters<typeof weddingCalendarEvent>[0] & Pick<WeddingInfo, 'weddingSlug'>): void {
+  const ics = icsFile(weddingCalendarEvent(wedding), `${wedding.weddingSlug || 'wedding'}@invite`);
+  if (!ics) return;
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'wedding.ics';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -40,6 +40,19 @@ describe('invitePayloadSchema', () => {
     expect(guest.firstRsvpContact).toBeNull();
   });
 
+  it('keeps only strict hex dress code colours (they reach a style attribute)', () => {
+    const colours = ['#F7F3EA', 'red', '#fff', 'url(javascript:alert(1))', '#C9A227;background:url(x)', 42, '#c9a227'];
+    const { wedding } = invitePayloadSchema.parse({ ...payload, wedding: { ...payload.wedding, dressCodeColors: colours } });
+    expect(wedding.dressCodeColors).toEqual(['#F7F3EA', '#c9a227']);
+  });
+
+  it('treats a missing dress code as empty', () => {
+    const { wedding } = invitePayloadSchema.parse(payload);
+    expect(wedding.dressCode).toBeNull();
+    expect(wedding.dressCodeNote).toBeNull();
+    expect(wedding.dressCodeColors).toEqual([]);
+  });
+
   it('fails when the couple names are missing', () => {
     const broken = { ...payload, wedding: { ...payload.wedding, brideName: '' } };
     expect(invitePayloadSchema.safeParse(broken).success).toBe(false);
