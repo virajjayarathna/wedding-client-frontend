@@ -55,3 +55,16 @@ test('unavailable screen has no serious violations', async ({ page }) => {
   await page.goto(`/invite/${TOKENS.expired}`);
   expect(await seriousViolations(page)).toEqual([]);
 });
+
+for (const [label, token] of [
+  ['sage wedding', TOKENS.garden],
+  ['blush-rose homecoming, non-Latin names', TOKENS.gardenHome],
+] as const) {
+  test(`garden welcome screen has no serious violations — ${label}`, async ({ page }) => {
+    await page.goto(`/invite/${token}`);
+    await expect(page.getByRole('button', { name: 'Open invitation' })).toBeVisible();
+    // Let the panel's entrance fade finish so contrast is measured at rest.
+    await page.waitForTimeout(800);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}

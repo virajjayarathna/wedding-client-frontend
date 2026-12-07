@@ -39,6 +39,7 @@ export default defineConfig({
         API_BASE_URL: `http://localhost:${MOCK_PORT}/v1`,
         SITE_URL: `http://localhost:${APP_PORT}`,
         INTERNAL_API_KEY: 'e2e-internal-key-not-a-secret',
+        WELCOME_TEMPLATES: 'amaya-kavin=garden,amaya-kavin-homecoming=garden',
       },
     },
   ],

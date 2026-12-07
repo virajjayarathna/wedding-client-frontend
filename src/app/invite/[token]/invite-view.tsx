@@ -3,10 +3,12 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { coupleNames, guestContacts, guestDisplayName } from '@/domain/invite-model';
+import type { WelcomeTemplate } from '@/domain/welcome-template';
 import { ActionBar } from '@/components/layout/action-bar';
 import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
 import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
+import { GardenWelcome } from '@/features/garden/garden-welcome';
 import { useInvite } from '@/features/invite/queries';
 import { HeroSection } from '@/features/invitation/hero-section';
 import { InvitationCard } from '@/features/invitation/invitation-card';
@@ -33,7 +35,7 @@ const RsvpSheet = dynamic(() => import('@/features/rsvp/rsvp-sheet').then((mod) 
  * data comes from useInvite (hydrated from the server), UI state from the
  * invite store, and each section is a self-contained feature component.
  */
-export function InviteView({ token }: { token: string }) {
+export function InviteView({ token, welcomeTemplate }: { token: string; welcomeTemplate: WelcomeTemplate }) {
   const { wedding, guest } = useInvite(token);
   const envelopeOpened = useInviteUiStore((s) => s.envelopeOpened);
   const openEnvelope = useInviteUiStore((s) => s.openEnvelope);
@@ -63,14 +65,27 @@ export function InviteView({ token }: { token: string }) {
 
   return (
     <>
-      {!envelopeOpened && (
-        <EnvelopeWelcome
-          guestName={guestName}
-          monogram={`${names[0].charAt(0)}${names[1].charAt(0)}`.toUpperCase()}
-          onOpen={music.start}
-          onOpened={openEnvelope}
-        />
-      )}
+      {/* Opening screen — template 1 (envelope, default) or 2 (garden),
+          resolved on the server. Both start music inside the tap (onOpen)
+          and hand off once (onOpened); `envelopeOpened` is the shared
+          "welcome finished" flag. */}
+      {!envelopeOpened &&
+        (welcomeTemplate === 'garden' ? (
+          <GardenWelcome
+            guestName={guestName}
+            names={names}
+            isHomeComing={wedding.ceremonyType === 'HOME_COMING'}
+            onOpen={music.start}
+            onOpened={openEnvelope}
+          />
+        ) : (
+          <EnvelopeWelcome
+            guestName={guestName}
+            monogram={`${names[0].charAt(0)}${names[1].charAt(0)}`.toUpperCase()}
+            onOpen={music.start}
+            onOpened={openEnvelope}
+          />
+        ))}
 
       <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
         <HeroSection wedding={wedding} onRsvp={openRsvp} />

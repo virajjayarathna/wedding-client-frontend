@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { safeHttpsUrl, safeMediaUrl } from '@/lib/safe-url';
+import { WELCOME_TEMPLATES } from '@/domain/welcome-template';
 
 /**
  * The invite payload from GET /v1/invite/:token, parsed once at the server
@@ -92,6 +93,10 @@ export const weddingSchema = z.object({
   fontFamily: nullableString,
   bodyFont: nullableString,
   pdfLogoUrl: mediaUrl,
+  // Opening screen (domain/welcome-template.ts), picked in the admin Style tab.
+  // Null = never picked: the WELCOME_TEMPLATES env map, then the envelope. An
+  // unknown value degrades to null, never a broken invite.
+  welcomeTemplate: z.enum(WELCOME_TEMPLATES).nullish().catch(null).transform((value) => value ?? null),
 });
 export type WeddingInfo = z.infer<typeof weddingSchema>;
 

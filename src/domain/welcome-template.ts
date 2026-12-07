@@ -1,0 +1,66 @@
+/**
+ * Welcome templates — the opening screen a guest taps through before the
+ * invitation itself. The invitation below it (hero, sections, RSVP, music,
+ * PDF) is the same for every template; only the opening differs. Colours stay
+ * with `themePreset` (lib/theme.ts): a template is layout and motion, never a
+ * palette.
+ *
+ *  - envelope: template 1, the sealed envelope with a wax seal (default).
+ *  - garden:   template 2, "A Garden in Bloom" — an illustrated garden arch
+ *              that reframes to reveal the couple, then their names.
+ */
+export const WELCOME_TEMPLATES = ['envelope', 'garden'] as const;
+export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
+
+export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';
+
+export function isWelcomeTemplate(value: unknown): value is WelcomeTemplate {
+  return typeof value === 'string' && (WELCOME_TEMPLATES as readonly string[]).includes(value);
+}
+
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/i;
+
+/**
+ * Parses the WELCOME_TEMPLATES env var: comma-separated `weddingSlug=template`
+ * pairs, e.g. `amaya-kavin=garden, ruwanthi-kasun=envelope`. Slugs are
+ * matched case-insensitively. Malformed pairs and unknown template names are
+ * skipped rather than failing the whole map — a typo must never take every
+ * invitation down.
+ */
+export function parseTemplateAssignments(raw: string | null | undefined): ReadonlyMap<string, WelcomeTemplate> {
+  const assignments = new Map<string, WelcomeTemplate>();
+  for (const pair of (raw ?? '').split(',')) {
+    const [slug, template, ...rest] = pair.split('=').map((part) => part.trim());
+    if (rest.length > 0 || !slug || !SLUG_RE.test(slug)) continue;
+    const name = template?.toLowerCase();
+    if (isWelcomeTemplate(name)) assignments.set(slug.toLowerCase(), name);
+  }
+  return assignments;
+}
+
+interface ResolveWelcomeTemplateInput {
+  /** Explicit per-wedding choice from the API, once the backend stores one. */
+  fromWedding?: WelcomeTemplate | null;
+  /** `weddingSlug` — present on real guest links and admin previews alike. */
+  weddingSlug?: string | null;
+  /** Parsed WELCOME_TEMPLATES env map. */
+  assignments?: ReadonlyMap<string, WelcomeTemplate>;
+  /** `?template=` switch — only honoured where the caller allows it (dev / admin preview). */
+  override?: unknown;
+}
+
+/**
+ * Which opening a wedding gets. First match wins:
+ * preview switch → the wedding's own stored choice → env map by slug → envelope.
+ */
+export function resolveWelcomeTemplate({
+  fromWedding,
+  weddingSlug,
+  assignments,
+  override,
+}: ResolveWelcomeTemplateInput): WelcomeTemplate {
+  if (isWelcomeTemplate(override)) return override;
+  if (fromWedding) return fromWedding;
+  const assigned = weddingSlug ? assignments?.get(weddingSlug.toLowerCase()) : undefined;
+  return assigned ?? DEFAULT_WELCOME_TEMPLATE;
+}

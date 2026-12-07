@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { parseTemplateAssignments } from '@/domain/welcome-template';
 
 // Server-only configuration. The 'server-only' import makes importing this
 // from a client component a build error instead of a leaked value.
@@ -25,4 +26,8 @@ export const env = {
   apiBaseUrl: parsed.data.API_BASE_URL.replace(/\/+$/, ''),
   siteUrl: parsed.data.SITE_URL,
   internalApiKey: parsed.data.INTERNAL_API_KEY,
+  /** WELCOME_TEMPLATES: `weddingSlug=template` pairs choosing each wedding's opening screen. */
+  welcomeTemplates: parseTemplateAssignments(process.env.WELCOME_TEMPLATES),
+  /** `?template=` preview switch is honoured in development (and on admin preview links). */
+  allowTemplatePreview: process.env.NODE_ENV !== 'production',
 };

@@ -7,6 +7,9 @@ export const TOKENS = {
   expired: 'expired-token-0004',
   xss: 'xss-token-0005',
   midnight: 'midnight-token-0007',
+  garden: 'garden-token-0008',
+  gardenHome: 'garden-home-token-0009',
+  adminPicked: 'admin-picked-token-0010',
 } as const;
 
 /** Load an invite and tap through the envelope. */

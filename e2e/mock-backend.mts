@@ -14,6 +14,9 @@ export const TOKENS = {
   expired: 'expired-token-0004',
   xss: 'xss-token-0005',
   midnight: 'midnight-token-0007',
+  garden: 'garden-token-0008',
+  gardenHome: 'garden-home-token-0009',
+  adminPicked: 'admin-picked-token-0010',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -89,6 +92,27 @@ const INVITES: Record<string, unknown> = {
   [TOKENS.midnight]: {
     guest: guest({ id: 'guest-midnight' }),
     wedding: wedding({ themePreset: 'midnight', musicType: 'SPOTIFY', musicUrl: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC' }),
+  },
+  // Welcome template 2 ("garden"), enabled by slug via WELCOME_TEMPLATES in
+  // playwright.config.ts. The homecoming one also carries long non-Latin names.
+  [TOKENS.garden]: {
+    guest: guest({ id: 'guest-garden' }),
+    wedding: wedding({ brideName: 'Amaya', groomName: 'Kavin', weddingSlug: 'amaya-kavin', themePreset: 'sage' }),
+  },
+  [TOKENS.gardenHome]: {
+    guest: guest({ id: 'guest-garden-home' }),
+    wedding: wedding({
+      ceremonyType: 'HOME_COMING',
+      brideName: 'තිළිණි නිසංසලා වික්‍රමසිංහ',
+      groomName: 'Kavindu Lakshan Senanayake Abeywardena',
+      weddingSlug: 'amaya-kavin-homecoming',
+      themePreset: 'blush-rose',
+    }),
+  },
+  // Garden chosen in the admin Style tab (welcomeTemplate), not via the env map.
+  [TOKENS.adminPicked]: {
+    guest: guest({ id: 'guest-admin-picked' }),
+    wedding: wedding({ weddingSlug: 'admin-picked', welcomeTemplate: 'garden' }),
   },
   [TOKENS.closed]: { guest: guest(), wedding: wedding({ rsvpDeadline: inFuture(-1) }) },
   [TOKENS.xss]: {

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { parseTemplateAssignments, resolveWelcomeTemplate } from './welcome-template';
+
+describe('parseTemplateAssignments', () => {
+  it('reads slug=template pairs, case-insensitive, ignoring whitespace', () => {
+    const map = parseTemplateAssignments(' Amaya-Kavin = Garden , ruwanthi-kasun=envelope ');
+    expect(map.get('amaya-kavin')).toBe('garden');
+    expect(map.get('ruwanthi-kasun')).toBe('envelope');
+  });
+
+  it('skips malformed pairs and unknown templates instead of throwing', () => {
+    const map = parseTemplateAssignments('a=garden=x,=garden,b=disco,bad slug=garden,c');
+    expect(map.size).toBe(0);
+  });
+
+  it('treats an unset variable as an empty map', () => {
+    expect(parseTemplateAssignments(undefined).size).toBe(0);
+    expect(parseTemplateAssignments('').size).toBe(0);
+  });
+});
+
+describe('resolveWelcomeTemplate', () => {
+  const assignments = parseTemplateAssignments('amaya-kavin=garden');
+
+  it('defaults to the envelope', () => {
+    expect(resolveWelcomeTemplate({ weddingSlug: 'someone-else', assignments })).toBe('envelope');
+    expect(resolveWelcomeTemplate({})).toBe('envelope');
+  });
+
+  it('picks the env assignment by wedding slug', () => {
+    expect(resolveWelcomeTemplate({ weddingSlug: 'Amaya-Kavin', assignments })).toBe('garden');
+  });
+
+  it("prefers the wedding's stored choice over the env map", () => {
+    expect(resolveWelcomeTemplate({ fromWedding: 'envelope', weddingSlug: 'amaya-kavin', assignments })).toBe('envelope');
+  });
+
+  it('lets a valid preview override win and ignores an invalid one', () => {
+    expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'garden' })).toBe('garden');
+    expect(resolveWelcomeTemplate({ weddingSlug: 'amaya-kavin', assignments, override: 'disco' })).toBe('garden');
+    expect(resolveWelcomeTemplate({ override: ['garden'] })).toBe('envelope');
+  });
+});
