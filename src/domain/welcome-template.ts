@@ -13,8 +13,13 @@
  *              invitation body (features/heirloom): linen paper, a scratch-off
  *              date heart, a story book, arched gallery and an inline RSVP.
  *              Colours still come from the theme.
+ *  - pavilion: template 4, "Gilded Pavilion" — a gatefold card held by a
+ *              lotus medallion. Also brings its own body (features/pavilion):
+ *              a Kandyan arch with oil lamps, a folded date card, story
+ *              chapters, an order-of-the-day card, a venue postcard and an
+ *              inline RSVP. Colours still come from the theme.
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';

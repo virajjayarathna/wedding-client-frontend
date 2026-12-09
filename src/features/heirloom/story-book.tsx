@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { MediaImage } from '@/components/media/media-image';
 import { cn } from '@/lib/utils';
 import { Divider, PaisleyCorner, SectionTitle } from './ornaments';
-import { paginateStory } from './story-pages';
+import { paginateStory } from '@/domain/story-pages';
 import styles from './heirloom.module.css';
 
 interface StoryBookProps {

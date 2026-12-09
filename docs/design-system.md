@@ -64,3 +64,13 @@ Rules:
 - Touch targets of at least 44px with at least 8px between them. Pinch-zoom is never disabled.
 - Icons are lucide SVGs, never emoji. Icon-only buttons have an `aria-label`.
 - Images have meaningful `alt` text; decorative ones use `alt=""`.
+
+## Template 4 — "Gilded Pavilion" (`features/pavilion`)
+
+Made with ui-ux-pro-max (`design` → `ui-ux-pro-max --design-system`, query "wedding invitation luxury ivory gold elegant", dials variance 3 / motion 6 / density 2). Reference material: the design1 screenshots (`../designs/design1`), reinterpreted rather than copied — template 3 already follows them closely.
+
+- **Style**: tactile stationery (skeuomorphism-lite): heavy-card sheets with an inset foil hairline, a lotus damask tinted from `ornament` via `mask-image`, soft paper shadows. Storytelling page flow, spacious rhythm.
+- **Type**: Cormorant (display, mixed case — template 3 uses Cinzel caps), Great Vibes for the one accent word per heading, the couple's body font for caps labels.
+- **Tokens**: component layer `--pv-*` on `.root`, mapped only from semantic tokens, so every theme preset applies. Text uses `foreground` / `muted-foreground` / `primary-ink`; foil gradients are ornament only. The module sits in `@layer components` so Tailwind utilities on the same element win.
+- **Signature motion** (all CSS, all skipped under reduced motion): gatefold doors swing open from a lotus medallion (opening), the date card unfolds on its top edge, oil-lamp flames flicker. Everything else is the shared `Reveal`.
+- **Sections**: arch hero with oil lamps + ruled countdown → greeting → fold-out date card → story chapters (scroll-snap) → order of the day + calendar → dress code chips → photo mosaic → venue postcard → inline RSVP card → medallion sign-off.

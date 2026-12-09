@@ -18,6 +18,7 @@ export const TOKENS = {
   gardenHome: 'garden-home-token-0009',
   adminPicked: 'admin-picked-token-0010',
   heirloom: 'heirloom-token-0011',
+  pavilion: 'pavilion-token-0012',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -123,6 +124,25 @@ const INVITES: Record<string, unknown> = {
       groomName: 'Ravindu',
       weddingSlug: 'sanduni-ravindu',
       welcomeTemplate: 'heirloom',
+      dressCode: 'Traditional or formal attire',
+      dressCodeNote: 'We would love to see you in ivory, pearl, champagne or soft gold.',
+      dressCodeColors: ['#F7F3EA', '#E9E4D8', '#DCDAD3', '#D4C29A', '#A88B45'],
+      loveStory:
+        'We met on a rainy afternoon in Kandy, both sheltering under the same bookshop awning.\n\nA borrowed umbrella became coffee, coffee became long walks around the lake, and long walks became the realisation that this was it.\n\nFive years later, in the tea hills of Nuwara Eliya, he asked — and she said yes before he finished the question.',
+      timeline: [
+        { time: '9:15 AM', title: 'Poruwa ceremony', description: 'The auspicious Poruwa ceremony with the Jayamangala Gatha' },
+        { time: '12:30 PM', title: 'Reception', description: 'Lunch, the dancing troupe and celebrations to follow' },
+      ],
+    }),
+  },
+  // Template 4 ("pavilion"), picked in the admin: its own invitation body.
+  [TOKENS.pavilion]: {
+    guest: guest({ id: 'guest-pavilion' }),
+    wedding: wedding({
+      brideName: 'Sanduni',
+      groomName: 'Ravindu',
+      weddingSlug: 'sanduni-ravindu-pavilion',
+      welcomeTemplate: 'pavilion',
       dressCode: 'Traditional or formal attire',
       dressCodeNote: 'We would love to see you in ivory, pearl, champagne or soft gold.',
       dressCodeColors: ['#F7F3EA', '#E9E4D8', '#DCDAD3', '#D4C29A', '#A88B45'],
