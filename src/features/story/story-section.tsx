@@ -11,14 +11,23 @@ export function StorySection({ story }: { story: string }) {
 
   return (
     <section aria-labelledby="story-title" className="section bg-background">
-      <SectionHeading id="story-title" eyebrow="Our story" title="How it began" />
-      <Reveal className="prose-narrow space-y-5 text-center text-[1.05rem] leading-relaxed text-foreground/90">
-        {paragraphs.map((paragraph, index) => (
-          <p key={index} className={index === 0 ? 'first-letter:font-heading first-letter:text-4xl first-letter:text-primary-ink' : undefined}>
-            {paragraph}
-          </p>
-        ))}
-      </Reveal>
+      <div className="section-inner grid gap-x-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <SectionHeading id="story-title" title="How it began" className="md:self-start" />
+        <Reveal className="max-w-[40rem] space-y-6 text-[1.125rem] leading-[1.8] text-foreground/90 sm:text-[1.1875rem]">
+          {paragraphs.map((paragraph, index) => (
+            <p
+              key={index}
+              className={
+                index === 0
+                  ? 'first-letter:float-left first-letter:mr-3 first-letter:font-heading first-letter:text-[4.25rem] first-letter:leading-[0.8] first-letter:text-primary-ink'
+                  : undefined
+              }
+            >
+              {paragraph}
+            </p>
+          ))}
+        </Reveal>
+      </div>
     </section>
   );
 }

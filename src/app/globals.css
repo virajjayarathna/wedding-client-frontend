@@ -45,6 +45,12 @@
   --wd-font-body: var(--ff-montserrat), sans-serif;
   --wd-font-script: var(--ff-great-vibes), cursive;
 
+  /* Fixed, tinted off-black / off-white for copy that sits on a cover photo
+     (always light-on-dark, whatever the couple's palette) and for shadows. */
+  --scrim: oklch(17% 0.012 60);
+  --scrim-ink: oklch(97% 0.008 80);
+  --shadow-ink: oklch(24% 0.02 60);
+
   /* ── 2. Semantic (shadcn contract) ─────────────────────────────────── */
   --background: var(--wd-bg);
   --foreground: var(--wd-ink-safe);
@@ -139,6 +145,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-seal: var(--wd-seal);
+  --color-scrim: var(--scrim);
+  --color-scrim-ink: var(--scrim-ink);
 
   --font-heading: var(--wd-font-heading);
   --font-sans: var(--wd-font-body);
@@ -163,6 +171,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
@@ -172,6 +181,7 @@
     text-rendering: optimizeLegibility;
     touch-action: manipulation;
     overscroll-behavior-y: none;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -252,11 +262,31 @@
     height: 1px;
     background: linear-gradient(to right, transparent, var(--wd-primary), transparent);
   }
+
+  /* Scroll reveal (components/layout/reveal.tsx). Nothing is hidden in the
+     server HTML: the script sets these attributes after hydration, and only
+     for blocks that start below the fold. */
+  [data-reveal='hidden'] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  [data-reveal='shown'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 700ms var(--ease-out) var(--reveal-delay, 0s),
+      transform 700ms var(--ease-out) var(--reveal-delay, 0s);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
   *,
   *::before,

@@ -1,7 +1,6 @@
 import type { WeddingInfo } from '@/domain/invite';
 import { coupleNames, parentsLine } from '@/domain/invite-model';
 import { MediaImage } from '@/components/media/media-image';
-import { Ornament } from '@/components/layout/ornament';
 import { Reveal } from '@/components/layout/reveal';
 import { formatLongDate, formatTime } from '@/lib/format';
 
@@ -15,6 +14,9 @@ interface InvitationCardProps {
  * request the honour of the guest's presence at the wedding of "their
  * daughter & son". A homecoming is hosted from the groom's side, so his
  * family leads and the line reads "son & daughter".
+ *
+ * The one centred object on the page: a card is symmetric by nature. The
+ * guest's own name and the date are the two things set large.
  */
 export function InvitationCard({ wedding, guestName }: InvitationCardProps) {
   const [first, second] = coupleNames(wedding);
@@ -27,8 +29,8 @@ export function InvitationCard({ wedding, guestName }: InvitationCardProps) {
 
   return (
     <section id="invitation" aria-label="Your invitation" className="section bg-background">
-      <Reveal className="mx-auto max-w-xl">
-        <article className="frame-double paper-texture rounded-sm bg-card px-6 py-14 text-center shadow-lifted sm:px-14 sm:py-16">
+      <Reveal className="mx-auto max-w-2xl">
+        <article className="frame-double paper-texture rounded-sm bg-card px-6 py-14 text-center shadow-soft sm:px-16 sm:py-20">
           <div className="mb-10 flex justify-center">
             {wedding.pdfLogoUrl ? (
               <div className="relative h-24 w-40">
@@ -37,7 +39,7 @@ export function InvitationCard({ wedding, guestName }: InvitationCardProps) {
             ) : (
               <div
                 aria-hidden="true"
-                className="flex size-20 items-center justify-center rounded-full border border-ornament/60 font-heading text-2xl tracking-[0.15em] text-primary-ink"
+                className="flex size-20 items-center justify-center rounded-full border border-ornament/60 font-heading text-2xl text-primary-ink"
               >
                 {monogram}
               </div>
@@ -45,46 +47,42 @@ export function InvitationCard({ wedding, guestName }: InvitationCardProps) {
           </div>
 
           {fathers.length > 0 && (
-            <p className="font-heading text-[0.8rem] uppercase leading-loose tracking-[0.18em] text-foreground">
+            <p className="font-heading text-lg leading-relaxed text-foreground sm:text-xl">
               {fathers.map((name, index) => (
                 <span key={name} className="block">
-                  {index > 0 && <span className="my-1 block text-[0.7rem] text-muted-foreground">together with</span>}
+                  {index > 0 && <span className="my-1 block text-base text-muted-foreground">together with</span>}
                   {parentsLine(name)}
                 </span>
               ))}
             </p>
           )}
 
-          <p className="mt-6 text-[0.8rem] uppercase tracking-[0.18em] text-muted-foreground">
-            request the honour of the presence of
-          </p>
+          <p className="mt-8 text-base text-muted-foreground">request the honour of the presence of</p>
 
-          <p className="mx-auto mt-6 max-w-sm border-y border-ornament/50 px-4 py-4 font-heading text-xl text-foreground sm:text-2xl">
+          <p className="mx-auto mt-5 max-w-md border-y border-ornament/50 py-5 font-heading text-[clamp(1.75rem,7vw,2.5rem)] leading-tight text-foreground">
             {guestName}
           </p>
 
-          <p className="mt-6 text-[0.8rem] uppercase leading-relaxed tracking-[0.18em] text-muted-foreground">
+          <p className="mt-6 text-base text-muted-foreground">
             {isHomeComing ? 'to celebrate the homecoming of their son & daughter' : 'to celebrate the wedding of their daughter & son'}
           </p>
 
-          <p className="mt-5 display-script text-[clamp(2.6rem,10vw,3.6rem)] text-foreground">
-            {first} <span className="font-heading text-[0.45em] italic text-primary-ink">&amp;</span> {second}
+          <p className="mt-6 display-script text-[clamp(3.25rem,13vw,5rem)] text-foreground">
+            {first} <span className="text-[0.6em] text-primary-ink">&amp;</span> {second}
           </p>
 
-          <Ornament className="my-10" />
-
-          <dl className="grid gap-6 sm:grid-cols-3 sm:gap-4">
-            <div>
-              <dt className="eyebrow">Date</dt>
-              <dd className="mt-2 font-heading text-base text-foreground">{formatLongDate(wedding.weddingDate)}</dd>
+          <dl className="mt-12 grid gap-8 border-t border-ornament/50 pt-10 sm:grid-cols-2 sm:gap-x-0">
+            <div className="sm:col-span-2">
+              <dt className="text-sm text-muted-foreground">Date</dt>
+              <dd className="mt-1 font-heading text-[clamp(1.6rem,6vw,2.25rem)] leading-tight text-foreground">{formatLongDate(wedding.weddingDate)}</dd>
             </div>
-            <div>
-              <dt className="eyebrow">Time</dt>
-              <dd className="mt-2 font-heading text-base text-foreground">{formatTime(wedding.weddingDate)}</dd>
+            <div className="sm:border-r sm:border-ornament/40 sm:pr-6">
+              <dt className="text-sm text-muted-foreground">Time</dt>
+              <dd className="mt-1 font-heading text-xl text-foreground">{formatTime(wedding.weddingDate)}</dd>
             </div>
-            <div>
-              <dt className="eyebrow">Venue</dt>
-              <dd className="mt-2 font-heading text-base text-foreground">{wedding.venueName ?? 'To be announced'}</dd>
+            <div className="sm:pl-6">
+              <dt className="text-sm text-muted-foreground">Venue</dt>
+              <dd className="mt-1 font-heading text-xl text-foreground">{wedding.venueName ?? 'To be announced'}</dd>
             </div>
           </dl>
         </article>

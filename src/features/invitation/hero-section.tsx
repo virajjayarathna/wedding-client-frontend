@@ -1,12 +1,11 @@
 'use client';
 
 import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
 import { useRef } from 'react';
 import type { WeddingInfo } from '@/domain/invite';
 import { MediaImage } from '@/components/media/media-image';
 import { Button } from '@/components/ui/button';
-import { formatDotDate, formatLongDate } from '@/lib/format';
+import { formatLongDate } from '@/lib/format';
 import { coupleNames } from '@/domain/invite-model';
 
 interface HeroSectionProps {
@@ -15,25 +14,28 @@ interface HeroSectionProps {
 }
 
 /**
- * Full-bleed opening frame. The cover photo sits under a fixed black scrim
- * (copy here is always light-on-photo, whatever the theme), with the couple's
- * names in the script face — the single largest piece of type on the page.
- * Without a cover photo it falls back to a quiet paper panel in theme colours.
+ * The first screen: the cover photo fills it and the couple's names rest at
+ * its foot, flush left, in the script face: the largest type on the page.
+ * Copy over the photo is always light on a fixed off-black scrim (`scrim`
+ * tokens), whatever the theme. Without a cover photo the same composition sits
+ * on a quiet paper panel in theme colours.
  */
 export function HeroSection({ wedding, onRsvp }: HeroSectionProps) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const photoY = useTransform(scrollYProgress, [0, 1], ['0%', reduced ? '0%' : '18%']);
+  const photoY = useTransform(scrollYProgress, [0, 1], ['0%', reduced ? '0%' : '12%']);
   const [first, second] = coupleNames(wedding);
   const hasPhoto = Boolean(wedding.coverPhotoUrl);
   const isHomeComing = wedding.ceremonyType === 'HOME_COMING';
+  const ink = hasPhoto ? 'text-scrim-ink' : 'text-foreground';
+  const quiet = hasPhoto ? 'text-scrim-ink/85' : 'text-muted-foreground';
 
   return (
     <section
       ref={ref}
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] items-end justify-center overflow-hidden pb-[max(6rem,env(safe-area-inset-bottom))] sm:items-center sm:pb-0"
+      className="relative isolate flex min-h-[100svh] items-end overflow-hidden"
     >
       {hasPhoto ? (
         <>
@@ -48,57 +50,36 @@ export function HeroSection({ wedding, onRsvp }: HeroSectionProps) {
               className="object-cover"
             />
           </m.div>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-black/35 via-black/25 to-black/75"
-          />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-scrim/85 via-scrim/35 to-scrim/10" />
         </>
       ) : (
         <div aria-hidden="true" className="paper-texture absolute inset-0 -z-10 bg-surface" />
       )}
 
       <div
-        className={`animate-in fade-in-0 slide-in-from-bottom-6 duration-1000 fill-mode-both relative mx-auto flex max-w-3xl flex-col items-center px-6 text-center ${hasPhoto ? 'text-white' : 'text-foreground'}`}
+        className={`animate-in fade-in-0 slide-in-from-bottom-6 duration-1000 fill-mode-both motion-reduce:animate-none relative mx-auto w-full max-w-6xl px-6 pb-[max(7rem,env(safe-area-inset-bottom))] pt-32 sm:pb-28 ${ink}`}
       >
-        <p className={`eyebrow mb-6 ${hasPhoto ? 'text-white/85' : ''}`}>
-          {isHomeComing ? 'Together with their families · Homecoming' : 'Together with their families'}
-        </p>
-
-        <h1 id="hero-title" className={`display-script text-[clamp(3.5rem,15vw,7.5rem)] ${hasPhoto ? 'text-white' : 'text-foreground'}`}>
+        <h1 id="hero-title" className={`display-script text-[clamp(4rem,19vw,9rem)] ${ink}`}>
           <span className="block">{first}</span>
-          <span className={`my-1 block font-heading text-[0.32em] italic ${hasPhoto ? 'text-white/80' : 'text-primary-ink'}`}>&amp;</span>
-          <span className="block">{second}</span>
+          <span className="block pl-[0.5em]">&amp; {second}</span>
         </h1>
 
-        <div aria-hidden="true" className={`mt-8 h-px w-24 ${hasPhoto ? 'bg-white/50' : 'hairline-x'}`} />
+        <div className="mt-8 flex flex-col gap-8 sm:mt-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-md">
+            <p className={`font-heading text-2xl sm:text-3xl ${ink}`}>
+              <time dateTime={wedding.weddingDate}>{formatLongDate(wedding.weddingDate)}</time>
+            </p>
+            {wedding.venueName && <p className={`mt-2 text-lg ${quiet}`}>{wedding.venueName}</p>}
+            <p className={`mt-4 text-base ${quiet}`}>
+              {isHomeComing ? 'A homecoming, together with their families.' : 'Together with their families.'}
+            </p>
+          </div>
 
-        <p className={`mt-6 font-heading text-lg tracking-[0.2em] sm:text-xl ${hasPhoto ? 'text-white/90' : 'text-foreground'}`}>
-          <time dateTime={wedding.weddingDate}>
-            <span className="sr-only">{formatLongDate(wedding.weddingDate)}</span>
-            <span aria-hidden="true">{formatDotDate(wedding.weddingDate)}</span>
-          </time>
-        </p>
-        {wedding.venueName && (
-          <p className={`mt-2 text-sm tracking-wide ${hasPhoto ? 'text-white/80' : 'text-muted-foreground'}`}>{wedding.venueName}</p>
-        )}
-
-        <Button
-          onClick={onRsvp}
-          size="lg"
-          variant={hasPhoto ? 'outline' : 'default'}
-          className={`mt-10 min-w-48 ${hasPhoto ? 'border-white/60 bg-white/10 text-white hover:border-white hover:bg-white/20' : ''}`}
-        >
-          RSVP
-        </Button>
+          <Button onClick={onRsvp} size="lg" className="w-full min-w-48 sm:w-auto">
+            RSVP
+          </Button>
+        </div>
       </div>
-
-      <a
-        href="#invitation"
-        aria-label="Scroll to the invitation"
-        className={`absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 hidden -translate-x-1/2 rounded-full p-2 sm:block ${hasPhoto ? 'text-white/80' : 'text-muted-foreground'}`}
-      >
-        <ChevronDown className={`size-6 ${reduced ? '' : 'animate-bounce'}`} aria-hidden="true" />
-      </a>
     </section>
   );
 }

@@ -468,7 +468,7 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(10px, 1.4vw, 13px);
-  color: rgba(140, 120, 99, 0.75);
+  color: var(--muted-foreground);
   text-align: center;
   pointer-events: none;
 }

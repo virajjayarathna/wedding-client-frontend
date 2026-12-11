@@ -31,7 +31,7 @@ Rules:
 | Display names | `.display-script`, `font-script` | Great Vibes. Large sizes only (≥ 2.5rem), never body text |
 | Headings | `font-heading` | The couple's heading font (Playfair, Cormorant, Lora, Cinzel, Montserrat) |
 | Body | `font-sans` | The couple's body font. 16px minimum, line-height 1.65 |
-| Eyebrow | `.eyebrow` | 0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink` |
+| Eyebrow | `.eyebrow` | Templates 2 to 5 only (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
 
 - Fonts are self-hosted with `next/font` (`app/fonts.ts`). There are no requests to Google at runtime.
 - Font sizes use `clamp()`. Headings use `text-wrap: balance`.
@@ -40,7 +40,7 @@ Rules:
 
 - Section padding is `--section-y`, which is `clamp(4.5rem, 10vw, 8rem)`.
 - Max widths: content `72rem`, prose `38rem`.
-- Every section has the same structure: eyebrow, heading, hairline ornament, then content.
+- Templates 2 to 5 open a section with eyebrow, heading, hairline ornament, then content. Template 1 opens with a hairline, then a large left-aligned heading (`SectionHeading`), then content.
 - Targets: 375 / 768 / 1024 / 1440. On mobile, content sits in one centred column.
 
 ## Components
@@ -54,7 +54,7 @@ Rules:
 
 - Easing: `--ease-out` (expo-out). Durations: 150, 250 and 600ms.
 - No more than 1–2 animated elements per view. Reveal-on-scroll uses fade plus an 8–16px rise, played once.
-- The envelope and the gallery book are the only signature animations.
+- The envelope and the gallery book are the only signature animations. Scroll reveals (`components/layout/reveal.tsx`) never hide content in the server HTML: they act only after hydration, only below the fold, and not at all under reduced motion.
 - `prefers-reduced-motion` turns off transitions and keyframes globally. Components also check `useReducedMotion()` and skip parallax and particles.
 
 ## Accessibility checklist
@@ -93,3 +93,15 @@ Made with ui-ux-pro-max (`design` → `ui-ux-pro-max --design-system`, query "we
   - *Whole page*: rose petals drift down, a gold reading thread fills along the top, headings reveal letter by letter, dividers unfurl, the footer wax seal is stamped onto the page.
 - **Reduced motion**: all loops and entrances switched off (CSS media query + `useReducedMotion`); the invitation renders its final state and the welcome skips straight through.
 - **Sections**: crest + names + terrace + countdown → greeting → scratch-off date heart → story book → celebration timeline + calendar → dress code → photo gallery → venue map card → inline RSVP → wax-stamp sign-off.
+
+## Template 1 — "Envelope" (`features/envelope` + the shared body)
+
+Redesigned with Hallmark (`/hallmark redesign`, full depth, genre editorial, brand mode: the palette, faces and wax stay per couple). The opening is the sealed envelope; the body (hero, card, countdown, story, gallery book, venue, order of events, RSVP, contacts, footer) is shared with template 2.
+
+- **Idea**: a printed card inside a left-aligned page. The invitation card is the one centred object; everything else is flush left, set large, and parted by hairlines rather than boxes.
+- **No labels above headings.** The old eyebrows are gone: each section opens with a hairline and an `h2` at `clamp(2.25rem, 9vw, 3.5rem)`. Small labels (`dt`, countdown units) are the body face in sentence case. No middle-dot strings, no tracked capitals.
+- **Hero**: cover photo fills the first screen, the couple's names rest at its foot in the script face (two lines, the second indented), then the date, venue and the RSVP button. Over a photo the copy uses `scrim` / `scrim-ink` (fixed tinted off-black and off-white), never raw black or white.
+- **Compositions**: card (centred) → figures (countdown, four numbers across, hairline-parted) → split (story: head left, text right) → book (unchanged) → split (venue: ruled facts beside the portrait) → rows (order of events) → statement (RSVP) → rows (contacts) → letter close.
+- **Dates**: the date is said in the hero, on the card and at the venue, not in the countdown or the footer.
+- **Tokens**: `--scrim`, `--scrim-ink` and `--shadow-ink` in `:root` (globals.css) cover everything the envelope module used to hard-code (`rgba()` shadows, a hex fill in an inline SVG).
+

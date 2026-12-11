@@ -2,7 +2,6 @@
 
 import { Download, Loader2, MapPin, Music2, Pause } from 'lucide-react';
 import { m, useReducedMotion } from 'framer-motion';
-import { cn } from '@/lib/utils';
 
 interface ActionBarProps {
   onRsvp: () => void;
@@ -13,7 +12,7 @@ interface ActionBarProps {
 }
 
 const itemClass =
-  'flex min-h-12 min-w-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-3 text-[0.65rem] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground';
+  'flex min-h-12 min-w-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground';
 
 /**
  * Floating bottom bar: the invite's few real actions, always one thumb away.
@@ -30,7 +29,7 @@ export function ActionBar({ onRsvp, onDownload, downloading = false, music }: Ac
       transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="flex items-center gap-1 rounded-full border border-border bg-card/85 p-1.5 shadow-lifted backdrop-blur-md">
+      <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1.5 shadow-soft">
         <a href="#venue" className={itemClass}>
           <MapPin className="size-[1.15rem]" aria-hidden="true" />
           Venue
@@ -48,9 +47,7 @@ export function ActionBar({ onRsvp, onDownload, downloading = false, music }: Ac
         <button
           type="button"
           onClick={onRsvp}
-          className={cn(
-            'ml-1 flex min-h-12 cursor-pointer items-center rounded-full bg-primary px-6 text-sm font-semibold tracking-[0.14em] text-primary-foreground shadow-soft transition-colors hover:bg-primary-deep',
-          )}
+          className="ml-1 flex min-h-12 cursor-pointer items-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-deep"
         >
           RSVP
         </button>

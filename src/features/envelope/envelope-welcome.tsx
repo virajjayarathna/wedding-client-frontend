@@ -20,6 +20,9 @@ const SEQUENCE_MS = 2400;
  * The sealed envelope a guest taps to open their invitation. A real <button>
  * (keyboard + screen reader), and under reduced motion it opens immediately
  * with no flap/card animation.
+ *
+ * The greeting is flush left over the envelope, the guest's own name set
+ * large; the envelope under it is the one centred object on the screen.
  */
 export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: EnvelopeWelcomeProps) {
   const reduced = useReducedMotion();
@@ -53,13 +56,11 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
         >
           {/* CSS (not JS) entrance: the guest's name is the LCP element, so it
               must paint from the server HTML before hydration. */}
-          <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-6 text-center animate-in fade-in-0 slide-in-from-bottom-4 duration-1000 fill-mode-both">
-            <div className={styles.vintageOrnament} aria-hidden="true" />
-            <p className="eyebrow mb-4">A special invitation for</p>
-            <h1 id="envelope-guest" className="mb-6 px-4 font-heading text-[clamp(1.75rem,7vw,3rem)] text-foreground">
-              {guestName}
+          <div className={`${styles.stage} animate-in fade-in-0 slide-in-from-bottom-4 duration-1000 fill-mode-both motion-reduce:animate-none`}>
+            <h1 id="envelope-guest" className="border-t border-ornament/60 pt-6 text-foreground">
+              <span className="block font-sans text-lg font-normal text-muted-foreground">A special invitation for</span>
+              <span className="mt-2 block font-heading text-[clamp(2.25rem,10vw,3.75rem)] leading-[1.05]">{guestName}</span>
             </h1>
-            <div className={styles.vintageDivider} aria-hidden="true" />
           </div>
 
           <m.button
@@ -79,7 +80,7 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
               transition={{ duration: 1.2, delay: 0.5, ease: 'easeOut' }}
             >
               <span className={styles.cardInnerBorder} />
-              <span className={styles.cardInitials}>✦</span>
+              <span className={styles.cardInitials}>{monogram}</span>
             </m.span>
             <span className={styles.envelopeFront} aria-hidden="true">
               <span className={styles.envelopeLeftFlap} />
@@ -105,8 +106,8 @@ export function EnvelopeWelcome({ guestName, monogram, onOpen, onOpened }: Envel
           <m.p
             aria-hidden="true"
             className={styles.instructionText}
-            animate={{ opacity: opening ? 0 : reduced ? 0.8 : [0.45, 0.9, 0.45] }}
-            transition={reduced ? { duration: 0 } : { repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+            animate={{ opacity: opening ? 0 : 1 }}
+            transition={{ duration: reduced ? 0 : 0.4 }}
           >
             Tap to open
           </m.p>

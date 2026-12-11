@@ -47,7 +47,7 @@ export default function Book({ images, copy }: BookProps) {
 
   return (
     <div className={styles.wrap}>
-      <SectionHeading eyebrow="Our memories" title="Gallery" className={styles.heading} />
+      <SectionHeading title="Gallery" className={styles.heading} />
 
       <div
         className={styles.stage}
