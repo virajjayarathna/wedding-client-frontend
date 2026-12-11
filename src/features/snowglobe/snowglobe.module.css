@@ -1,0 +1,1185 @@
+/*
+ * Template 7, "Winter Snow Globe". Built for phones: one 30rem column
+ * everywhere, a tab bar under the thumb, safe-area padding, svh units with vh
+ * fallbacks.
+ *
+ * It is always night in here, so `.tokens` re-points the semantic colours
+ * (background, card, ink…) at a fixed winter palette that matches the
+ * painting. The couple's theme still shows: `--sg-accent` is their primary
+ * colour lifted to a fixed lightness, which keeps its contrast on the night
+ * AA whatever they picked. It colours the globe's stand, ornaments and lights.
+ *
+ * Motion is transform / opacity only; loops live on decoration, never on a
+ * control, and stop under prefers-reduced-motion. In @layer components so
+ * Tailwind utilities on the same element win.
+ */
+@layer components {
+  .tokens {
+    color-scheme: dark;
+
+    --sg-night: oklch(0.2 0.055 267);
+    --sg-night-lift: oklch(0.33 0.085 263);
+    --sg-ink: oklch(0.19 0.05 268);
+    --sg-snow: oklch(0.975 0.01 250);
+    --sg-ice: oklch(0.87 0.045 256);
+    --sg-ice-deep: oklch(0.7 0.075 260);
+    --sg-drift: oklch(0.29 0.075 264);
+    --sg-drift-lit: oklch(0.5 0.1 262);
+    --sg-hat: oklch(0.4 0.06 263);
+    --sg-glow: oklch(0.87 0.12 82);
+    --sg-twig: oklch(0.5 0.06 60);
+    --sg-carrot: oklch(0.74 0.16 55);
+    --sg-blush: oklch(0.85 0.07 15);
+    --sg-leaf: oklch(0.62 0.08 155);
+
+    --sg-accent: color-mix(in srgb, var(--gold) 45%, white);
+    --sg-accent-deep: color-mix(in srgb, var(--gold) 80%, black);
+    --sg-metal: color-mix(in srgb, var(--gold) 40%, oklch(0.7 0.03 260));
+    --sg-metal-light: color-mix(in srgb, var(--gold) 18%, oklch(0.95 0.02 250));
+    --sg-metal-deep: color-mix(in srgb, var(--gold) 35%, oklch(0.34 0.05 262));
+
+    --background: var(--sg-night);
+    --foreground: oklch(0.965 0.012 255);
+    --surface: oklch(0.24 0.058 266);
+    --card: oklch(0.265 0.062 266);
+    --card-foreground: var(--foreground);
+    --muted: var(--surface);
+    --muted-foreground: oklch(0.84 0.035 258);
+    --primary: var(--sg-snow);
+    --primary-foreground: oklch(0.26 0.07 266);
+    --primary-ink: var(--sg-accent);
+    --primary-soft: color-mix(in srgb, var(--sg-accent) 14%, transparent);
+    --ornament: var(--sg-accent);
+    --border: color-mix(in oklch, var(--sg-ice) 18%, transparent);
+    --border-strong: color-mix(in oklch, var(--sg-ice) 34%, transparent);
+    --ring: color-mix(in srgb, var(--sg-accent) 50%, transparent);
+    --destructive: oklch(0.82 0.11 25);
+
+    --sg-numerals: var(--ff-playfair), var(--font-serif);
+    --sg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Room the tab bar takes at the foot of the screen. */
+    --sg-bar: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    --sg-vh: 1vh;
+    color: var(--foreground);
+  }
+  @supports (height: 1svh) {
+    .tokens {
+      --sg-vh: 1svh;
+    }
+  }
+  /* Same hue, fixed lightness: richer than mixing in white. */
+  @supports (color: oklch(from red l c h)) {
+    .tokens {
+      --sg-accent: oklch(from var(--gold) 0.86 clamp(0.02, c, 0.1) h);
+      --sg-accent-deep: oklch(from var(--gold) 0.52 clamp(0.04, c, 0.13) h);
+    }
+  }
+
+  /* Overscroll and the page either side of the column: night as well. */
+  :global(body):has(.root) {
+    background: oklch(0.16 0.05 268);
+  }
+
+  .tokens :focus-visible {
+    outline-color: var(--sg-accent);
+  }
+
+  .root {
+    position: relative;
+    margin-inline: auto;
+    max-width: 30rem;
+    overflow-x: clip;
+    background: var(--background);
+    box-shadow: 0 0 6rem oklch(0 0 0 / 0.4);
+  }
+  .root :target,
+  .root section[id] {
+    scroll-margin-top: 0;
+  }
+
+  .column {
+    padding-inline: 1.375rem;
+  }
+  .section {
+    position: relative;
+    padding-block: 3rem;
+  }
+
+  .script {
+    font-family: var(--font-script);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: 0;
+    word-spacing: 0.12em;
+    text-wrap: balance;
+  }
+  .accent {
+    color: var(--sg-accent);
+  }
+
+  .title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+  .titleFlake {
+    width: 1.5rem;
+    color: var(--sg-accent);
+  }
+  .titleText {
+    font-family: var(--font-script);
+    font-weight: 400;
+    letter-spacing: 0;
+    font-size: clamp(2.8rem, 13vw, 3.6rem);
+    line-height: 1.1;
+  }
+
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* ── The globe ──────────────────────────────────────────────────────── */
+
+  .globe {
+    position: relative;
+    display: block;
+    aspect-ratio: 300 / 362;
+  }
+  .glass {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 0;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--sg-night-lift);
+    /* Keeps the circle clipped while Safari composites the flakes. */
+    isolation: isolate;
+  }
+  .shine {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 1.5px oklch(1 0 0 / 0.55),
+      inset 0 0 1.75rem 0.35rem oklch(0.9 0.05 250 / 0.55),
+      inset 0 -1.5rem 2.25rem -0.5rem oklch(0.2 0.06 266 / 0.6);
+    background:
+      radial-gradient(38% 20% at 30% 15%, oklch(1 0 0 / 0.72), transparent),
+      radial-gradient(16% 26% at 12% 40%, oklch(1 0 0 / 0.28), transparent),
+      radial-gradient(22% 9% at 70% 91%, oklch(1 0 0 / 0.4), transparent);
+  }
+  .stand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 0;
+    filter: drop-shadow(0 1rem 1.25rem oklch(0.1 0.04 268 / 0.7));
+  }
+  .plate {
+    font-family: var(--sg-numerals);
+    font-size: 21px;
+    letter-spacing: 0.04em;
+    fill: var(--sg-accent);
+  }
+
+  .flurry {
+    position: absolute;
+    inset: 0;
+  }
+  .flurry i {
+    position: absolute;
+    left: var(--x);
+    top: -4%;
+    width: var(--s);
+    height: 104%;
+    animation: sg-fall var(--dur) linear var(--delay) infinite;
+  }
+  .flurry i::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--s);
+    border-radius: 50%;
+    background: white;
+    opacity: 0.85;
+  }
+  /* Each flake is the foot of a full-height strip, so a percentage falls the whole globe. */
+  @keyframes sg-fall {
+    from {
+      transform: translate(0, -100%);
+    }
+    to {
+      transform: translate(var(--dx), 4%);
+    }
+  }
+  @keyframes sg-shake {
+    0%,
+    100% {
+      transform: rotate(0) translateX(0);
+    }
+    14% {
+      transform: rotate(-9deg) translateX(-4%);
+    }
+    30% {
+      transform: rotate(8deg) translateX(4%);
+    }
+    46% {
+      transform: rotate(-7deg) translateX(-3%);
+    }
+    62% {
+      transform: rotate(5deg) translateX(2%);
+    }
+    80% {
+      transform: rotate(-2deg);
+    }
+  }
+
+  .globeLabel {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--sg-ink) 72%, transparent);
+    padding-inline: 1.75rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    transition: transform 160ms var(--sg-ease);
+  }
+
+  /* ── Opening ────────────────────────────────────────────────────────── */
+
+  .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(3.2 * var(--sg-vh));
+    overflow: hidden;
+    padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+    /* No scrolling the page behind; pinch-zoom still works. */
+    touch-action: pinch-zoom;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 14%, white, transparent),
+      radial-gradient(1px 1px at 31% 7%, white, transparent),
+      radial-gradient(2px 2px at 79% 11%, white, transparent),
+      radial-gradient(1px 1px at 64% 22%, white, transparent),
+      radial-gradient(1.5px 1.5px at 91% 31%, white, transparent),
+      radial-gradient(1px 1px at 7% 36%, white, transparent),
+      radial-gradient(1px 1px at 47% 4%, white, transparent),
+      radial-gradient(circle at 50% 52%, oklch(0.43 0.1 262), var(--sg-night) 78%);
+  }
+  .welcomePine,
+  .heroPine {
+    position: absolute;
+    width: auto;
+    max-width: none;
+    user-select: none;
+  }
+  .welcomePine {
+    bottom: 4%;
+    height: 46%;
+    opacity: 0.95;
+  }
+  .welcomePine.pineLeft {
+    left: -5.5rem;
+  }
+  .welcomePine.pineRight {
+    right: -6.5rem;
+    bottom: 1%;
+  }
+  .welcomeDrift {
+    position: absolute;
+    inset: auto 0 -1px;
+    width: 100%;
+    height: 17%;
+  }
+  .welcomeCopy {
+    position: relative;
+    width: 100%;
+    max-width: 28rem;
+    text-align: center;
+  }
+  .globeButton,
+  .footerGlobe {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 2rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .globeButton .globeLabel {
+    margin-top: calc(2.6 * var(--sg-vh));
+  }
+  .globeButton:active .globeLabel,
+  .footerGlobe:active .globeLabel {
+    transform: scale(0.97);
+  }
+  .welcomeGlobe {
+    width: min(74vw, calc(40 * var(--sg-vh)), 21rem);
+  }
+  /* The chapel door, seen through the glass: where we fall in. */
+  .dive {
+    display: block;
+    transform-origin: 50% 51%;
+  }
+  .whiteout {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, white, oklch(0.9 0.04 250));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .welcome[data-shaken='true'] .globe {
+    animation: sg-shake 820ms ease-in-out both;
+  }
+  .welcome[data-shaken='true'] .flurry i,
+  .footerGlobe[data-shaking='true'] .flurry i {
+    animation-duration: calc(var(--dur) / 7);
+  }
+  .welcome[data-shaken='true'] .dive {
+    animation: sg-dive 1.25s cubic-bezier(0.7, 0, 0.84, 0.3) 700ms both;
+  }
+  .welcome[data-shaken='true'] .backdrop {
+    animation: sg-clear 400ms linear 1500ms both;
+  }
+  .welcome[data-shaken='true'] .welcomePine.pineLeft {
+    animation: sg-part-left 1.2s ease-in 700ms both;
+  }
+  .welcome[data-shaken='true'] .welcomePine.pineRight {
+    animation: sg-part-right 1.2s ease-in 700ms both;
+  }
+  .welcome[data-shaken='true'] .whiteout {
+    animation: sg-whiteout 1.5s ease-in-out 1s both;
+  }
+  .welcome[data-shaken='true'] .welcomeCopy,
+  .welcome[data-shaken='true'] .globeLabel {
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+  }
+  @keyframes sg-dive {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    72% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(6.5);
+    }
+  }
+  @keyframes sg-clear {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sg-part-left {
+    to {
+      opacity: 0;
+      transform: translate(-60%, 10%) scale(1.7);
+    }
+  }
+  @keyframes sg-part-right {
+    to {
+      opacity: 0;
+      transform: translate(60%, 10%) scale(1.7);
+    }
+  }
+  @keyframes sg-whiteout {
+    0% {
+      opacity: 0;
+    }
+    52%,
+    60% {
+      opacity: 0.96;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ── Hero ───────────────────────────────────────────────────────────── */
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    text-align: center;
+  }
+  .picture {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(112 * var(--sg-vh));
+    z-index: -2;
+  }
+  /* The valley's near bank runs into the page. */
+  .picture::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 24%;
+    background: linear-gradient(to bottom, transparent, var(--background) 88%);
+  }
+  .pictureImage {
+    object-fit: cover;
+    object-position: 50% 100%;
+    transform-origin: 50% 68%;
+  }
+  .lens {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(112 * var(--sg-vh));
+    z-index: -1;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black 78%, transparent 93%);
+    -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 93%);
+  }
+  .heroPine {
+    bottom: 7%;
+    height: 70%;
+    filter: brightness(0.8);
+  }
+  .heroPine.pineLeft {
+    left: -10.5rem;
+  }
+  .heroPine.pineRight {
+    right: -11.5rem;
+    bottom: 3%;
+  }
+
+  .heroCopy {
+    display: flex;
+    min-height: calc(100 * var(--sg-vh));
+    flex-direction: column;
+    padding: calc(12 * var(--sg-vh) + env(safe-area-inset-top, 0px)) 1.25rem 0;
+    text-shadow: 0 2px 1.25rem oklch(0.14 0.05 268 / 0.75);
+  }
+  .heroFoot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 1.375rem 2.5rem;
+  }
+  .dateRow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 22rem;
+    border-block: 1px solid var(--border-strong);
+    padding-block: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .dateDay {
+    font-family: var(--sg-numerals);
+    font-size: 3.25rem;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums;
+    color: var(--sg-accent);
+  }
+
+  /* Names wait behind the glass; then the lens moves in and the pines part. */
+  .root[data-opened='false'] .enter {
+    opacity: 0;
+  }
+  .root[data-opened='true'] .enter {
+    animation: sg-enter 1.1s var(--sg-ease) 200ms both;
+  }
+  .root[data-opened='true'] .enter + .enter {
+    animation-delay: 420ms;
+  }
+  .root[data-opened='true'] .pictureImage {
+    animation: sg-arrive 3.2s var(--sg-ease) both;
+  }
+  .root[data-opened='true'] .heroPine.pineLeft {
+    animation: sg-swing-left 2.8s var(--sg-ease) both;
+  }
+  .root[data-opened='true'] .heroPine.pineRight {
+    animation: sg-swing-right 2.8s var(--sg-ease) both;
+  }
+  @keyframes sg-enter {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes sg-arrive {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.06);
+    }
+  }
+  .root[data-opened='true'] .pictureImage {
+    transform: scale(1.06);
+  }
+  @keyframes sg-swing-left {
+    from {
+      transform: translateX(5.5rem) scale(1.06);
+    }
+  }
+  @keyframes sg-swing-right {
+    from {
+      transform: translateX(-5.5rem) scale(1.06);
+    }
+  }
+
+  /* ── Cards: frosted panes with snow on top ──────────────────────────── */
+
+  .card {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: 1.75rem;
+    background: linear-gradient(to bottom, oklch(0.32 0.07 264), var(--card) 45%);
+    box-shadow:
+      inset 0 0 0 6px var(--card),
+      inset 0 0 0 7px var(--border),
+      0 1.5rem 3rem -1.5rem oklch(0.1 0.04 268 / 0.8);
+  }
+  .snowCap {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    top: -0.8rem;
+    z-index: 2;
+    width: calc(100% - 2.2rem);
+    height: 1.6rem;
+    filter: drop-shadow(0 3px 3px oklch(0.12 0.05 268 / 0.5));
+    pointer-events: none;
+  }
+
+  .venuePicture {
+    position: relative;
+    height: 13.5rem;
+    margin: 7px 7px 0;
+    overflow: hidden;
+    border-radius: 1.4rem 1.4rem 0 0;
+    mask-image: linear-gradient(to bottom, black 58%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, black 58%, transparent);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    border-top: 1px dashed var(--border-strong);
+    padding-top: 1.25rem;
+  }
+  .facts dt {
+    font-size: 0.9375rem;
+    color: var(--sg-accent);
+  }
+  .facts dd {
+    margin-top: 0.125rem;
+    font-weight: 500;
+  }
+
+  /* ── Countdown ──────────────────────────────────────────────────────── */
+
+  .lights {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .bulb {
+    animation: sg-twinkle 2.8s ease-in-out infinite alternate;
+  }
+  .bulbGlow {
+    fill: var(--sg-glow);
+    opacity: 0.22;
+  }
+  .bulbGlass {
+    fill: var(--sg-glow);
+  }
+  .bulb[data-tone='1'] .bulbGlow,
+  .bulb[data-tone='1'] .bulbGlass {
+    fill: var(--sg-accent);
+  }
+  .bulb[data-tone='2'] .bulbGlow,
+  .bulb[data-tone='2'] .bulbGlass {
+    fill: var(--sg-snow);
+  }
+  @keyframes sg-twinkle {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .baubles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+  }
+  /* Hung from a thread above; the whole thing turns about its top. */
+  .bauble {
+    --thread: 2rem;
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: calc(var(--thread) + 0.6rem);
+    transform-origin: 50% 0;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .bauble:nth-child(even) {
+    --thread: 3.75rem;
+  }
+  .bauble::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: var(--thread);
+    background: linear-gradient(to bottom, transparent, var(--sg-ice));
+  }
+  .bauble::after {
+    content: '';
+    position: absolute;
+    top: var(--thread);
+    left: 50%;
+    width: 1.1rem;
+    height: 0.8rem;
+    margin-left: -0.55rem;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(to right, var(--sg-metal-deep), var(--sg-metal-light) 40%, var(--sg-metal) 65%, var(--sg-metal-deep));
+  }
+  .baubleBall {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 26%, white 0, oklch(0.95 0.02 252) 22%, oklch(0.84 0.045 257) 58%, oklch(0.6 0.085 262));
+    box-shadow:
+      inset 0 -0.5rem 1rem -0.25rem oklch(0.45 0.1 264 / 0.55),
+      0 0.75rem 1.25rem -0.5rem oklch(0.1 0.04 268 / 0.8);
+    font-family: var(--sg-numerals);
+    font-size: clamp(1.3rem, 6.6vw, 1.75rem);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: oklch(0.24 0.07 266);
+  }
+  .bauble[data-accent='true'] .baubleBall {
+    background: radial-gradient(circle at 33% 26%, white 0, var(--sg-accent) 42%, color-mix(in oklch, var(--sg-accent) 72%, var(--sg-ink)));
+  }
+  .baubleUnit {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+  }
+
+  /* ── The day ────────────────────────────────────────────────────────── */
+
+  .strand {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+  .strand::before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    bottom: 1.5rem;
+    left: 6.875rem;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--border-strong) 80%, transparent);
+  }
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5.25rem 1.5rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  .stopTime {
+    padding-top: 0.125rem;
+    font-family: var(--sg-numerals);
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    font-variant-numeric: lining-nums;
+    text-align: right;
+    color: var(--sg-accent);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 22.5rem) {
+    .strand::before {
+      left: 5.5rem;
+    }
+    .stop {
+      grid-template-columns: 4.25rem 1.5rem minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .strand .stopTime {
+      font-size: 1rem;
+      padding-top: 0.3rem;
+    }
+  }
+  .stopTitle {
+    font-size: clamp(1.0625rem, 5.4vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .stopBulb {
+    position: relative;
+    justify-self: center;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    background: var(--sg-ice-deep);
+  }
+  .stopBulb::after {
+    content: '';
+    position: absolute;
+    inset: -1.1rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, white 0.2rem, var(--sg-glow) 0.42rem, color-mix(in oklch, var(--sg-glow) 35%, transparent) 0.6rem, transparent 70%);
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 700ms var(--sg-ease),
+      transform 700ms var(--sg-ease);
+  }
+  .stop[data-lit='true'] .stopBulb::after {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── Scarf ──────────────────────────────────────────────────────────── */
+
+  .scarf {
+    width: 100%;
+    margin-top: 1.75rem;
+    filter: drop-shadow(0 0.75rem 0.75rem oklch(0.1 0.04 268 / 0.5));
+  }
+
+  /* ── Story: daylight on a field of snow ─────────────────────────────── */
+
+  .snowfield {
+    --sg-field: oklch(0.955 0.015 252);
+    --foreground: oklch(0.28 0.075 266);
+    --muted-foreground: oklch(0.42 0.06 264);
+    --sg-accent: oklch(0.6 0.08 260);
+    position: relative;
+    margin-top: 5rem;
+    margin-bottom: 4.5rem;
+    padding-block: 2.5rem 2rem;
+    background: linear-gradient(to bottom, var(--sg-field), oklch(0.91 0.03 254) 55%, var(--sg-field));
+    color: var(--foreground);
+  }
+  .fieldTop,
+  .fieldBottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 3.75rem;
+  }
+  .fieldTop {
+    bottom: calc(100% - 1px);
+  }
+  .fieldBottom {
+    top: calc(100% - 1px);
+  }
+  .fieldTop path,
+  .fieldBottom path {
+    fill: var(--sg-field);
+  }
+  .storyPage {
+    margin-inline: auto;
+    max-width: 24rem;
+    padding-inline: 0.5rem;
+    text-align: center;
+    font-size: 1.1875rem;
+    line-height: 1.75;
+  }
+  .trail {
+    width: 100%;
+    margin-block: 1.25rem;
+  }
+  .step path {
+    fill: oklch(0.8 0.05 256);
+    stroke: oklch(0.72 0.06 258);
+    stroke-width: 0.6;
+  }
+  .step {
+    opacity: 0;
+    transition: opacity 360ms ease-out calc(var(--n) * 110ms);
+  }
+  .trail[data-seen='true'] .step {
+    opacity: 1;
+  }
+  .print {
+    width: 78%;
+    margin: 0.5rem auto 1rem;
+    border-radius: 0.375rem;
+    background: white;
+    padding: 0.75rem 0.75rem 0.5rem;
+    text-align: center;
+    box-shadow: 0 1rem 2rem -0.75rem oklch(0.35 0.08 264 / 0.45);
+    transform: rotate(-2.5deg);
+  }
+
+  /* ── Photos ─────────────────────────────────────────────────────────── */
+
+  .wall {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem 0.875rem;
+    margin-top: 2.5rem;
+  }
+  .wall li[data-wide='true'] {
+    grid-column: 1 / -1;
+  }
+  .frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 1.125rem;
+    background: oklch(0.36 0.06 262);
+    padding: 0.4rem;
+    cursor: pointer;
+    box-shadow: 0 1rem 2rem -1rem oklch(0.1 0.04 268 / 0.8);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--sg-ease);
+  }
+  .frame:active {
+    transform: scale(0.98);
+  }
+  .framePhoto {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    aspect-ratio: 4 / 5;
+    background: var(--surface);
+  }
+  .frame .frameCap {
+    left: 0.5rem;
+    right: 0.5rem;
+    top: -0.65rem;
+    width: calc(100% - 1rem);
+    height: 1.25rem;
+  }
+
+  .viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: var(--sg-ink);
+    padding: 0;
+    color: var(--foreground);
+  }
+  .viewer::backdrop {
+    background: oklch(0.12 0.04 268 / 0.9);
+  }
+  .viewerTrack {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* A drag is a swipe; pinch to look closer. */
+    touch-action: pan-x pinch-zoom;
+  }
+  .viewerTrack::-webkit-scrollbar {
+    display: none;
+  }
+  .viewerTrack:focus-visible {
+    outline-offset: -4px;
+  }
+  .viewerTrack figure {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .viewerCount {
+    position: absolute;
+    left: 50%;
+    bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--sg-ink) 78%, transparent);
+    padding: 0.35rem 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .viewerClose {
+    position: absolute;
+    top: max(0.875rem, env(safe-area-inset-top));
+    right: 0.875rem;
+  }
+
+  /* ── RSVP and closing globe ─────────────────────────────────────────── */
+
+  .snowCouple {
+    display: block;
+    position: relative;
+    z-index: 3;
+    width: 13rem;
+    margin: 0 auto -0.8rem;
+  }
+  .wave {
+    transform-origin: 42px 126px;
+    animation: sg-wave 5s ease-in-out infinite;
+  }
+  @keyframes sg-wave {
+    0%,
+    60%,
+    100% {
+      transform: rotate(0);
+    }
+    66%,
+    78% {
+      transform: rotate(-16deg);
+    }
+    72%,
+    84% {
+      transform: rotate(10deg);
+    }
+  }
+  .reply {
+    padding: 3rem 1.375rem 2rem;
+  }
+
+  .footer {
+    position: relative;
+    padding: 2.5rem 0 calc(var(--sg-bar) + 2.5rem);
+    background: radial-gradient(20rem 13rem at 50% 13rem, var(--sg-night-lift), transparent);
+  }
+  .footerGlobe .globeLabel {
+    margin-top: 1.5rem;
+  }
+  .footerGlobe[data-shaking='true'] .globe {
+    animation: sg-shake 820ms ease-in-out both;
+  }
+
+  /* ── Controls ───────────────────────────────────────────────────────── */
+
+  .primary,
+  .quiet {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    padding-inline: 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--sg-ease);
+  }
+  .primary {
+    background: linear-gradient(to bottom, white, var(--sg-ice));
+    color: var(--primary-foreground);
+    box-shadow: 0 0.75rem 1.5rem -0.75rem oklch(0.75 0.08 255 / 0.6);
+  }
+  .quiet {
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    font-weight: 500;
+  }
+  .quiet:disabled {
+    cursor: default;
+  }
+  .round {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background: var(--card);
+    color: var(--foreground);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--sg-ease);
+  }
+  .primary:active,
+  .quiet:active,
+  .round:active {
+    transform: scale(0.97);
+  }
+  .sound {
+    position: fixed;
+    top: max(0.875rem, env(safe-area-inset-top));
+    right: max(0.875rem, calc(50vw - 15rem + 0.875rem));
+    z-index: 40;
+    box-shadow: 0 0.5rem 1rem -0.25rem oklch(0.1 0.04 268 / 0.7);
+  }
+
+  .tabBar {
+    position: fixed;
+    inset: auto 0 max(0.625rem, env(safe-area-inset-bottom));
+    z-index: 41;
+    display: flex;
+    width: min(calc(100% - 1.25rem), 28rem);
+    margin-inline: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 1.6rem;
+    background: var(--card);
+    padding: 0.3rem 0.375rem 0.45rem;
+    box-shadow: 0 1rem 2rem -0.5rem oklch(0.08 0.04 268 / 0.85);
+    animation: sg-bar 800ms var(--sg-ease) 1.1s both;
+    transition:
+      opacity 200ms,
+      transform 300ms var(--sg-ease);
+  }
+  @keyframes sg-bar {
+    from {
+      opacity: 0;
+      transform: translateY(120%);
+    }
+  }
+  /* Typing: the keyboard is up, so the bar gets out of its way. */
+  :global(body):has(#rsvp-dietary:focus) .tabBar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tab {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 3.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.2rem;
+    border-radius: 1.2rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .tab[aria-current] {
+    color: var(--foreground);
+  }
+  .tabIcon {
+    display: flex;
+    width: 2.9rem;
+    height: 1.9rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    transition:
+      background-color 200ms,
+      transform 160ms var(--sg-ease);
+  }
+  .tab[aria-current] .tabIcon {
+    background: color-mix(in oklch, var(--sg-ice) 20%, transparent);
+  }
+  .tab:active .tabIcon {
+    transform: scale(0.92);
+  }
+  .tabReply {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .tabReply .tabIcon,
+  .tabReply[aria-current] .tabIcon {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: -1.4rem;
+    background: linear-gradient(to bottom, white, var(--sg-ice));
+    color: var(--primary-foreground);
+    box-shadow:
+      0 0 0 4px var(--card),
+      0 0.5rem 1rem -0.25rem oklch(0.08 0.04 268 / 0.8);
+  }
+
+  /* ── Reduced motion: loops off, everything in its final state ───────── */
+
+  @media (prefers-reduced-motion: reduce) {
+    .flurry,
+    .snowfall {
+      display: none;
+    }
+    .bulb,
+    .wave,
+    .tabBar,
+    .root[data-opened='true'] .enter,
+    .root[data-opened='true'] .pictureImage,
+    .root[data-opened='true'] .heroPine,
+    .footerGlobe[data-shaking='true'] .globe {
+      animation: none !important;
+    }
+    .step {
+      opacity: 1;
+      transition: none;
+    }
+  }
+}
+
+/* The shared RSVP form, dressed for this template (unlayered: these have to
+   beat the form's own utilities). */
+.reply h2 {
+  font-family: var(--font-script);
+  font-size: clamp(2.6rem, 12vw, 3.25rem);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Its labels are tracked capitals at 11px: too small to read on a phone at night. */
+.reply :is(header > p, label, legend, [id='rsvp-count-label']) {
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.reply p[aria-live] {
+  color: var(--foreground);
+}
+.reply button[type='submit'] {
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}

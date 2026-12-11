@@ -74,6 +74,23 @@ for (const [label, token] of [
 }
 
 for (const [label, token] of [
+  ['classic gold', TOKENS.snowglobe],
+  ['midnight homecoming, non-Latin names', TOKENS.snowglobeMidnight],
+  ['emerald, optional fields empty', TOKENS.snowglobeBare],
+] as const) {
+  test(`snow globe template has no serious violations — ${label}`, async ({ page }) => {
+    await page.goto(`/invite/${token}`, { waitUntil: 'networkidle' });
+    const globe = page.getByRole('button', { name: 'Shake the snow globe' });
+    await expect(globe).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+    await globe.click();
+    await expect(page.getByRole('heading', { level: 1, name: /&/ })).toBeVisible();
+    await revealAll(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
+
+for (const [label, token] of [
   ['sage wedding', TOKENS.garden],
   ['blush-rose homecoming, non-Latin names', TOKENS.gardenHome],
 ] as const) {

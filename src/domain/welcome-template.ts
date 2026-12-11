@@ -34,8 +34,15 @@
  *              story cards, an edge-to-edge photo reel, an inline RSVP and a
  *              thumb dock. Built for phones. Page colours come from the theme;
  *              only the painting and what belongs to it are fixed.
+ *  - snowglobe: template 7, "Winter Snow Globe" — a globe holding a tiny
+ *              chapel; the guest shakes it and falls through the glass into
+ *              that valley. Also brings its own body (features/snowglobe): a
+ *              letter, bauble countdown, the day on a strand of lights, a
+ *              knitted dress-code scarf, the story as footprints in snow, a
+ *              photo wall, an inline RSVP and an app-style tab bar. Built for
+ *              phones. Always night; the theme tints the metal and the lights.
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern', 'snowglobe'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';

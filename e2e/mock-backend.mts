@@ -23,6 +23,9 @@ export const TOKENS = {
   lantern: 'lantern-token-0014',
   lanternMidnight: 'lantern-midnight-token-0015',
   lanternBare: 'lantern-bare-token-0016',
+  snowglobe: 'snowglobe-token-0017',
+  snowglobeMidnight: 'snowglobe-midnight-token-0018',
+  snowglobeBare: 'snowglobe-bare-token-0019',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -216,6 +219,59 @@ const INVITES: Record<string, unknown> = {
     wedding: wedding({
       weddingSlug: 'lantern-bare',
       welcomeTemplate: 'lantern',
+      themePreset: 'emerald',
+      loveStory: null,
+      coverPhotoUrl: null,
+      heroPhotoUrl: null,
+      galleryUrls: [],
+      venueName: null,
+      venueAddress: null,
+      venueMapsUrl: null,
+      brideFatherName: null,
+      groomFatherName: null,
+      timeline: [],
+    }),
+  },
+  // Template 7 ("snowglobe"), picked in the admin: its own invitation body.
+  [TOKENS.snowglobe]: {
+    guest: guest({ id: 'guest-snowglobe' }),
+    wedding: wedding({
+      brideName: 'Nethmi',
+      groomName: 'Yasas',
+      weddingSlug: 'nethmi-yasas',
+      welcomeTemplate: 'snowglobe',
+      venueName: 'Pine Lodge',
+      venueAddress: 'Grand Hotel Road\nNuwara Eliya',
+      dressCode: 'Winter formal',
+      dressCodeNote: 'We would love to see you in navy, silver, ivory or deep red. Bring a shawl: the hills are cold after dark.',
+      dressCodeColors: ['#1F2A4D', '#C3CAD6', '#F7F3EA', '#8E1B2E'],
+      loveStory:
+        'We met on a rainy afternoon in Kandy, both sheltering under the same bookshop awning.\n\nA borrowed umbrella became coffee, coffee became long walks around the lake, and long walks became the realisation that this was it.\n\nFive years later, on the coldest night Nuwara Eliya had seen in years, we promised each other forever.',
+      timeline: [
+        { time: '4:30 PM', title: 'Guests arrive', description: 'Hot chocolate by the fire' },
+        { time: '5:15 PM', title: 'Ceremony', description: 'Vows in the chapel as the lanterns are lit' },
+        { time: '7:00 PM', title: 'Dinner & dancing' },
+      ],
+    }),
+  },
+  // Same template on the dark preset, with long non-Latin names.
+  [TOKENS.snowglobeMidnight]: {
+    guest: guest({ id: 'guest-snowglobe-midnight', firstName: 'Kavindu Lakshan Senanayake', lastName: 'Abeywardena' }),
+    wedding: wedding({
+      brideName: 'තිළිණි නිසංසලා වික්‍රමසිංහ',
+      groomName: 'Kavindu Lakshan Senanayake Abeywardena',
+      ceremonyType: 'HOME_COMING',
+      weddingSlug: 'snowglobe-midnight',
+      themePreset: 'midnight',
+      welcomeTemplate: 'snowglobe',
+    }),
+  },
+  // Same template with every optional field empty.
+  [TOKENS.snowglobeBare]: {
+    guest: guest({ id: 'guest-snowglobe-bare', maxAttendants: 1, firstRsvpContact: null, secondRsvpContact: null }),
+    wedding: wedding({
+      weddingSlug: 'snowglobe-bare',
+      welcomeTemplate: 'snowglobe',
       themePreset: 'emerald',
       loveStory: null,
       coverPhotoUrl: null,

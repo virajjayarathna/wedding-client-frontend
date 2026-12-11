@@ -27,6 +27,11 @@ describe('parseTemplateAssignments', () => {
     expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'lantern' })).toBe('lantern');
   });
 
+  it('knows template 7 (snowglobe)', () => {
+    expect(parseTemplateAssignments('nethmi-yasas=SnowGlobe').get('nethmi-yasas')).toBe('snowglobe');
+    expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'snowglobe' })).toBe('snowglobe');
+  });
+
   it('skips malformed pairs and unknown templates instead of throwing', () => {
     const map = parseTemplateAssignments('a=garden=x,=garden,b=disco,bad slug=garden,c');
     expect(map.size).toBe(0);

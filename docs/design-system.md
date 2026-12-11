@@ -31,7 +31,7 @@ Rules:
 | Display names | `.display-script`, `font-script` | Great Vibes. Large sizes only (≥ 2.5rem), never body text |
 | Headings | `font-heading` | The couple's heading font (Playfair, Cormorant, Lora, Cinzel, Montserrat) |
 | Body | `font-sans` | The couple's body font. 16px minimum, line-height 1.65 |
-| Eyebrow | `.eyebrow` | Templates 2 to 5 only (template 6 has none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
+| Eyebrow | `.eyebrow` | Templates 2 to 5 only (templates 6 and 7 have none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
 
 - Fonts are self-hosted with `next/font` (`app/fonts.ts`). There are no requests to Google at runtime.
 - Font sizes use `clamp()`. Headings use `text-wrap: balance`.
@@ -105,6 +105,18 @@ Made with ui-ux-pro-max (`design`). Source material: one painting supplied by th
 - **Section openers**: an oval detail cut from the painting beside a large title, alternating sides.
 - **Motion**: flame catches and the light spreads (a veil with a soft hole, scaled; 2.2s); lanterns sway; timeline lanterns light as they scroll in; fireflies. Transform / opacity only, nothing loops on a control, all off under reduced motion.
 - **Sections**: hero → letter to the guest → nightfall (countdown in four hanging lanterns, then the day's events on one cord, calendar buttons) → venue → dress code as hanging ribbons → story as stacking sticky cards → edge-to-edge photo reel → inline RSVP → the painting at night. A thumb dock (venue, RSVP, music) steps aside over the hero and the form.
+
+## Template 7 — "Winter Snow Globe" (`features/snowglobe`)
+
+Made with ui-ux-pro-max (`design`). Reference material: the design3 screenshots (`../designs/design3`), a Christmas-party invite behind a snow globe. Kept: the globe opening, the night, the hanging baubles, the thumb tab bar, the snow people over the RSVP. Reworked for weddings: no Christmas, a chapel and a couple instead of a village and a tree, the couple's initials on the stand. **Phones only in mind**: one 30rem column at every width, safe-area padding, `svh` units with `vh` fallbacks.
+
+- **Idea**: go inside the globe, then come back out. The globe on the opening screen holds the same painting as the hero; shaking it falls through the glass into it. The invitation closes on the globe again, and it can be shaken again.
+- **Art**: `public/templates/snowglobe/` — `scene.webp` (the valley), `globe.webp` (its chapel, square) and `pine.webp` (transparent). All painted for this template, not stock. The globe's stand, the baubles, the scarf and the snow people are SVG / CSS, so they can take the theme.
+- **Colour**: always night, so `.tokens` re-points the semantic tokens (`--background`, `--card`, `--foreground`…) at a fixed winter palette; shared components such as the RSVP form follow without changes. The couple's theme is `--sg-accent`: their primary colour with its lightness pinned at 0.86, so it clears AA on the night whatever they picked. It colours the ampersand, the dates, the stand, one bauble and the lights.
+- **Type**: the script face (Great Vibes) for names and section titles, always large; Playfair numerals; the couple's heading and body fonts elsewhere. No eyebrows, no tracked capitals.
+- **Signature**: snow settles on top edges (`SnowCap`) — cards, photos. Use it on anything new that has a top edge.
+- **Motion**: shake, dive, whiteout (2.5s); pines swing off the lens; one canvas of falling snow that drifts with scroll and whirls on a shake (`gust()`); baubles swing when poked; timeline bulbs light and footprints appear as they scroll in. Transform / opacity only, all off under reduced motion.
+- **Sections**: hero → date and reply → letter → bauble countdown → the day on a strand of lights → venue → dress code as a knitted scarf → the story as two trails of footprints that meet (daylight, the one light band) → photo wall with a full-screen swipe viewer → inline RSVP → the globe. A tab bar marks the section on screen and hides while the guest types.
 
 ## Template 1 — "Envelope" (`features/envelope` + the shared body)
 
