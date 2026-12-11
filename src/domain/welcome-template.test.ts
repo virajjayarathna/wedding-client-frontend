@@ -17,6 +17,11 @@ describe('parseTemplateAssignments', () => {
     expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'pavilion' })).toBe('pavilion');
   });
 
+  it('knows template 5 (crimson)', () => {
+    expect(parseTemplateAssignments('dinithi-sahan=Crimson').get('dinithi-sahan')).toBe('crimson');
+    expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'crimson' })).toBe('crimson');
+  });
+
   it('skips malformed pairs and unknown templates instead of throwing', () => {
     const map = parseTemplateAssignments('a=garden=x,=garden,b=disco,bad slug=garden,c');
     expect(map.size).toBe(0);

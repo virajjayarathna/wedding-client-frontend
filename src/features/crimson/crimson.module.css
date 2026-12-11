@@ -1,0 +1,1513 @@
+/*
+ * Template 5 — "Crimson Seal".
+ *
+ * Linen stationery sealed with red wax. Every colour resolves to the couple's
+ * theme through the semantic tokens (globals.css): the wax and the accent
+ * words follow the preset's seal colour, the gold follows its primary. The
+ * template owns layout, type pairing and — a lot of — motion.
+ *
+ * Motion rules: transform and opacity only, loops live on decorative
+ * elements (never on a button), and prefers-reduced-motion at the bottom of
+ * this file switches every loop and entrance off.
+ */
+
+.root {
+  --cr-crimson: var(--seal);
+  --cr-crimson-light: var(--seal-light);
+  --cr-crimson-deep: var(--seal-dark);
+  --cr-gold: var(--ornament);
+  --cr-gold-ink: var(--primary-ink);
+  --cr-gold-deep: var(--primary-deep);
+  --cr-ink: var(--foreground);
+  --cr-muted: var(--muted-foreground);
+  --cr-linen: color-mix(in srgb, var(--primary-light) 20%, var(--background));
+  --cr-paper: color-mix(in srgb, var(--card) 86%, var(--primary-light));
+  --cr-glass: color-mix(in srgb, var(--card) 66%, transparent);
+  --cr-rule: color-mix(in srgb, var(--ornament) 55%, transparent);
+  --cr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cr-font-display: var(--ff-cinzel), var(--font-serif);
+  --cr-font-serif: var(--ff-cormorant), var(--font-serif);
+  --cr-font-sans: var(--font-sans);
+  --cr-font-script: var(--font-script);
+
+  /* Illustration colours — watercolour foliage, terracotta, sea. */
+  --cr-leaf: oklch(0.66 0.07 140);
+  --cr-leaf-deep: oklch(0.52 0.07 145);
+  --cr-roof: oklch(0.66 0.11 45);
+  --cr-sea: oklch(0.86 0.04 200);
+  --cr-sky-top: oklch(0.95 0.025 80);
+  --cr-sky-low: oklch(0.9 0.05 55);
+
+  position: relative;
+  overflow-x: clip;
+  color: var(--cr-ink);
+  font-family: var(--cr-font-serif);
+  background-color: var(--cr-linen);
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--foreground) 4%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--foreground) 3.5%, transparent) 0 1px, transparent 1px 4px),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+.column {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 30rem;
+  padding-inline: 1.5rem;
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(4rem, 12vw, 6rem);
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────── */
+
+.eyebrow {
+  font-family: var(--cr-font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--cr-gold-ink);
+}
+.display {
+  font-family: var(--cr-font-display);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--cr-ink);
+}
+.crimson {
+  color: var(--cr-crimson);
+}
+.accent {
+  color: var(--cr-gold-ink);
+}
+.script {
+  font-family: var(--cr-font-script);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--cr-gold-ink);
+}
+.serif {
+  font-family: var(--cr-font-serif);
+}
+.serifItalic {
+  font-family: var(--cr-font-serif);
+  font-style: italic;
+}
+.caps {
+  font-family: var(--cr-font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--cr-muted);
+}
+
+/* Gold shimmer that slides across a headline once it has settled. */
+.gleam {
+  background: linear-gradient(100deg, currentColor 40%, color-mix(in srgb, var(--primary-light) 90%, white) 50%, currentColor 60%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cr-gleam 6s ease-in-out 1.4s infinite;
+}
+@keyframes cr-gleam {
+  0%,
+  55% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -20% 0;
+  }
+}
+
+/* ── Ambient layers ──────────────────────────────────────────────────── */
+
+.thread {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+  height: 3px;
+  pointer-events: none;
+}
+.threadFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--cr-gold), var(--cr-crimson));
+}
+.threadHead {
+  position: absolute;
+  top: -2px;
+  width: 7px;
+  height: 7px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: var(--cr-crimson-light);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--cr-crimson) 70%, transparent);
+}
+
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.petal {
+  position: absolute;
+  top: -2rem;
+  left: var(--left);
+  width: var(--size);
+  height: calc(var(--size) * 1.35);
+  border-radius: 150% 0 150% 0;
+  background: color-mix(in srgb, var(--cr-crimson-light) 70%, var(--card));
+  opacity: 0;
+  animation: cr-petal var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+.petal[data-tone='1'] {
+  background: color-mix(in srgb, var(--cr-gold) 55%, var(--card));
+}
+.petal[data-tone='2'] {
+  background: color-mix(in srgb, var(--cr-crimson) 45%, var(--card));
+}
+@keyframes cr-petal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -2rem, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate3d(var(--drift), 52vh, 0) rotate(200deg) rotateY(180deg);
+  }
+  92% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--drift) * -0.4), 108vh, 0) rotate(420deg);
+  }
+}
+
+/* ── Opening: linen envelope + red wax seal ──────────────────────────── */
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background-color: var(--cr-linen);
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--foreground) 3.5%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0 1px, transparent 1px 4px);
+  perspective: 1400px;
+}
+
+.mote {
+  position: absolute;
+  bottom: -1rem;
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  background: var(--cr-gold);
+  opacity: 0;
+  filter: blur(0.4px);
+  animation: cr-mote var(--dur) ease-in var(--delay) infinite;
+}
+@keyframes cr-mote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sway), -70vh, 0) scale(1.2);
+  }
+}
+
+.pocket {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 60% at 50% 46%, color-mix(in srgb, var(--cr-crimson-deep) 16%, transparent), transparent 70%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--cr-crimson-deep) 10%, transparent), transparent 75%);
+  opacity: 0;
+  transition: opacity 900ms var(--cr-ease);
+}
+.welcome[data-phase='opening'] .pocket {
+  opacity: 1;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(58% 38% at 50% 58%, color-mix(in srgb, var(--cr-gold) 38%, transparent), transparent 72%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 700ms ease 150ms,
+    transform 1200ms var(--cr-ease) 150ms;
+}
+.welcome[data-phase='opening'] .light {
+  opacity: 1;
+  transform: scale(1.7);
+}
+
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 1100ms cubic-bezier(0.65, 0, 0.35, 1) 320ms;
+}
+.flapFace {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cr-paper) 70%, var(--cr-linen)), color-mix(in srgb, var(--cr-paper) 88%, var(--primary-light)));
+  filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--cr-crimson-deep) 18%, transparent));
+  backface-visibility: hidden;
+}
+.flapEdge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 50% 0 50%);
+  animation: cr-unfold 1.4s var(--cr-ease) 0.35s forwards;
+}
+@keyframes cr-unfold {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.welcome[data-phase='opening'] .flap {
+  transform: rotateX(178deg);
+}
+
+/* The seal is a real button; it only reacts to presses. Everything that loops
+   lives in sibling layers behind or over it. */
+.sealStage {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(54vw, 14.5rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.sealHalo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cr-crimson) 28%, transparent), transparent 66%);
+  animation: cr-halo 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cr-halo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.ring {
+  position: absolute;
+  inset: 4%;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in srgb, var(--cr-crimson) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: cr-ring 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.ring:nth-of-type(2) {
+  animation-delay: 1s;
+}
+.ring:nth-of-type(3) {
+  animation-delay: 2s;
+}
+@keyframes cr-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+.welcome[data-phase='opening'] .ring,
+.welcome[data-phase='opening'] .sealHalo {
+  animation: none;
+  opacity: 0;
+}
+
+.sealButton {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  filter: drop-shadow(0 12px 18px color-mix(in srgb, var(--cr-crimson-deep) 38%, transparent));
+  transition: transform 500ms var(--cr-ease);
+  -webkit-tap-highlight-color: transparent;
+  animation: cr-seal-in 1100ms var(--cr-ease) 200ms both;
+}
+@keyframes cr-seal-in {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-14deg);
+    filter: drop-shadow(0 40px 30px color-mix(in srgb, var(--cr-crimson-deep) 10%, transparent));
+  }
+}
+.sealButton:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  .sealButton:hover {
+    transform: scale(1.03);
+  }
+}
+.sealButton:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 6px;
+}
+
+.sealWhole,
+.half {
+  position: absolute;
+  inset: 0;
+}
+.sealSheen {
+  position: absolute;
+  inset: 5%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  mix-blend-mode: soft-light;
+  animation: cr-sheen 4.2s ease-in-out 1.6s infinite;
+}
+@keyframes cr-sheen {
+  0%,
+  45% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+.half {
+  visibility: hidden;
+}
+.welcome[data-phase='opening'] .sealWhole {
+  visibility: hidden;
+}
+.welcome[data-phase='opening'] .half {
+  visibility: visible;
+}
+.half[data-side='left'] {
+  clip-path: polygon(0 0, 52% 0, 46% 18%, 54% 34%, 47% 52%, 55% 70%, 48% 100%, 0 100%);
+}
+.half[data-side='right'] {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 55% 70%, 47% 52%, 54% 34%, 46% 18%);
+}
+.welcome[data-phase='opening'] .half[data-side='left'] {
+  animation: cr-half-left 1000ms cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+.welcome[data-phase='opening'] .half[data-side='right'] {
+  animation: cr-half-right 1000ms cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+@keyframes cr-half-left {
+  25% {
+    transform: translate(-9%, -3%) rotate(-7deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-70%, 150%) rotate(-48deg);
+    opacity: 0;
+  }
+}
+@keyframes cr-half-right {
+  25% {
+    transform: translate(9%, -2%) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(70%, 160%) rotate(52deg);
+    opacity: 0;
+  }
+}
+
+.crumb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 40% 60% 55% 45%;
+  background: radial-gradient(circle at 30% 30%, var(--cr-crimson-light), var(--cr-crimson) 60%, var(--cr-crimson-deep));
+  opacity: 0;
+  pointer-events: none;
+}
+.welcome[data-phase='opening'] .crumb {
+  animation: cr-crumb 900ms cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes cr-crumb {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);
+  }
+}
+
+.welcomeCopy {
+  position: absolute;
+  inset: auto 0 max(3.5rem, calc(env(safe-area-inset-bottom) + 2.5rem));
+  padding-inline: 1.5rem;
+  text-align: center;
+  transition: opacity 400ms ease, transform 500ms var(--cr-ease);
+}
+.welcome[data-phase='opening'] .welcomeCopy {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.welcomeLetter {
+  display: inline-block;
+  opacity: 0;
+  animation: cr-letter 800ms var(--cr-ease) both;
+  animation-delay: calc(900ms + var(--i) * 38ms);
+}
+@keyframes cr-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pulse {
+  animation: cr-pulse 2.4s ease-in-out 2s infinite;
+  opacity: 0.55;
+}
+@keyframes cr-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    letter-spacing: 0.26em;
+  }
+  50% {
+    opacity: 1;
+    letter-spacing: 0.3em;
+  }
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+
+.heroFrame {
+  position: relative;
+  padding-top: max(3.25rem, calc(env(safe-area-inset-top) + 2.5rem));
+}
+.crest {
+  display: block;
+  width: clamp(10rem, 52vw, 14rem);
+  margin: 0 auto 1.25rem;
+  overflow: visible;
+}
+.scene {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin: 1.75rem auto 0;
+  aspect-ratio: 390 / 300;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.sceneLayer {
+  position: absolute;
+  inset: -4% 0;
+  will-change: transform;
+}
+.scenePhoto {
+  position: absolute;
+  inset: 0;
+  animation: cr-kenburns 14s ease-out forwards;
+}
+@keyframes cr-kenburns {
+  from {
+    transform: scale(1.14) translate3d(0, 2%, 0);
+  }
+  to {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cr-sway 6s ease-in-out infinite alternate;
+}
+.sway[data-b='true'] {
+  animation-duration: 7.5s;
+  animation-delay: -2s;
+}
+@keyframes cr-sway {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+.twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cr-twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.32s);
+}
+@keyframes cr-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cr-flame 1.7s ease-in-out infinite alternate;
+}
+@keyframes cr-flame {
+  0% {
+    transform: scale(1, 0.9) rotate(-3deg);
+  }
+  100% {
+    transform: scale(0.9, 1.12) rotate(3deg);
+  }
+}
+.ripple {
+  animation: cr-ripple 7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+@keyframes cr-ripple {
+  from {
+    transform: translateX(-10px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(12px);
+    opacity: 0.9;
+  }
+}
+.bird {
+  animation: cr-bird 26s linear infinite;
+  animation-delay: calc(var(--i) * -7s);
+}
+@keyframes cr-bird {
+  from {
+    transform: translate(-40px, 6px);
+  }
+  50% {
+    transform: translate(210px, -12px);
+  }
+  to {
+    transform: translate(430px, 4px);
+  }
+}
+.glow {
+  animation: cr-glow 5s ease-in-out infinite alternate;
+}
+@keyframes cr-glow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+.glassTile {
+  border: 1px solid color-mix(in srgb, var(--card) 80%, transparent);
+  background: var(--cr-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+.digit {
+  position: relative;
+  display: block;
+  height: 1.9rem;
+  overflow: hidden;
+  text-align: center;
+}
+.digitValue {
+  display: block;
+  line-height: 1.9rem;
+}
+.tick {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--cr-crimson);
+  animation: cr-tick 1s ease-in-out infinite;
+}
+@keyframes cr-tick {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+
+/* ── Scratch heart ───────────────────────────────────────────────────── */
+
+.heartWrap {
+  position: relative;
+  width: 260px;
+  height: 236px;
+  margin-inline: auto;
+}
+.heartGlow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cr-gold) 40%, transparent), transparent 62%);
+  animation: cr-halo 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.heart {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+}
+.heart[data-done='true'] {
+  animation: cr-heart-pop 900ms var(--cr-ease);
+}
+@keyframes cr-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.1) rotate(-1.5deg);
+  }
+  60% {
+    transform: scale(0.97) rotate(1deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.heartClip {
+  position: absolute;
+  inset: 0;
+  clip-path: path('M130 230 C 62 182, 6 132, 6 74 C 6 34, 36 6, 74 6 C 100 6, 120 20, 130 40 C 140 20, 160 6, 186 6 C 224 6, 254 34, 254 74 C 254 132, 198 182, 130 230 Z');
+}
+.heartInside {
+  background: radial-gradient(circle at 50% 40%, var(--card), var(--cr-paper));
+}
+.heartCanvas {
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 700ms ease;
+}
+.heartCanvas[data-done='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.heartRim {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.dateLine {
+  display: block;
+}
+.heart[data-done='true'] .dateLine {
+  animation: cr-settle 900ms var(--cr-ease) both;
+  animation-delay: calc(var(--i) * 90ms + 150ms);
+}
+@keyframes cr-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(1.18);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.finger {
+  position: absolute;
+  left: 22%;
+  top: 38%;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--card) 90%, transparent);
+  background: color-mix(in srgb, var(--card) 40%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--card) 25%, transparent);
+  pointer-events: none;
+  animation: cr-finger 3.2s ease-in-out 1.2s infinite;
+  opacity: 0;
+}
+@keyframes cr-finger {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1.3);
+  }
+  12% {
+    opacity: 0.95;
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(70px, 26px) scale(1);
+    opacity: 0.95;
+  }
+  68% {
+    transform: translate(18px, 62px) scale(1);
+    opacity: 0.95;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translate(100px, 50px) scale(1);
+  }
+}
+.spark {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  translate: -50% -50%;
+  background: var(--cr-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+  animation: cr-spark 750ms ease-out forwards;
+}
+@keyframes cr-spark {
+  0% {
+    opacity: 1;
+    transform: scale(0.4) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), -34px) scale(1.2) rotate(120deg);
+  }
+}
+
+/* ── Hearts & sparkles burst ─────────────────────────────────────────── */
+
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.burstItem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--cr-crimson);
+  opacity: 0;
+  animation: cr-burst 1150ms cubic-bezier(0.12, 0.8, 0.3, 1) var(--delay) forwards;
+}
+.burstItem[data-tone='1'] {
+  color: var(--cr-gold);
+}
+.burstItem[data-tone='2'] {
+  color: var(--cr-crimson-light);
+}
+@keyframes cr-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot));
+  }
+}
+
+/* ── Story book ──────────────────────────────────────────────────────── */
+
+.bookStage {
+  position: relative;
+  width: min(74vw, 18.5rem);
+  aspect-ratio: 3 / 4.25;
+  margin-inline: auto;
+  perspective: 1700px;
+}
+.bookBob {
+  position: absolute;
+  inset: 0;
+  animation: cr-bob 5s ease-in-out infinite;
+}
+.bookBob[data-still='true'] {
+  animation: none;
+}
+@keyframes cr-bob {
+  50% {
+    transform: translateY(-7px) rotate(-0.4deg);
+  }
+}
+.bookShadow {
+  position: absolute;
+  inset: auto 8% -1.4rem;
+  height: 1.2rem;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--foreground) 35%, transparent), transparent);
+  animation: cr-shadow 5s ease-in-out infinite;
+}
+@keyframes cr-shadow {
+  50% {
+    transform: scale(0.86);
+    opacity: 0.6;
+  }
+}
+.book {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 8px 8px 4px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--cr-paper) 85%, var(--primary-light)) 0, var(--cr-paper) 6%, var(--card) 55%, var(--cr-paper));
+  box-shadow:
+    inset 3px 0 0 color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 1px 0 color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 22px 36px -18px color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+.bookInset {
+  position: absolute;
+  inset: 0.85rem;
+  border: 1.5px solid var(--cr-rule);
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px color-mix(in srgb, var(--cr-gold) 35%, transparent);
+  pointer-events: none;
+}
+.bookPages {
+  position: absolute;
+  inset: auto 0.4rem -0.55rem 0.4rem;
+  height: 0.9rem;
+  border-radius: 0 0 6px 6px;
+  background: repeating-linear-gradient(to bottom, var(--card) 0 2px, color-mix(in srgb, var(--foreground) 10%, var(--card)) 2px 3px);
+  box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--foreground) 35%, transparent);
+}
+.ribbon {
+  position: absolute;
+  right: 22%;
+  bottom: -2.2rem;
+  width: 0.7rem;
+  height: 2.7rem;
+  transform-origin: top center;
+  background: linear-gradient(to right, var(--cr-crimson), var(--cr-crimson-light));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  animation: cr-ribbon 4s ease-in-out infinite alternate;
+}
+@keyframes cr-ribbon {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  border-radius: 4px 8px 8px 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.cover:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 6px;
+}
+.coverBack {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px 4px 4px 8px;
+  background: linear-gradient(260deg, color-mix(in srgb, var(--cr-paper) 85%, var(--primary-light)), var(--cr-paper));
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+.coverShine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: cr-sheen 5.5s ease-in-out 2s infinite;
+}
+.pageBody {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--cr-paper) 92%, var(--foreground)) 0, var(--cr-paper) 5%, var(--card) 60%);
+  border-radius: 3px 8px 8px 3px;
+}
+.dropCap::first-letter {
+  font-family: var(--cr-font-display);
+  font-style: normal;
+  font-size: 1.9em;
+  line-height: 1;
+  color: var(--cr-crimson);
+}
+.cornerOrnament {
+  position: absolute;
+  width: 38%;
+  height: auto;
+  pointer-events: none;
+}
+
+.dot {
+  height: 0.375rem;
+  width: 0.375rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--cr-gold) 32%, transparent);
+  transition:
+    width 400ms var(--cr-ease),
+    background-color 300ms ease;
+}
+.dot[data-active='true'] {
+  width: 1.4rem;
+  background: var(--cr-crimson);
+}
+
+/* ── Timeline ────────────────────────────────────────────────────────── */
+
+.spineTrack,
+.spineFill {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  left: 50%;
+  width: 1px;
+  translate: -0.5px 0;
+}
+.spineTrack {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cr-gold) 28%, transparent) 8%, color-mix(in srgb, var(--cr-gold) 28%, transparent) 92%, transparent);
+}
+.spineFill {
+  width: 2px;
+  translate: -1px 0;
+  transform-origin: top center;
+  background: linear-gradient(to bottom, var(--cr-gold), var(--cr-crimson));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--cr-crimson) 45%, transparent);
+}
+.node {
+  position: relative;
+  border: 1px solid var(--cr-rule);
+  background: var(--cr-linen);
+  color: var(--cr-ink);
+}
+.node::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--cr-crimson);
+  opacity: 0;
+  animation: cr-node-ping 3.4s ease-out infinite;
+  animation-delay: var(--ping, 0s);
+  pointer-events: none;
+}
+@keyframes cr-node-ping {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.panel {
+  border: 1px solid var(--cr-rule);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  box-shadow: 0 12px 28px -22px color-mix(in srgb, var(--foreground) 50%, transparent);
+}
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 450ms var(--cr-ease);
+}
+.collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.collapse > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Dress code ──────────────────────────────────────────────────────── */
+
+.garment {
+  transform-box: view-box;
+  animation: cr-hang 5.5s ease-in-out infinite alternate;
+}
+.garment[data-b='true'] {
+  animation-duration: 6.8s;
+  animation-delay: -2.3s;
+}
+@keyframes cr-hang {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+.swatch {
+  position: relative;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--cr-gold) 45%, transparent);
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--foreground) 55%, transparent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--cr-crimson);
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+.swatch[data-ping='true']::after {
+  animation: cr-swatch-ping 700ms ease-out;
+}
+@keyframes cr-swatch-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* ── Arched gallery ──────────────────────────────────────────────────── */
+
+.track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 1rem 1.5rem;
+  padding-inline: calc(50% - min(31vw, 8.5rem));
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.arch {
+  position: relative;
+  flex: 0 0 min(62vw, 17rem);
+  scroll-snap-align: center;
+  padding: 0.5rem;
+  border-radius: 999px 999px 0.5rem 0.5rem;
+  background: var(--card);
+  box-shadow: 0 16px 30px -20px color-mix(in srgb, var(--foreground) 50%, transparent);
+  transition:
+    transform 500ms var(--cr-ease),
+    opacity 500ms var(--cr-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.arch[data-active='false'] {
+  transform: scale(0.86) translateY(10px);
+  opacity: 0.55;
+}
+.archImage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 999px 999px 0.25rem 0.25rem;
+  outline: 1px solid color-mix(in srgb, var(--cr-gold) 35%, transparent);
+  outline-offset: -5px;
+}
+.archImage img {
+  transition: transform 900ms var(--cr-ease);
+}
+.arch[data-active='true'] .archImage img {
+  animation: cr-kenburns 9s ease-out forwards;
+}
+
+/* ── Venue ───────────────────────────────────────────────────────────── */
+
+.pin {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.mapCard[data-in='true'] .pin {
+  animation: cr-pin-drop 1100ms cubic-bezier(0.3, 0, 0.3, 1) 300ms both;
+}
+@keyframes cr-pin-drop {
+  0% {
+    transform: translateY(-90px) scale(1, 1.1);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(0) scale(1, 1);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-14px) scale(0.96, 1.05);
+  }
+  85% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+.pinPulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.mapCard[data-in='true'] .pinPulse {
+  animation: cr-pin-pulse 2.6s ease-out 1.3s infinite;
+}
+@keyframes cr-pin-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.route {
+  stroke-dasharray: 3 7;
+  animation: cr-march 1.4s linear infinite;
+}
+@keyframes cr-march {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* ── Controls ────────────────────────────────────────────────────────── */
+
+.roundButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--cr-rule);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  color: var(--cr-ink);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    opacity 200ms ease,
+    transform 200ms var(--cr-ease);
+}
+.roundButton:hover {
+  background: var(--card);
+}
+.roundButton:active {
+  transform: scale(0.9);
+}
+.roundButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.crimsonPill,
+.outlinePill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 9999px;
+  font-family: var(--cr-font-sans);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--cr-ease),
+    filter 200ms ease,
+    background-color 200ms ease;
+}
+.crimsonPill {
+  min-height: 3.25rem;
+  padding-inline: 2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, white 96%, var(--cr-crimson));
+  background: linear-gradient(110deg, var(--cr-crimson-light), var(--cr-crimson) 45%, var(--cr-crimson-deep));
+  box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--cr-crimson-deep) 80%, transparent);
+}
+/* A highlight sweeps across the button, once, on hover / press. */
+.crimsonPill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 700ms var(--cr-ease);
+  pointer-events: none;
+}
+.crimsonPill:hover::after,
+.crimsonPill:focus-visible::after {
+  transform: translateX(120%);
+}
+.crimsonPill:hover {
+  filter: brightness(1.07);
+}
+.crimsonPill:active,
+.outlinePill:active {
+  transform: scale(0.97);
+}
+.crimsonPill:disabled,
+.outlinePill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.outlinePill {
+  min-height: 2.9rem;
+  padding-inline: 1.15rem;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--cr-ink);
+  border: 1px solid var(--cr-rule);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+}
+.outlinePill:hover {
+  background: var(--card);
+}
+
+/* The RSVP form is shared with other templates; here it only takes the wax colour. */
+.rsvpWrap button[type='submit'] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, var(--cr-crimson-light), var(--cr-crimson) 45%, var(--cr-crimson-deep));
+  color: color-mix(in srgb, white 96%, var(--cr-crimson));
+  box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--cr-crimson-deep) 80%, transparent);
+}
+.rsvpWrap button[type='submit']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 700ms var(--cr-ease);
+  pointer-events: none;
+}
+.rsvpWrap button[type='submit']:hover::after {
+  transform: translateX(120%);
+}
+.rsvpWrap h2 span {
+  color: var(--cr-crimson);
+}
+.rsvpWrap label:has(input:checked) {
+  animation: cr-choice 380ms var(--cr-ease);
+}
+@keyframes cr-choice {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+.stamp {
+  position: relative;
+  width: 5.25rem;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--cr-crimson-deep) 35%, transparent));
+}
+.stampFlash {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--cr-crimson);
+  opacity: 0;
+  pointer-events: none;
+}
+.stamp[data-in='true'] .stampFlash {
+  animation: cr-stamp-flash 900ms ease-out 450ms;
+}
+@keyframes cr-stamp-flash {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* Music toggle: the button itself is still; sound shows as rings beside it. */
+.sound {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+.soundRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--cr-crimson);
+  opacity: 0;
+  pointer-events: none;
+}
+.sound[data-playing='true'] .soundRing {
+  animation: cr-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.sound[data-playing='true'] .soundRing:nth-of-type(2) {
+  animation-delay: 1.2s;
+}
+.soundButton {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: color-mix(in srgb, white 96%, var(--cr-crimson));
+  background: linear-gradient(140deg, var(--cr-crimson-light), var(--cr-crimson) 50%, var(--cr-crimson-deep));
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--cr-crimson-deep) 80%, transparent);
+  cursor: pointer;
+  transition: transform 200ms var(--cr-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.soundButton:active {
+  transform: scale(0.9);
+}
+
+/* ── Reduced motion: every loop and entrance off ─────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .petals,
+  .mote,
+  .ring,
+  .sealHalo,
+  .sealSheen,
+  .gleam,
+  .tick,
+  .finger,
+  .heartGlow,
+  .coverShine,
+  .node::after,
+  .soundRing {
+    display: none;
+  }
+  .sealButton,
+  .welcomeLetter,
+  .scenePhoto,
+  .sway,
+  .twinkle,
+  .flame,
+  .ripple,
+  .bird,
+  .glow,
+  .bookBob,
+  .bookShadow,
+  .ribbon,
+  .garment,
+  .route,
+  .pulse,
+  .flapEdge {
+    animation: none;
+  }
+  .welcomeLetter,
+  .pulse,
+  .sealButton {
+    opacity: 1;
+  }
+  .flapEdge {
+    clip-path: none;
+  }
+  .flap,
+  .light,
+  .pocket,
+  .arch,
+  .heartCanvas,
+  .collapse,
+  .dot {
+    transition: none;
+  }
+  .mapCard[data-in='true'] .pin,
+  .mapCard[data-in='true'] .pinPulse,
+  .stamp[data-in='true'] .stampFlash,
+  .heart[data-done='true'],
+  .heart[data-done='true'] .dateLine,
+  .arch[data-active='true'] .archImage img {
+    animation: none;
+  }
+  .pinPulse {
+    display: none;
+  }
+  .half[data-side] {
+    animation: none !important;
+  }
+}

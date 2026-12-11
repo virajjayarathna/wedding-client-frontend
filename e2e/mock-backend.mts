@@ -19,6 +19,7 @@ export const TOKENS = {
   adminPicked: 'admin-picked-token-0010',
   heirloom: 'heirloom-token-0011',
   pavilion: 'pavilion-token-0012',
+  crimson: 'crimson-token-0013',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -151,6 +152,26 @@ const INVITES: Record<string, unknown> = {
       timeline: [
         { time: '9:15 AM', title: 'Poruwa ceremony', description: 'The auspicious Poruwa ceremony with the Jayamangala Gatha' },
         { time: '12:30 PM', title: 'Reception', description: 'Lunch, the dancing troupe and celebrations to follow' },
+      ],
+    }),
+  },
+  // Template 5 ("crimson"), picked in the admin: its own invitation body.
+  [TOKENS.crimson]: {
+    guest: guest({ id: 'guest-crimson' }),
+    wedding: wedding({
+      brideName: 'Dinithi',
+      groomName: 'Sahan',
+      ceremonyType: 'HOME_COMING',
+      weddingSlug: 'dinithi-sahan-crimson',
+      welcomeTemplate: 'crimson',
+      dressCode: 'Evening formal',
+      dressCodeNote: 'We would love to see you in red, blush, champagne or ivory.',
+      dressCodeColors: ['#8E1B2E', '#C9707C', '#F7F3EA', '#D4C29A', '#A88B45'],
+      loveStory:
+        'Two friends of friends at a birthday dinner in Colombo, and a conversation that never really ended.\n\nA borrowed umbrella became coffee, coffee became long walks, and long walks became the realisation that this was it.\n\nHe asked on a quiet terrace by the sea — and she said yes before he finished.',
+      timeline: [
+        { time: '7:00 PM', title: 'Homecoming reception', description: 'The couple’s arrival, welcome drinks and toasts' },
+        { time: '8:30 PM', title: 'Dinner & dancing', description: 'Dinner, the first dance and a night of celebration' },
       ],
     }),
   },

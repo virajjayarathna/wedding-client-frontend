@@ -12,6 +12,7 @@ export const TOKENS = {
   adminPicked: 'admin-picked-token-0010',
   heirloom: 'heirloom-token-0011',
   pavilion: 'pavilion-token-0012',
+  crimson: 'crimson-token-0013',
 } as const;
 
 /** Load an invite and tap through the envelope. */

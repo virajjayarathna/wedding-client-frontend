@@ -18,8 +18,16 @@
  *              a Kandyan arch with oil lamps, a folded date card, story
  *              chapters, an order-of-the-day card, a venue postcard and an
  *              inline RSVP. Colours still come from the theme.
+ *  - crimson:  template 5, "Crimson Seal" — a linen envelope under a red wax
+ *              seal that cracks open. Also brings its own body
+ *              (features/crimson): an animated terrace hero with a rolling
+ *              countdown, a scratch-off date heart, a flip-page story book,
+ *              a scroll-drawn timeline, a swaying dress-code rack, an arched
+ *              gallery, an animated venue map and an inline RSVP — with rose
+ *              petals and a reading thread over all of it. Built for phones.
+ *              Colours still come from the theme (wax = the preset's seal).
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';

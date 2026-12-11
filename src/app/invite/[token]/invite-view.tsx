@@ -7,6 +7,8 @@ import type { WelcomeTemplate } from '@/domain/welcome-template';
 import { ActionBar } from '@/components/layout/action-bar';
 import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
+import { CrimsonWelcome } from '@/features/crimson/crimson-welcome';
+import { CrimsonSoundButton } from '@/features/crimson/venue-and-footer';
 import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
 import { GardenWelcome } from '@/features/garden/garden-welcome';
 import { HeirloomWelcome } from '@/features/heirloom/heirloom-welcome';
@@ -32,9 +34,10 @@ import { useInviteUiStore } from '@/stores/invite-ui-store';
 const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
   loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
 });
-// Templates 3 and 4 bring their own invitation body and an inline RSVP form;
+// Templates 3, 4 and 5 bring their own invitation body and an inline RSVP form;
 // none of it is shipped to guests on the other templates.
 const HeirloomInvitation = dynamic(() => import('@/features/heirloom/heirloom-invitation').then((mod) => mod.HeirloomInvitation));
+const CrimsonInvitation = dynamic(() => import('@/features/crimson/crimson-invitation').then((mod) => mod.CrimsonInvitation));
 const PavilionInvitation = dynamic(() => import('@/features/pavilion/pavilion-invitation').then((mod) => mod.PavilionInvitation));
 const RsvpInlineForm = dynamic(() => import('@/features/rsvp/rsvp-inline-form').then((mod) => mod.RsvpInlineForm), {
   loading: () => <div className="min-h-[36rem]" aria-hidden="true" />,
@@ -59,7 +62,7 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
   // Warm the RSVP sheet's chunk while the guest reads, so the first tap on
   // "RSVP" opens instantly.
   useEffect(() => {
-    if (envelopeOpened && welcomeTemplate !== 'heirloom' && welcomeTemplate !== 'pavilion') void import('@/features/rsvp/rsvp-sheet');
+    if (envelopeOpened && welcomeTemplate !== 'heirloom' && welcomeTemplate !== 'pavilion' && welcomeTemplate !== 'crimson') void import('@/features/rsvp/rsvp-sheet');
   }, [envelopeOpened, welcomeTemplate]);
 
   const names = coupleNames(wedding);
@@ -128,6 +131,34 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
           <>
             {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
             {music.available && <PavilionSoundButton playing={music.playing} onToggle={music.toggle} />}
+          </>
+        )}
+      </>
+    );
+  }
+
+  // Template 5 — "Crimson Seal": like 3 and 4, its own opening AND invitation
+  // body with the RSVP inline. The body also needs to know when the seal has
+  // been broken, so its entrance choreography starts then.
+  if (welcomeTemplate === 'crimson') {
+    return (
+      <>
+        {!envelopeOpened && <CrimsonWelcome guestName={guestName} onOpen={music.start} onOpened={openEnvelope} />}
+        <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
+          <CrimsonInvitation
+            wedding={wedding}
+            guestName={guestName}
+            contacts={guestContacts(guest)}
+            opened={envelopeOpened}
+            rsvp={<RsvpInlineForm token={token} wedding={wedding} guest={guest} guestName={guestName} />}
+            onDownload={pdf.download}
+            downloading={pdf.downloading}
+          />
+        </main>
+        {envelopeOpened && (
+          <>
+            {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
+            {music.available && <CrimsonSoundButton playing={music.playing} onToggle={music.toggle} />}
           </>
         )}
       </>

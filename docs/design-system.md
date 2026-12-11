@@ -74,3 +74,22 @@ Made with ui-ux-pro-max (`design` → `ui-ux-pro-max --design-system`, query "we
 - **Tokens**: component layer `--pv-*` on `.root`, mapped only from semantic tokens, so every theme preset applies. Text uses `foreground` / `muted-foreground` / `primary-ink`; foil gradients are ornament only. The module sits in `@layer components` so Tailwind utilities on the same element win.
 - **Signature motion** (all CSS, all skipped under reduced motion): gatefold doors swing open from a lotus medallion (opening), the date card unfolds on its top edge, oil-lamp flames flicker. Everything else is the shared `Reveal`.
 - **Sections**: arch hero with oil lamps + ruled countdown → greeting → fold-out date card → story chapters (scroll-snap) → order of the day + calendar → dress code chips → photo mosaic → venue postcard → inline RSVP card → medallion sign-off.
+
+## Template 5 — "Crimson Seal" (`features/crimson`)
+
+Made with ui-ux-pro-max (`design` → `ui-ux-pro-max --design-system`, query "wedding invitation luxury elegant romantic", dials motion 8 / density 3). Reference material: the design2 screenshots (`../designs/design2`) — a crimson wax seal, golden-hour terrace hero, linen paper. **Phones only in mind**: 375–430px first, everything is thumb-driven (tap, swipe, scratch, double-tap), touch targets ≥ 44px, safe-area padding, no hover-only affordances.
+
+- **Style**: luxury editorial stationery, as templates 3 and 4, but the accent word of every title is the theme's wax colour (`--seal`) instead of gold. The wax follows the colour preset.
+- **Tokens**: component layer `--cr-*` on `.root`, mapped from semantic tokens (`--seal*`, `--ornament`, `--card`…). Illustration colours (foliage, roof, sea) are `oklch()` custom properties in the module — no hex anywhere.
+- **Motion vocabulary** (transform / opacity only; every loop is on a decorative element, never on a button):
+  - *Opening*: seal drops in, halo + three ripple rings + sheen invite the tap; the tap cracks the wax into two halves, wax crumbs scatter, a pulse of gold light spills out as the flap lifts, the envelope dissolves; the phone buzzes (`navigator.vibrate`).
+  - *Hero*: crest draws itself, names rise letter by letter once the seal is broken, `&` springs in, the terrace (palms sway, bulbs twinkle, candles flicker, sea shimmers, birds cross) fades in and drifts with scroll, countdown tiles rise in and digits roll over.
+  - *Scratch heart*: ghost finger hint → gold sparkles trail the fingertip → on reveal the heart pops, hearts burst out, the date settles line by line.
+  - *Story book*: bobs on the page; tap swings the cover open on its spine; every page turn is a real 3D flip (arrows, dots, swipe).
+  - *Timeline*: a gold thread draws down the spine with scroll; stops slide in from their own side; icons spring onto the spine and ping.
+  - *Dress code*: garments sway on their hangers; swatches pop in staggered and ping when tapped.
+  - *Gallery*: scroll-snap arches, the snapped photo scales up and slowly pushes in, counter rolls over, double-tap throws hearts.
+  - *Venue*: map pin drops and bounces, pulse rings, dotted route marches. Buttons sweep a highlight on hover / press.
+  - *Whole page*: rose petals drift down, a gold reading thread fills along the top, headings reveal letter by letter, dividers unfurl, the footer wax seal is stamped onto the page.
+- **Reduced motion**: all loops and entrances switched off (CSS media query + `useReducedMotion`); the invitation renders its final state and the welcome skips straight through.
+- **Sections**: crest + names + terrace + countdown → greeting → scratch-off date heart → story book → celebration timeline + calendar → dress code → photo gallery → venue map card → inline RSVP → wax-stamp sign-off.
