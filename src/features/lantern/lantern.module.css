@@ -1,0 +1,908 @@
+/*
+ * Template 6, "Lantern Dusk". Built for phones: one 30rem column everywhere,
+ * thumb-height controls, safe-area padding, svh units with vh fallbacks.
+ *
+ * The page itself (background, ink, buttons) takes every colour from the
+ * couple's theme. Only things that belong to the painting (dusk sky, brass,
+ * candlelight) are fixed, as oklch custom properties in `.tokens`.
+ *
+ * Motion is transform / opacity only; loops live on decoration, never on a
+ * control, and stop under prefers-reduced-motion. In @layer components so
+ * Tailwind utilities on the same element win.
+ */
+@layer components {
+  .tokens {
+    --ln-dusk: oklch(0.27 0.055 285);
+    --ln-lavender: oklch(0.56 0.08 305);
+    --ln-rose: oklch(0.76 0.09 20);
+    --ln-peach: oklch(0.88 0.07 65);
+    --ln-brass: oklch(0.72 0.1 82);
+    --ln-brass-light: oklch(0.88 0.08 90);
+    --ln-brass-deep: oklch(0.52 0.08 72);
+    --ln-flame: oklch(0.87 0.12 82);
+    --ln-flame-core: oklch(0.97 0.05 95);
+    --ln-wax: oklch(0.94 0.03 90);
+    --ln-glass-ink: oklch(0.3 0.06 55);
+    --ln-display: var(--ff-playfair), var(--font-serif);
+    --ln-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Where the lantern hangs on the opening screen; the light spreads from here. */
+    --ln-cord: 24vh;
+    --ln-body: 30vh;
+    --ln-origin: 43vh;
+  }
+  @supports (height: 1svh) {
+    .tokens {
+      --ln-cord: 24svh;
+      --ln-body: 30svh;
+      --ln-origin: 43svh;
+    }
+  }
+
+  .root {
+    position: relative;
+    margin-inline: auto;
+    max-width: 30rem;
+    overflow-x: clip;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: var(--shadow-lifted);
+  }
+
+  .column {
+    padding-inline: 1.5rem;
+  }
+
+  .section {
+    position: relative;
+    padding-block: 3.5rem;
+  }
+
+  .display {
+    font-family: var(--ln-display);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    font-variant-numeric: lining-nums;
+    /* Sinhala and Tamil names fall back to an upright face: don't fake a slant. */
+    font-synthesis: none;
+    text-wrap: balance;
+  }
+
+  .warm {
+    color: var(--ln-flame);
+  }
+
+  /* ── Lantern ────────────────────────────────────────────────────────── */
+
+  .lantern {
+    display: block;
+    overflow: visible;
+  }
+  .glassDark {
+    fill: color-mix(in oklch, var(--ln-dusk) 78%, transparent);
+  }
+  .glassLit {
+    opacity: 0;
+    transition: opacity 700ms var(--ln-ease);
+  }
+  .flame {
+    fill: white;
+    opacity: 0;
+    transform-origin: 60px 127px;
+    transition: opacity 500ms var(--ln-ease);
+  }
+  [data-lit='true'] .glassLit,
+  [data-lit='true'] .flame {
+    opacity: 1;
+  }
+  [data-lit='true'] .flame {
+    animation: ln-flicker 2.6s ease-in-out infinite;
+  }
+  @keyframes ln-flicker {
+    0%,
+    100% {
+      transform: scale(1, 1);
+    }
+    35% {
+      transform: scale(0.92, 1.07);
+    }
+    70% {
+      transform: scale(1.04, 0.95);
+    }
+  }
+
+  .cord {
+    display: block;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--ln-brass-deep), var(--ln-brass));
+  }
+
+  /* ── Opening ────────────────────────────────────────────────────────── */
+
+  .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    color: var(--scrim-ink);
+    /* No scrolling the page behind; pinch-zoom still works. */
+    touch-action: pinch-zoom;
+  }
+
+  /* The dark, with a soft hole around the lantern. Scaling it up spreads the light. */
+  .veil {
+    position: absolute;
+    inset: -2%;
+    background:
+      linear-gradient(to bottom, transparent 55%, var(--ln-dusk) 82%),
+      radial-gradient(
+        circle at 50% var(--ln-origin),
+        color-mix(in oklch, var(--ln-dusk) 15%, transparent) 0,
+        color-mix(in oklch, var(--ln-dusk) 62%, transparent) 32vmin,
+        color-mix(in oklch, var(--ln-dusk) 94%, transparent) 88vmin
+      );
+    transform-origin: 50% var(--ln-origin);
+  }
+  .bloom {
+    position: absolute;
+    left: 50%;
+    top: var(--ln-origin);
+    width: 90vmin;
+    height: 90vmin;
+    margin: -45vmin 0 0 -45vmin;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklch, var(--ln-flame) 75%, transparent), transparent 66%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .lanternButton {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pendulum {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0;
+    animation: ln-sway 5.5s ease-in-out infinite alternate;
+  }
+  .pendulum .cord {
+    height: var(--ln-cord);
+  }
+  .lanternBox {
+    position: relative;
+    display: block;
+  }
+  .welcomeLantern {
+    height: var(--ln-body);
+    width: auto;
+  }
+  /* A waiting ember, so the lantern reads as something to light. */
+  .ember {
+    position: absolute;
+    left: 50%;
+    bottom: 30.5%;
+    width: 1rem;
+    height: 1rem;
+    margin-left: -0.5rem;
+    z-index: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--ln-flame-core), var(--ln-flame) 40%, transparent 70%);
+    animation: ln-ember 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes ln-sway {
+    from {
+      transform: rotate(-1.6deg);
+    }
+    to {
+      transform: rotate(1.6deg);
+    }
+  }
+  @keyframes ln-ember {
+    from {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+  }
+  .lanternLabel {
+    margin-top: 1rem;
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    border: 1px solid var(--ln-brass);
+    border-radius: 9999px;
+    background: var(--ln-dusk);
+    padding-inline: 1.75rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--scrim-ink);
+    transition: transform 160ms var(--ln-ease);
+  }
+  .lanternButton:active .lanternLabel {
+    transform: scale(0.97);
+  }
+  .welcome :focus-visible {
+    outline-color: var(--ln-flame);
+  }
+
+  .welcomeCopy {
+    position: relative;
+    margin-top: auto;
+    width: 100%;
+    max-width: 30rem;
+    padding: 1.5rem 1.5rem max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+    text-align: center;
+  }
+
+  .welcome[data-lit='true'] .veil {
+    animation: ln-spread 2.2s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+  .welcome[data-lit='true'] .bloom {
+    animation: ln-bloom 2.2s ease-out both;
+  }
+  .welcome[data-lit='true'] .ember {
+    display: none;
+  }
+  .welcome[data-lit='true'] .lanternButton {
+    animation: ln-rise 1.1s cubic-bezier(0.6, 0, 0.8, 0.3) 0.8s both;
+  }
+  .welcome[data-lit='true'] .lanternLabel,
+  .welcome[data-lit='true'] .welcomeCopy {
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+  }
+  @keyframes ln-spread {
+    0%,
+    12% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    65% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(7);
+    }
+  }
+  @keyframes ln-bloom {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    35% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+  @keyframes ln-rise {
+    to {
+      transform: translateY(-110%);
+    }
+  }
+
+  /* ── Hero ───────────────────────────────────────────────────────────── */
+
+  .hero {
+    position: relative;
+    display: flex;
+    min-height: 94vh;
+    flex-direction: column;
+    justify-content: flex-end;
+    isolation: isolate;
+  }
+  .picture {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 78vh;
+    z-index: -1;
+  }
+  @supports (height: 1svh) {
+    .hero {
+      min-height: 94svh;
+    }
+    .picture {
+      height: 78svh;
+    }
+  }
+  /* Faces sit in the top quarter; 43% keeps the gap between them centred. */
+  .pictureImage {
+    object-fit: cover;
+    object-position: 43% 0;
+  }
+  .heroCopy {
+    padding: 9rem 1.5rem 2rem;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--background) 30%, transparent) 2.5rem,
+      color-mix(in srgb, var(--background) 72%, transparent) 5rem,
+      color-mix(in srgb, var(--background) 94%, transparent) 7.5rem,
+      var(--background) 9rem
+    );
+  }
+  /* Names wait for the lantern, then come up out of the gown. */
+  .root[data-opened='false'] .enter {
+    opacity: 0;
+  }
+  .root[data-opened='true'] .enter {
+    animation: ln-enter 1s var(--ln-ease) both;
+  }
+  .root[data-opened='true'] .enter + .enter {
+    animation-delay: 160ms;
+  }
+  .root[data-opened='true'] div.enter,
+  .root[data-opened='true'] p.enter {
+    animation-delay: 320ms;
+  }
+  @keyframes ln-enter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  .fireflies {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .fireflies i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: var(--ln-flame-core);
+    box-shadow: 0 0 8px 2px var(--ln-flame);
+    opacity: 0;
+    animation: ln-firefly var(--dur) ease-in-out var(--delay) infinite;
+  }
+  @keyframes ln-firefly {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    50% {
+      opacity: 0.9;
+      transform: translate(var(--dx), -26px);
+    }
+  }
+
+  /* ── Letter ─────────────────────────────────────────────────────────── */
+
+  .letter {
+    display: flow-root;
+    padding: 3rem 1.5rem 4rem;
+  }
+  .letterCameo {
+    float: right;
+    width: 9.5rem;
+    height: 12.5rem;
+    margin: 0 -2.75rem 0.75rem 1.25rem;
+    shape-outside: ellipse(50% 50%);
+  }
+
+  .cameo {
+    position: relative;
+    display: block;
+    flex: none;
+    border-radius: 50%;
+  }
+  /* A second, offset brass oval, like a locket left open. */
+  .cameo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--ornament);
+    border-radius: 50%;
+    transform: translate(5px, 5px);
+    pointer-events: none;
+  }
+  .cameoImage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+
+  .title {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.25rem;
+  }
+  .title .cameo {
+    width: 6.25rem;
+    height: 8.25rem;
+  }
+  .title[data-flip='true'] {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+  .titleText {
+    min-width: 0;
+    padding-bottom: 0.5rem;
+    font-size: clamp(2.2rem, 10.5vw, 3rem);
+    line-height: 1;
+  }
+
+  /* ── Dusk: countdown and the day ────────────────────────────────────── */
+
+  .dusk {
+    position: relative;
+    padding-bottom: 7rem;
+    color: var(--scrim-ink);
+    background: linear-gradient(
+      to bottom,
+      var(--background),
+      var(--ln-peach) 5rem,
+      var(--ln-rose) 9rem,
+      var(--ln-lavender) 14rem,
+      var(--ln-dusk) 20rem
+    );
+  }
+  .dusk :focus-visible,
+  .night :focus-visible {
+    outline-color: var(--ln-flame);
+  }
+  .duskMuted {
+    color: color-mix(in oklch, var(--scrim-ink) 82%, var(--ln-dusk));
+  }
+  .hills {
+    position: absolute;
+    inset: auto 0 -1px;
+    width: 100%;
+    height: 3.5rem;
+  }
+
+  /* Open sky above the title: the gradient reaches full dusk at 20rem. */
+  .sky {
+    position: relative;
+    height: 22rem;
+  }
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+  .hanging {
+    --cord: 4.5rem;
+    position: relative;
+    transform-origin: 50% 0;
+    animation: ln-sway calc(4.6s + var(--i) * 0.5s) ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+  }
+  .hanging:nth-child(2) {
+    --cord: 7.5rem;
+  }
+  .hanging:nth-child(3) {
+    --cord: 5.5rem;
+  }
+  .hanging:nth-child(4) {
+    --cord: 8.5rem;
+  }
+  .hanging::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1.5px;
+    height: calc(var(--cord) + 4px);
+    margin-left: -0.75px;
+    background: linear-gradient(to bottom, transparent, var(--ln-brass-deep) 45%);
+  }
+  .hangingArt {
+    position: relative;
+    padding-top: var(--cord);
+  }
+  .halo {
+    position: absolute;
+    left: -35%;
+    right: -35%;
+    bottom: -18%;
+    height: 11rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--ln-flame) 55%, transparent), transparent);
+    pointer-events: none;
+  }
+  /* The figures sit inside the glass, measured up from the lantern's foot. */
+  .number,
+  .unit {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    text-align: center;
+    line-height: 1;
+    color: var(--ln-glass-ink);
+  }
+  .number {
+    bottom: 2.75rem;
+    font-family: var(--ln-display);
+    font-size: clamp(1.2rem, 5.8vw, 1.55rem);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .unit {
+    bottom: 1.65rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .cordList {
+    position: relative;
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 2.25rem;
+  }
+  .cordList::before {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: -1.5rem;
+    bottom: 3rem;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: linear-gradient(to bottom, transparent, var(--ln-brass) 2rem);
+  }
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .stop::before {
+    content: '';
+    position: absolute;
+    left: -2.5rem;
+    top: -1rem;
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--ln-flame) 38%, transparent), transparent);
+    opacity: 0;
+    transition: opacity 900ms var(--ln-ease);
+    pointer-events: none;
+  }
+  .stop[data-lit='true']::before {
+    opacity: 1;
+  }
+  .stopLantern {
+    position: relative;
+    width: 3rem;
+  }
+
+  /* ── Controls ───────────────────────────────────────────────────────── */
+
+  .primary,
+  .duskButton,
+  .dockLink {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    padding-inline: 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 160ms var(--ln-ease),
+      background-color 160ms;
+  }
+  .primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .duskButton {
+    border: 1px solid color-mix(in oklch, var(--scrim-ink) 55%, transparent);
+    background: color-mix(in oklch, var(--ln-dusk) 80%, transparent);
+    color: var(--scrim-ink);
+    font-weight: 500;
+    white-space: normal;
+  }
+  .duskButton:disabled {
+    cursor: default;
+  }
+  .round {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background: var(--card);
+    color: var(--foreground);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--ln-ease);
+  }
+  .round:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .primary:active,
+  .duskButton:active,
+  .round:active {
+    transform: scale(0.97);
+  }
+
+  /* ── Dress code ribbons ─────────────────────────────────────────────── */
+
+  .ribbons {
+    display: flex;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 2.25rem;
+    padding-inline: 0.875rem;
+    border-top: 3px solid var(--ornament);
+    filter: drop-shadow(0 5px 7px color-mix(in srgb, var(--foreground) 22%, transparent));
+  }
+  .ribbons li {
+    flex: 0 1 3.5rem;
+    width: 3.5rem;
+    min-width: 0;
+    height: 9rem;
+    background-image: linear-gradient(to right, rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.22) 32%, transparent 60%, rgb(0 0 0 / 0.14));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.1rem), 0 100%);
+  }
+  .ribbons li:nth-child(even) {
+    height: 11rem;
+  }
+  .ribbons li:nth-child(3n) {
+    height: 7.75rem;
+  }
+
+  /* ── Story cards ────────────────────────────────────────────────────── */
+
+  .stack {
+    margin-top: 2rem;
+    display: grid;
+    gap: 2.5rem;
+  }
+  .card {
+    position: sticky;
+    top: calc(2.5rem + var(--i) * 0.9rem);
+    display: flex;
+    min-height: 16rem;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--ornament) 40%, var(--card));
+    border-radius: 1.25rem;
+    background: var(--card);
+    padding: 2rem 1.625rem;
+    box-shadow: 0 -8px 28px -14px color-mix(in srgb, var(--shadow-ink) 34%, transparent);
+  }
+  .photoCard {
+    aspect-ratio: 4 / 5;
+    max-height: 62vh;
+    width: 100%;
+    padding: 0;
+  }
+  .story {
+    font-family: var(--ff-playfair), var(--font-serif);
+  }
+  @media (max-height: 540px) {
+    .card {
+      position: relative;
+      top: 0;
+    }
+  }
+
+  /* ── Photos ─────────────────────────────────────────────────────────── */
+
+  .reel {
+    position: relative;
+    margin-top: 2rem;
+  }
+  .reelTrack {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .reelTrack::-webkit-scrollbar {
+    display: none;
+  }
+  .reelTrack:focus-visible {
+    outline-offset: -4px;
+  }
+  .reelTrack figure {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 80vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: var(--surface);
+  }
+  .segments {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.75rem 0.75rem 2.5rem;
+    background: linear-gradient(to bottom, color-mix(in oklch, var(--scrim) 45%, transparent), transparent);
+    pointer-events: none;
+  }
+  .segments span {
+    flex: 1;
+    height: 3px;
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--scrim-ink) 40%, transparent);
+    transition: background-color 250ms;
+  }
+  .segments span[data-on='true'] {
+    background: var(--scrim-ink);
+  }
+
+  /* ── RSVP ───────────────────────────────────────────────────────────── */
+
+  .reply {
+    position: relative;
+    margin-top: 5rem;
+    border: 1px solid color-mix(in srgb, var(--ornament) 40%, var(--card));
+    border-radius: 1.5rem;
+    background: var(--card);
+    padding: 4.5rem 1.25rem 2rem;
+    box-shadow: var(--shadow-soft);
+  }
+  .replyLantern {
+    position: absolute;
+    left: 50%;
+    top: -3.75rem;
+    transform: translateX(-50%);
+  }
+  .replyLantern::before {
+    content: '';
+    position: absolute;
+    inset: -1rem -2.5rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--ln-flame) 60%, transparent), transparent);
+  }
+  .replyLantern .lantern {
+    position: relative;
+  }
+
+  /* ── Closing scene ──────────────────────────────────────────────────── */
+
+  .night {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    justify-content: flex-end;
+    isolation: isolate;
+    margin-top: 1.5rem;
+    color: var(--scrim-ink);
+    background: var(--ln-dusk);
+  }
+  .nightPicture::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1px;
+    background: linear-gradient(
+      to bottom,
+      var(--background),
+      color-mix(in oklch, var(--ln-lavender) 35%, transparent) 7rem,
+      color-mix(in oklch, var(--ln-dusk) 45%, transparent) 45%,
+      var(--ln-dusk) 92%
+    );
+  }
+  .nightCopy {
+    padding-top: 7rem;
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--ln-dusk) 88%, transparent) 6rem, var(--ln-dusk) 9rem);
+  }
+
+  /* ── Dock ───────────────────────────────────────────────────────────── */
+
+  .dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 1rem max(0.875rem, env(safe-area-inset-bottom));
+    pointer-events: none;
+    animation: ln-dock 700ms var(--ln-ease) 900ms both;
+  }
+  .dock > * {
+    pointer-events: auto;
+  }
+  .dockPill {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background: var(--card);
+    padding: 0.3rem;
+    box-shadow: var(--shadow-lifted);
+    transition:
+      transform 350ms var(--ln-ease),
+      opacity 250ms;
+  }
+  .dock[data-away='true'] .dockPill {
+    opacity: 0;
+    transform: translateY(120%);
+    pointer-events: none;
+  }
+  .dockLink {
+    color: var(--foreground);
+    font-weight: 500;
+    padding-inline: 1.125rem;
+  }
+  .dockMusic {
+    box-shadow: var(--shadow-lifted);
+  }
+  @keyframes ln-dock {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  /* ── Reduced motion: loops off, everything in its final state ───────── */
+
+  @media (prefers-reduced-motion: reduce) {
+    .fireflies,
+    .bloom {
+      display: none;
+    }
+    .pendulum,
+    .hanging,
+    .ember,
+    .flame {
+      animation: none !important;
+    }
+    .root[data-opened='true'] .enter,
+    .dock {
+      animation: none !important;
+    }
+  }
+}
+
+/* The shared RSVP heading, set in this template's face (unlayered: it has to
+   beat the form's own utilities). */
+.reply h2 {
+  font-family: var(--ln-display);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  font-size: clamp(2.1rem, 10vw, 2.75rem);
+}
+/* Its status line is muted text on a gold tint, just under AA on the card. */
+.reply p[aria-live] {
+  color: var(--foreground);
+}

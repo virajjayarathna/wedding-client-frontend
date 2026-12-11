@@ -57,6 +57,23 @@ test('unavailable screen has no serious violations', async ({ page }) => {
 });
 
 for (const [label, token] of [
+  ['classic gold', TOKENS.lantern],
+  ['midnight homecoming, non-Latin names', TOKENS.lanternMidnight],
+  ['emerald, optional fields empty', TOKENS.lanternBare],
+] as const) {
+  test(`lantern template has no serious violations — ${label}`, async ({ page }) => {
+    await page.goto(`/invite/${token}`, { waitUntil: 'networkidle' });
+    const lantern = page.getByRole('button', { name: 'Light the lantern' });
+    await expect(lantern).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+    await lantern.click();
+    await expect(page.getByRole('heading', { level: 1, name: /&/ })).toBeVisible();
+    await revealAll(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
+
+for (const [label, token] of [
   ['sage wedding', TOKENS.garden],
   ['blush-rose homecoming, non-Latin names', TOKENS.gardenHome],
 ] as const) {

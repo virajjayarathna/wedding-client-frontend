@@ -26,8 +26,16 @@
  *              gallery, an animated venue map and an inline RSVP — with rose
  *              petals and a reading thread over all of it. Built for phones.
  *              Colours still come from the theme (wax = the preset's seal).
+ *  - lantern:  template 6, "Lantern Dusk" — the guest lights a lantern and
+ *              the light spreads across a painting of the couple, which is
+ *              already the invitation's hero. Also brings its own body
+ *              (features/lantern): a letter, a nightfall band with the
+ *              countdown hung in lanterns and the day's events, stacking
+ *              story cards, an edge-to-edge photo reel, an inline RSVP and a
+ *              thumb dock. Built for phones. Page colours come from the theme;
+ *              only the painting and what belongs to it are fixed.
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';

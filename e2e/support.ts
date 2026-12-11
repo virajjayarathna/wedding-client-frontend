@@ -13,6 +13,9 @@ export const TOKENS = {
   heirloom: 'heirloom-token-0011',
   pavilion: 'pavilion-token-0012',
   crimson: 'crimson-token-0013',
+  lantern: 'lantern-token-0014',
+  lanternMidnight: 'lantern-midnight-token-0015',
+  lanternBare: 'lantern-bare-token-0016',
 } as const;
 
 /** Load an invite and tap through the envelope. */

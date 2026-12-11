@@ -13,6 +13,8 @@ import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
 import { GardenWelcome } from '@/features/garden/garden-welcome';
 import { HeirloomWelcome } from '@/features/heirloom/heirloom-welcome';
 import { SoundButton } from '@/features/heirloom/venue-and-footer';
+import { LanternDock } from '@/features/lantern/dock';
+import { LanternWelcome } from '@/features/lantern/lantern-welcome';
 import { useInvite } from '@/features/invite/queries';
 import { HeroSection } from '@/features/invitation/hero-section';
 import { InvitationCard } from '@/features/invitation/invitation-card';
@@ -34,10 +36,11 @@ import { useInviteUiStore } from '@/stores/invite-ui-store';
 const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
   loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
 });
-// Templates 3, 4 and 5 bring their own invitation body and an inline RSVP form;
+// Templates 3 to 6 bring their own invitation body and an inline RSVP form;
 // none of it is shipped to guests on the other templates.
 const HeirloomInvitation = dynamic(() => import('@/features/heirloom/heirloom-invitation').then((mod) => mod.HeirloomInvitation));
 const CrimsonInvitation = dynamic(() => import('@/features/crimson/crimson-invitation').then((mod) => mod.CrimsonInvitation));
+const LanternInvitation = dynamic(() => import('@/features/lantern/lantern-invitation').then((mod) => mod.LanternInvitation));
 const PavilionInvitation = dynamic(() => import('@/features/pavilion/pavilion-invitation').then((mod) => mod.PavilionInvitation));
 const RsvpInlineForm = dynamic(() => import('@/features/rsvp/rsvp-inline-form').then((mod) => mod.RsvpInlineForm), {
   loading: () => <div className="min-h-[36rem]" aria-hidden="true" />,
@@ -62,7 +65,7 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
   // Warm the RSVP sheet's chunk while the guest reads, so the first tap on
   // "RSVP" opens instantly.
   useEffect(() => {
-    if (envelopeOpened && welcomeTemplate !== 'heirloom' && welcomeTemplate !== 'pavilion' && welcomeTemplate !== 'crimson') void import('@/features/rsvp/rsvp-sheet');
+    if (envelopeOpened && (welcomeTemplate === 'envelope' || welcomeTemplate === 'garden')) void import('@/features/rsvp/rsvp-sheet');
   }, [envelopeOpened, welcomeTemplate]);
 
   const names = coupleNames(wedding);
@@ -159,6 +162,38 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
           <>
             {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
             {music.available && <CrimsonSoundButton playing={music.playing} onToggle={music.toggle} />}
+          </>
+        )}
+      </>
+    );
+  }
+
+  // Template 6 — "Lantern Dusk": its own opening AND invitation body with the
+  // RSVP inline. The opening is only darkness over the body's hero, so the
+  // body must render underneath it from the first paint.
+  if (welcomeTemplate === 'lantern') {
+    return (
+      <>
+        {!envelopeOpened && <LanternWelcome guestName={guestName} onOpen={music.start} onOpened={openEnvelope} />}
+        <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
+          <LanternInvitation
+            wedding={wedding}
+            guestName={guestName}
+            contacts={guestContacts(guest)}
+            opened={envelopeOpened}
+            rsvp={<RsvpInlineForm token={token} wedding={wedding} guest={guest} guestName={guestName} />}
+            onDownload={pdf.download}
+            downloading={pdf.downloading}
+          />
+        </main>
+        {envelopeOpened && (
+          <>
+            {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
+            <LanternDock
+              answered={guest.rsvpStatus === 'ATTENDING' || guest.rsvpStatus === 'DECLINING'}
+              hasVenue={Boolean(wedding.venueName || wedding.venueAddress)}
+              music={music.available ? { playing: music.playing, onToggle: music.toggle } : undefined}
+            />
           </>
         )}
       </>

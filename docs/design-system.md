@@ -31,7 +31,7 @@ Rules:
 | Display names | `.display-script`, `font-script` | Great Vibes. Large sizes only (≥ 2.5rem), never body text |
 | Headings | `font-heading` | The couple's heading font (Playfair, Cormorant, Lora, Cinzel, Montserrat) |
 | Body | `font-sans` | The couple's body font. 16px minimum, line-height 1.65 |
-| Eyebrow | `.eyebrow` | Templates 2 to 5 only (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
+| Eyebrow | `.eyebrow` | Templates 2 to 5 only (template 6 has none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
 
 - Fonts are self-hosted with `next/font` (`app/fonts.ts`). There are no requests to Google at runtime.
 - Font sizes use `clamp()`. Headings use `text-wrap: balance`.
@@ -93,6 +93,18 @@ Made with ui-ux-pro-max (`design` → `ui-ux-pro-max --design-system`, query "we
   - *Whole page*: rose petals drift down, a gold reading thread fills along the top, headings reveal letter by letter, dividers unfurl, the footer wax seal is stamped onto the page.
 - **Reduced motion**: all loops and entrances switched off (CSS media query + `useReducedMotion`); the invitation renders its final state and the welcome skips straight through.
 - **Sections**: crest + names + terrace + countdown → greeting → scratch-off date heart → story book → celebration timeline + calendar → dress code → photo gallery → venue map card → inline RSVP → wax-stamp sign-off.
+
+## Template 6 — "Lantern Dusk" (`features/lantern`)
+
+Made with ui-ux-pro-max (`design`). Source material: one painting supplied by the owner (couple under a lantern-lit floral arch at sunset), kept as `public/templates/lantern/scene.webp` plus four small crops (`detail-*.webp`). **Phones only in mind**: one 30rem column at every width, thumb-height controls, safe-area padding, `svh` units with `vh` fallbacks.
+
+- **Idea**: one evening, read top to bottom. The painting is dark until the guest lights a lantern; the page then goes from golden hour, through a nightfall band, to the same painting after dark.
+- **One picture, no cut**: the opening screen holds no artwork. It is a dark veil over the invitation's own hero, so the light spreading *is* the transition. The bride's gown then dissolves into the page background, where the names sit. Keep `<LanternInvitation>` rendering under the welcome (never lazy without SSR) or the opening has nothing to reveal.
+- **Type**: Playfair Display italic for names and titles, the couple's body font for everything else. No script, no tracked capitals, no eyebrows, flush left.
+- **Tokens**: page colours are semantic tokens, so every preset works. Only things belonging to the painting (dusk sky, brass, candlelight) are fixed, as `--ln-*` `oklch()` properties on `.tokens`. Text on dusk uses `--scrim-ink`.
+- **Section openers**: an oval detail cut from the painting beside a large title, alternating sides.
+- **Motion**: flame catches and the light spreads (a veil with a soft hole, scaled; 2.2s); lanterns sway; timeline lanterns light as they scroll in; fireflies. Transform / opacity only, nothing loops on a control, all off under reduced motion.
+- **Sections**: hero → letter to the guest → nightfall (countdown in four hanging lanterns, then the day's events on one cord, calendar buttons) → venue → dress code as hanging ribbons → story as stacking sticky cards → edge-to-edge photo reel → inline RSVP → the painting at night. A thumb dock (venue, RSVP, music) steps aside over the hero and the form.
 
 ## Template 1 — "Envelope" (`features/envelope` + the shared body)
 

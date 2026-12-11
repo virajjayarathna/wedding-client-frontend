@@ -22,6 +22,11 @@ describe('parseTemplateAssignments', () => {
     expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'crimson' })).toBe('crimson');
   });
 
+  it('knows template 6 (lantern)', () => {
+    expect(parseTemplateAssignments('senuri-ashan=Lantern').get('senuri-ashan')).toBe('lantern');
+    expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'lantern' })).toBe('lantern');
+  });
+
   it('skips malformed pairs and unknown templates instead of throwing', () => {
     const map = parseTemplateAssignments('a=garden=x,=garden,b=disco,bad slug=garden,c');
     expect(map.size).toBe(0);

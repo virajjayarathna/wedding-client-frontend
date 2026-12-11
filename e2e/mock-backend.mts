@@ -20,6 +20,9 @@ export const TOKENS = {
   heirloom: 'heirloom-token-0011',
   pavilion: 'pavilion-token-0012',
   crimson: 'crimson-token-0013',
+  lantern: 'lantern-token-0014',
+  lanternMidnight: 'lantern-midnight-token-0015',
+  lanternBare: 'lantern-bare-token-0016',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -173,6 +176,57 @@ const INVITES: Record<string, unknown> = {
         { time: '7:00 PM', title: 'Homecoming reception', description: 'The couple’s arrival, welcome drinks and toasts' },
         { time: '8:30 PM', title: 'Dinner & dancing', description: 'Dinner, the first dance and a night of celebration' },
       ],
+    }),
+  },
+  // Template 6 ("lantern"), picked in the admin: its own invitation body.
+  [TOKENS.lantern]: {
+    guest: guest({ id: 'guest-lantern' }),
+    wedding: wedding({
+      brideName: 'Senuri',
+      groomName: 'Ashan',
+      weddingSlug: 'senuri-ashan',
+      welcomeTemplate: 'lantern',
+      dressCode: 'Garden formal',
+      dressCodeNote: 'We would love to see you in ivory, blush, lavender or navy.',
+      dressCodeColors: ['#F7F3EA', '#E8C4C4', '#B9A9CF', '#2A2E45'],
+      loveStory:
+        'We met on a rainy afternoon in Kandy, both sheltering under the same bookshop awning.\n\nA borrowed umbrella became coffee, coffee became long walks around the lake, and long walks became the realisation that this was it.\n\nFive years later, beside the same lake, he asked. She said yes before he finished the question.',
+      timeline: [
+        { time: '4:30 PM', title: 'Guests arrive', description: 'Welcome drinks by the water' },
+        { time: '5:15 PM', title: 'Ceremony', description: 'Vows under the arch as the sun goes down' },
+        { time: '7:00 PM', title: 'Dinner & dancing' },
+      ],
+    }),
+  },
+  // Same template on the dark preset, with long non-Latin names.
+  [TOKENS.lanternMidnight]: {
+    guest: guest({ id: 'guest-lantern-midnight', firstName: 'Kavindu Lakshan Senanayake', lastName: 'Abeywardena' }),
+    wedding: wedding({
+      brideName: 'තිළිණි නිසංසලා වික්‍රමසිංහ',
+      groomName: 'Kavindu Lakshan Senanayake Abeywardena',
+      ceremonyType: 'HOME_COMING',
+      weddingSlug: 'lantern-midnight',
+      themePreset: 'midnight',
+      welcomeTemplate: 'lantern',
+    }),
+  },
+  // Same template with every optional field empty.
+  [TOKENS.lanternBare]: {
+    guest: guest({ id: 'guest-lantern-bare', maxAttendants: 1, firstRsvpContact: null, secondRsvpContact: null }),
+    wedding: wedding({
+      weddingSlug: 'lantern-bare',
+      welcomeTemplate: 'lantern',
+      themePreset: 'emerald',
+      loveStory: null,
+      coverPhotoUrl: null,
+      heroPhotoUrl: null,
+      galleryUrls: [],
+      venueName: null,
+      venueAddress: null,
+      venueMapsUrl: null,
+      brideFatherName: null,
+      groomFatherName: null,
+      timeline: [],
     }),
   },
   [TOKENS.closed]: { guest: guest(), wedding: wedding({ rsvpDeadline: inFuture(-1) }) },
