@@ -91,6 +91,23 @@ for (const [label, token] of [
 }
 
 for (const [label, token] of [
+  ['homecoming, full data', TOKENS.enchanted],
+  ['wedding, non-Latin names', TOKENS.enchantedMidnight],
+  ['optional fields empty', TOKENS.enchantedBare],
+] as const) {
+  test(`enchanted door template has no serious violations — ${label}`, async ({ page }) => {
+    await page.goto(`/invite/${token}`, { waitUntil: 'networkidle' });
+    const door = page.getByRole('button', { name: 'Tap to enter' });
+    await expect(door).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+    await door.click();
+    await expect(page.getByRole('heading', { level: 1, name: /&/ })).toBeVisible();
+    await revealAll(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
+
+for (const [label, token] of [
   ['sage wedding', TOKENS.garden],
   ['blush-rose homecoming, non-Latin names', TOKENS.gardenHome],
 ] as const) {

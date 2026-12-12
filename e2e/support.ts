@@ -19,6 +19,9 @@ export const TOKENS = {
   snowglobe: 'snowglobe-token-0017',
   snowglobeMidnight: 'snowglobe-midnight-token-0018',
   snowglobeBare: 'snowglobe-bare-token-0019',
+  enchanted: 'enchanted-token-0020',
+  enchantedMidnight: 'enchanted-midnight-token-0021',
+  enchantedBare: 'enchanted-bare-token-0022',
 } as const;
 
 /** Load an invite and tap through the envelope. */

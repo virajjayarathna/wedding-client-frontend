@@ -26,6 +26,9 @@ export const TOKENS = {
   snowglobe: 'snowglobe-token-0017',
   snowglobeMidnight: 'snowglobe-midnight-token-0018',
   snowglobeBare: 'snowglobe-bare-token-0019',
+  enchanted: 'enchanted-token-0020',
+  enchantedMidnight: 'enchanted-midnight-token-0021',
+  enchantedBare: 'enchanted-bare-token-0022',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -273,6 +276,59 @@ const INVITES: Record<string, unknown> = {
       weddingSlug: 'snowglobe-bare',
       welcomeTemplate: 'snowglobe',
       themePreset: 'emerald',
+      loveStory: null,
+      coverPhotoUrl: null,
+      heroPhotoUrl: null,
+      galleryUrls: [],
+      venueName: null,
+      venueAddress: null,
+      venueMapsUrl: null,
+      brideFatherName: null,
+      groomFatherName: null,
+      timeline: [],
+    }),
+  },
+  // Template 8 ("enchanted"), picked in the admin: its own invitation body.
+  [TOKENS.enchanted]: {
+    guest: guest({ id: 'guest-enchanted' }),
+    wedding: wedding({
+      brideName: 'Amaya',
+      groomName: 'Dinuka',
+      ceremonyType: 'HOME_COMING',
+      weddingSlug: 'amaya-dinuka',
+      welcomeTemplate: 'enchanted',
+      venueName: 'Water’s Edge',
+      venueAddress: 'Parliament Road\nBattaramulla',
+      dressCode: 'Formal attire',
+      dressCodeNote: 'We would love to see you in rich shades of maroon, wine and gold.',
+      dressCodeColors: ['#6B0F1A', '#A4161A', '#C9A44C', '#E8C4B8', '#F6EEDF'],
+      loveStory:
+        'From a chance meeting to a quiet promise, every frame of our story has led us to this day.\n\n2019 — A chance meeting on an ordinary day turned two strangers into inseparable friends.\n\n2021 — Long conversations and shared dreams slowly grew into something far deeper than friendship.\n\n2023 — Under a sky full of stars, one quiet question changed everything: forever, yes.\n\n2025 — From a first home to countless little adventures, we built a whole world of our own.',
+      timeline: [
+        { time: '6:30 PM', title: 'Guests arrive', description: 'Welcome drinks on the lawn' },
+        { time: '7:15 PM', title: 'Couple’s entrance' },
+        { time: '8:30 PM', title: 'Dinner & dancing' },
+      ],
+    }),
+  },
+  // Same template, a wedding with long non-Latin names and no year marks.
+  [TOKENS.enchantedMidnight]: {
+    guest: guest({ id: 'guest-enchanted-midnight', firstName: 'Kavindu Lakshan Senanayake', lastName: 'Abeywardena' }),
+    wedding: wedding({
+      brideName: 'තිළිණි නිසංසලා වික්‍රමසිංහ',
+      groomName: 'Kavindu Lakshan Senanayake Abeywardena',
+      weddingSlug: 'enchanted-midnight',
+      welcomeTemplate: 'enchanted',
+      galleryUrls: [1].map((n) => `${ORIGIN}/v1/media/gallery-${n}.svg`),
+      loveStory: 'We met at university in Kandy.\n\nA borrowed umbrella became coffee, and coffee became forever.',
+    }),
+  },
+  // Same template with every optional field empty.
+  [TOKENS.enchantedBare]: {
+    guest: guest({ id: 'guest-enchanted-bare', maxAttendants: 1, firstRsvpContact: null, secondRsvpContact: null }),
+    wedding: wedding({
+      weddingSlug: 'enchanted-bare',
+      welcomeTemplate: 'enchanted',
       loveStory: null,
       coverPhotoUrl: null,
       heroPhotoUrl: null,

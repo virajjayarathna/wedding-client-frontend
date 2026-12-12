@@ -31,7 +31,7 @@ Rules:
 | Display names | `.display-script`, `font-script` | Great Vibes. Large sizes only (≥ 2.5rem), never body text |
 | Headings | `font-heading` | The couple's heading font (Playfair, Cormorant, Lora, Cinzel, Montserrat) |
 | Body | `font-sans` | The couple's body font. 16px minimum, line-height 1.65 |
-| Eyebrow | `.eyebrow` | Templates 3 to 5 only (templates 2, 6 and 7 have none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
+| Eyebrow | `.eyebrow` | Templates 3 to 5 and 8 only (templates 2, 6 and 7 have none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
 
 - Fonts are self-hosted with `next/font` (`app/fonts.ts`). There are no requests to Google at runtime.
 - Font sizes use `clamp()`. Headings use `text-wrap: balance`.
@@ -131,6 +131,29 @@ Made with ui-ux-pro-max (`design`). Reference material: the design3 screenshots 
 - **Signature**: snow settles on top edges (`SnowCap`) — cards, photos. Use it on anything new that has a top edge.
 - **Motion**: shake, dive, whiteout (2.5s); pines swing off the lens; one canvas of falling snow that drifts with scroll and whirls on a shake (`gust()`); baubles swing when poked; timeline bulbs light and footprints appear as they scroll in. Transform / opacity only, all off under reduced motion.
 - **Sections**: hero → date and reply → letter → bauble countdown → the day on a strand of lights → venue → dress code as a knitted scarf → the story as two trails of footprints that meet (daylight, the one light band) → photo wall with a full-screen swipe viewer → inline RSVP → the globe. A tab bar marks the section on screen and hides while the guest types.
+
+## Template 8 — "Enchanted Door" (`features/enchanted`)
+
+Made with ui-ux-pro-max (`design`). Reference material: the design4 screenshots (`../designs/design4`) — a couple walking to an arched door in a flowering tree at sunset, then an ivory invitation framed by burgundy dahlias with red butterflies. **Phones only in mind**: one 30rem column at every width, safe-area padding, `svh` units with `vh` fallbacks, a pill tab bar under the thumb.
+
+- **Idea**: walk through the door. The opening is the painting; the tap walks the camera up the path while the door swings open (a cross-fade to the open-door frame), and its light floods the screen. The light is ivory, the colour of the hero waiting underneath, so the hand-over has no cut. Keep `<EnchantedInvitation>` rendering under the welcome (SSR) or the light has nothing to land on.
+- **Art**: `public/templates/enchanted/` — `door-closed.webp` / `door-open.webp` (cut from the design4 screenshots, cleaned of their UI and upscaled; swap in full-resolution paintings at the same framing when the owner has them), `frame-top.webp` / `frame-bottom.webp` (the floral frame, painted for this template as SVG and rendered to transparent WebP). Butterflies, dividers, medallions, the venue map are SVG / CSS.
+- **Colour**: the template's own (colour is no longer set per wedding): ivory paper, wine ink, antique gold. `.tokens` re-points the semantic tokens, so the shared RSVP form follows. Text is ink / muted / wine / `--en-gold-ink` on ivory, all ≥ 4.5:1; gold fills are decoration.
+- **Type**: Playfair Display italic for names and titles, Cormorant Garamond for prose, Montserrat tracked capitals for eyebrows and labels, Great Vibes for the ampersand only.
+- **Frame**: the two floral paintings are `position: fixed` behind the page, fade into each other, breathe slowly and drift apart with scroll. Cards are frosted glass over them (`backdrop-filter`), with gold corner brackets. Section titles land below the top flowers (`scroll-margin-top`).
+- **Motion vocabulary** (transform / opacity / clip-path; loops only on decoration; all off under reduced motion, where the opening skips straight through):
+  - *Opening*: Ken Burns drift, door glow, fireflies, falling petals, butterflies; on tap the words fall away, walk-in zoom, the door opens, the light blooms and floods (3.2s); haptic tick; "Skip" ends it early.
+  - *Hero*: double gold rule settles, eyebrow rises, dividers unfurl, names come out of a blur one after the other, the ampersand springs in; then the copy drifts up and fades as the guest scrolls.
+  - *Every section title*: a sparkle row, the eyebrow, the title rising word by word out of a blur, the divider unfurling and its gem spinning in (`useSeen` → `[data-seen]`, same contract as `Reveal`).
+  - *Cards*: rise and settle; corner brackets close in; medallions pop with a spring; facts slide in one by one.
+  - *Story*: a gold thread draws down the timeline with scroll; stop cards swing in from the right; "And so, forever begins." writes itself in.
+  - *Countdown*: tiles flip up in sequence, each number drops in afresh when it changes.
+  - *Save the date*: a drawer that opens onto the calendar buttons.
+  - *Dress code*: swatches pop in one after another.
+  - *Photos*: two columns wipe up into place and drift at different speeds; a full-screen viewer to swipe or step through.
+  - *Venue*: the gold pin drops and rings; "Get directions" catches the light; the painted map draws a dotted route and drops its pin (no map provider loaded: the guest's link never leaks to one).
+  - *Whole page*: red butterflies wander over it (one rAF loop writing transforms, swept by scrolling, resting now and then); "Set the butterflies free" in the footer bursts a flock from the button; a gold reading line fills along the top; the tab bar's gold disc glides to the section on screen.
+- **Sections**: hero → letter to the guest → story (couple card + year medallions read from a paragraph's leading year, roman numerals otherwise) → countdown → join us (occasion card, order of the day, save the date) → dress code → photo reel → venue + map → inline RSVP → sign-off. Sections without data drop out, and so do their tabs.
 
 ## Template 1 — "Envelope" (`features/envelope` + the shared body)
 

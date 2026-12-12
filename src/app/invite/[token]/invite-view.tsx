@@ -12,6 +12,8 @@ import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
 import { CrimsonWelcome } from '@/features/crimson/crimson-welcome';
 import { CrimsonSoundButton } from '@/features/crimson/venue-and-footer';
+import { EnchantedWelcome } from '@/features/enchanted/enchanted-welcome';
+import { EnchantedTabBar } from '@/features/enchanted/tab-bar';
 import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
 import { GardenWelcome } from '@/features/garden/garden-welcome';
 import { HeirloomWelcome } from '@/features/heirloom/heirloom-welcome';
@@ -41,7 +43,7 @@ import { useInviteUiStore } from '@/stores/invite-ui-store';
 const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
   loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
 });
-// Templates 2 to 7 bring their own invitation body (3 to 7 with an inline
+// Templates 2 to 8 bring their own invitation body (3 to 8 with an inline
 // RSVP form); none of it is shipped to guests on the other templates.
 const GardenInvitation = dynamic(() => import('@/features/garden/garden-invitation').then((mod) => mod.GardenInvitation));
 const HeirloomInvitation = dynamic(() => import('@/features/heirloom/heirloom-invitation').then((mod) => mod.HeirloomInvitation));
@@ -49,6 +51,7 @@ const CrimsonInvitation = dynamic(() => import('@/features/crimson/crimson-invit
 const LanternInvitation = dynamic(() => import('@/features/lantern/lantern-invitation').then((mod) => mod.LanternInvitation));
 const PavilionInvitation = dynamic(() => import('@/features/pavilion/pavilion-invitation').then((mod) => mod.PavilionInvitation));
 const SnowglobeInvitation = dynamic(() => import('@/features/snowglobe/snowglobe-invitation').then((mod) => mod.SnowglobeInvitation));
+const EnchantedInvitation = dynamic(() => import('@/features/enchanted/enchanted-invitation').then((mod) => mod.EnchantedInvitation));
 const RsvpInlineForm = dynamic(() => import('@/features/rsvp/rsvp-inline-form').then((mod) => mod.RsvpInlineForm), {
   loading: () => <div className="min-h-[36rem]" aria-hidden="true" />,
 });
@@ -244,6 +247,42 @@ export function InviteView({
             {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
             <SnowglobeTabBar
               answered={guest.rsvpStatus === 'ATTENDING' || guest.rsvpStatus === 'DECLINING'}
+              hasVenue={Boolean(wedding.venueName || wedding.venueAddress)}
+              hasPhotos={wedding.galleryUrls.length > 0}
+              music={music.available ? { playing: music.playing, onToggle: music.toggle } : undefined}
+            />
+          </>
+        )}
+      </>
+    );
+  }
+
+  // Template 8 — "Enchanted Door": its own opening AND invitation body with the
+  // RSVP inline. The door's light fades onto the body's ivory hero, so the body
+  // must render underneath it from the first paint.
+  if (welcomeTemplate === 'enchanted') {
+    return (
+      <>
+        {!envelopeOpened && (
+          <EnchantedWelcome guestName={guestName} names={names} weddingDate={wedding.weddingDate} onOpen={music.start} onOpened={openEnvelope} />
+        )}
+        <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
+          <EnchantedInvitation
+            wedding={wedding}
+            guestName={guestName}
+            contacts={guestContacts(guest)}
+            opened={envelopeOpened}
+            rsvp={<RsvpInlineForm token={token} wedding={wedding} guest={guest} guestName={guestName} />}
+            onDownload={pdf.download}
+            downloading={pdf.downloading}
+          />
+        </main>
+        {envelopeOpened && (
+          <>
+            <ScrollProgress className="z-50" />
+            {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
+            <EnchantedTabBar
+              hasStory={Boolean(wedding.loveStory?.trim())}
               hasVenue={Boolean(wedding.venueName || wedding.venueAddress)}
               hasPhotos={wedding.galleryUrls.length > 0}
               music={music.available ? { playing: music.playing, onToggle: music.toggle } : undefined}

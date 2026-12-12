@@ -32,6 +32,11 @@ describe('parseTemplateAssignments', () => {
     expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'snowglobe' })).toBe('snowglobe');
   });
 
+  it('knows template 8 (enchanted)', () => {
+    expect(parseTemplateAssignments('amaya-dinuka=Enchanted').get('amaya-dinuka')).toBe('enchanted');
+    expect(resolveWelcomeTemplate({ fromWedding: 'envelope', override: 'enchanted' })).toBe('enchanted');
+  });
+
   it('skips malformed pairs and unknown templates instead of throwing', () => {
     const map = parseTemplateAssignments('a=garden=x,=garden,b=disco,bad slug=garden,c');
     expect(map.size).toBe(0);

@@ -1,7 +1,7 @@
 /**
  * Welcome templates — the opening screen a guest taps through before the
  * invitation itself. Template 1 opens onto the shared invitation body (hero,
- * sections, RSVP sheet); templates 2 to 7 bring a body of their own. Colours
+ * sections, RSVP sheet); templates 2 to 8 bring a body of their own. Colours
  * stay with `themePreset` (lib/theme.ts): a template is layout and motion,
  * never a palette.
  *
@@ -45,8 +45,16 @@
  *              knitted dress-code scarf, the story as footprints in snow, a
  *              photo wall, an inline RSVP and an app-style tab bar. Built for
  *              phones. Always night; the theme tints the metal and the lights.
+ *  - enchanted: template 8, "Enchanted Door" — the couple walk a lantern-lit
+ *              path to an arched door in a flowering tree at sunset; a tap
+ *              and the door opens, its light flooding into the invitation.
+ *              Also brings its own body (features/enchanted): ivory paper in
+ *              a fixed frame of burgundy dahlias with red butterflies, the
+ *              story on a gold thread, a countdown, a save-the-date drawer,
+ *              a photo reel, a painted venue map, an inline RSVP and a pill
+ *              tab bar. Built for phones. Its own palette (burgundy, gold).
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern', 'snowglobe'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern', 'snowglobe', 'enchanted'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';
