@@ -108,6 +108,23 @@ for (const [label, token] of [
 }
 
 for (const [label, token] of [
+  ['wedding, full data', TOKENS.silk],
+  ['homecoming, non-Latin names', TOKENS.silkMidnight],
+  ['optional fields empty', TOKENS.silkBare],
+] as const) {
+  test(`sage & silk template has no serious violations — ${label}`, async ({ page }) => {
+    await page.goto(`/invite/${token}`, { waitUntil: 'networkidle' });
+    const seal = page.getByRole('button', { name: 'Tap the seal to open' });
+    await expect(seal).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+    await seal.click();
+    await expect(page.getByRole('heading', { level: 1, name: / and / })).toBeVisible();
+    await revealAll(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
+
+for (const [label, token] of [
   ['sage wedding', TOKENS.garden],
   ['blush-rose homecoming, non-Latin names', TOKENS.gardenHome],
 ] as const) {

@@ -29,6 +29,9 @@ export const TOKENS = {
   enchanted: 'enchanted-token-0020',
   enchantedMidnight: 'enchanted-midnight-token-0021',
   enchantedBare: 'enchanted-bare-token-0022',
+  silk: 'silk-token-0023',
+  silkMidnight: 'silk-midnight-token-0024',
+  silkBare: 'silk-bare-token-0025',
 } as const;
 
 const PHOTO = (label: string, hue: number) =>
@@ -338,6 +341,56 @@ const INVITES: Record<string, unknown> = {
       venueMapsUrl: null,
       brideFatherName: null,
       groomFatherName: null,
+      timeline: [],
+    }),
+  },
+  // Template 9 ("silk"), picked in the admin: its own invitation body.
+  [TOKENS.silk]: {
+    guest: guest({ id: 'guest-silk' }),
+    wedding: wedding({
+      brideName: 'Nethmi',
+      groomName: 'Kavindu',
+      weddingSlug: 'nethmi-kavindu',
+      welcomeTemplate: 'silk',
+      venueName: 'Hotel Green Court',
+      venueAddress: '610 Galawila Rd\nHomagama',
+      dressCode: 'Garden formal',
+      dressCodeNote: 'Soft sage, ivory and gold would be lovely.',
+      dressCodeColors: ['#8A9A7B', '#F4F1E8', '#C9A44C'],
+      loveStory:
+        'Every love story is beautiful, but ours is our favourite. A few of the moments that brought us here.\n\n2019 — We Met: A chance introduction through friends, and a conversation that didn’t end until sunrise.\n\n2021 — First Adventure: Two passports, one backpack, and the realisation that home is a person, not a place.\n\n2024 — The Question: A quiet evening, a trembling voice, and the easiest yes ever said.\n\n2025 — Forever Begins: And now, surrounded by everyone we love, we say I do.',
+      timeline: [{ time: '5:30 PM', title: 'Reception', description: 'Dinner, dancing & a little magic' }],
+    }),
+  },
+  // Same template, a homecoming with long non-Latin names and a story without years.
+  [TOKENS.silkMidnight]: {
+    guest: guest({ id: 'guest-silk-midnight', firstName: 'Kavindu Lakshan Senanayake', lastName: 'Abeywardena' }),
+    wedding: wedding({
+      brideName: 'තිළිණි නිසංසලා වික්‍රමසිංහ',
+      groomName: 'Kavindu Lakshan Senanayake Abeywardena',
+      ceremonyType: 'HOME_COMING',
+      weddingSlug: 'silk-midnight',
+      welcomeTemplate: 'silk',
+      galleryUrls: [1].map((n) => `${ORIGIN}/v1/media/gallery-${n}.svg`),
+      loveStory: 'We met at university in Kandy.\n\nA borrowed umbrella became coffee, and coffee became forever.',
+    }),
+  },
+  // Same template with every optional field empty.
+  [TOKENS.silkBare]: {
+    guest: guest({ id: 'guest-silk-bare', maxAttendants: 1, firstRsvpContact: null, secondRsvpContact: null }),
+    wedding: wedding({
+      weddingSlug: 'silk-bare',
+      welcomeTemplate: 'silk',
+      loveStory: null,
+      coverPhotoUrl: null,
+      heroPhotoUrl: null,
+      galleryUrls: [],
+      venueName: null,
+      venueAddress: null,
+      venueMapsUrl: null,
+      brideFatherName: null,
+      groomFatherName: null,
+      rsvpDeadline: null,
       timeline: [],
     }),
   },

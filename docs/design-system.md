@@ -155,6 +155,27 @@ Made with ui-ux-pro-max (`design`). Reference material: the design4 screenshots 
   - *Whole page*: red butterflies wander over it (one rAF loop writing transforms, swept by scrolling, resting now and then); "Set the butterflies free" in the footer bursts a flock from the button; a gold reading line fills along the top; the tab bar's gold disc glides to the section on screen.
 - **Sections**: hero → letter to the guest → story (couple card + year medallions read from a paragraph's leading year, roman numerals otherwise) → countdown → join us (occasion card, order of the day, save the date) → dress code → photo reel → venue + map → inline RSVP → sign-off. Sections without data drop out, and so do their tabs.
 
+## Template 9 — "Sage & Silk" (`features/silk`)
+
+Made with ui-ux-pro-max (`design`). Reference material: the design5 screenshots (`../designs/design5`) — a sage envelope with a gold wax seal on white silk, arched cards, a torn-paper countdown band and a tab bar with a raised RSVP button. **Phones only in mind**: one 30rem column at every width, safe-area padding, `svh` units with `vh` fallbacks.
+
+- **Idea**: break the seal. The envelope lies on silk and leans towards the finger; a tap cracks the seal in two, the flap swings back in 3D, the two arched cards (date, monogram) rise out, the envelope lifts away and the silk washes into the page. The hero is the same envelope, already open, so the hand-over has no cut. Keep `<SilkInvitation>` rendering under the welcome (SSR).
+- **Art**: none bitmap. Silk is layered gradients that drift; the envelope is five clip-path paper pieces in a container (`cqw` sizing); seal, baby's breath, rings and the venue map are SVG; petals are CSS.
+- **Colour**: the template's own: white silk, ivory paper, sage paper and ink, antique gold. `.tokens` re-points the semantic tokens, so the shared RSVP form follows. Text is ink / muted / sage ink on silk or ivory (≥ 4.5:1), ivory on deep sage (≥ 4.5:1); gold ink only for script ≥ 1rem. Mix colours with transparency in `srgb`, not `oklch` (Chrome drops the hue and tints ivory pink).
+- **Type**: Cormorant Garamond for names (tall tracked capitals), titles, labels and prose; Great Vibes for the monogram, the guest's name, "and" and the script half of every title ("THE *Details*").
+- **Motion vocabulary** (transform / opacity / clip-path; loops only on decoration; all off under reduced motion, where the opening skips straight through):
+  - *Opening*: envelope tips in, seal stamps down, finger tilt (CSS variables, no re-render); on tap a haptic tick, seal cracks, flap opens, cards rise, envelope lifts, silk washes in (3.4s); "Skip" ends it early.
+  - *Hero*: envelope settles, cards slide out, sprig and seal pop in, names rise letter by letter (whole for joined scripts and very long words), "and" wipes in; scroll lifts the cards further out of the envelope while the picture drifts and softens.
+  - *Titles*: eyebrow tracking opens, capitals rise, the script half wipes in.
+  - *Tiles / detail cards*: tip up out of the page in sequence, icon rings draw themselves, press-in on tap.
+  - *Countdown*: torn sage strip swings in, numbers rise, each digit rolls when it changes.
+  - *Story*: arch photo unveils upwards and zooms with scroll; a sage line draws down the moments; years slide in from the left, text from the right. A leading year goes in the margin and a short phrase after it ("2019 — We Met: …") becomes the title.
+  - *Gallery*: tall arched and short tiles in groups of three, unveiling upwards with a settle; full-screen swipe viewer.
+  - *Venue*: pin drops; drawn map's dotted route draws to the pin (no map provider loaded).
+  - *Keepsake*: the sage save-the-date card turns into view, date groups rise, monogram writes in, a sheen crosses once.
+  - *Chrome*: monogram bar frosts on scroll; tab bar slides up, a dot marks the section, the RSVP disc lifts on the form. The bar stays away while focus is in the RSVP form (`:focus-within`) — it must never slide back under a finger tapping Send.
+- **Sections**: hero → explore tiles → countdown band → story → details (ceremony + order of the day, dress code, save our date) → gallery → location + map → inline RSVP on an arched card → keepsake → footer. Sections without data drop out, and so do their tiles and tabs.
+
 ## Template 1 — "Envelope" (`features/envelope` + the shared body)
 
 Redesigned with ui-ux-pro-max (`design`), December 2026. Palette, faces and wax stay per couple. The body (hero, card, countdown, story, album, venue, order of events, RSVP, contacts, footer) is used by this template only.

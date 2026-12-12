@@ -27,6 +27,8 @@ import { InviteFooter } from '@/features/invitation/invite-footer';
 import { usePdfDownload } from '@/features/invitation/use-pdf-download';
 import { PavilionWelcome } from '@/features/pavilion/pavilion-welcome';
 import { PavilionSoundButton } from '@/features/pavilion/venue-and-footer';
+import { SilkWelcome } from '@/features/silk/silk-welcome';
+import { SilkTabBar } from '@/features/silk/tab-bar';
 import { SnowglobeWelcome } from '@/features/snowglobe/snowglobe-welcome';
 import { SnowglobeTabBar } from '@/features/snowglobe/tab-bar';
 import { toSpotifyEmbedUrl } from '@/features/music/spotify';
@@ -43,7 +45,7 @@ import { useInviteUiStore } from '@/stores/invite-ui-store';
 const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
   loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
 });
-// Templates 2 to 8 bring their own invitation body (3 to 8 with an inline
+// Templates 2 to 9 bring their own invitation body (3 to 9 with an inline
 // RSVP form); none of it is shipped to guests on the other templates.
 const GardenInvitation = dynamic(() => import('@/features/garden/garden-invitation').then((mod) => mod.GardenInvitation));
 const HeirloomInvitation = dynamic(() => import('@/features/heirloom/heirloom-invitation').then((mod) => mod.HeirloomInvitation));
@@ -52,6 +54,7 @@ const LanternInvitation = dynamic(() => import('@/features/lantern/lantern-invit
 const PavilionInvitation = dynamic(() => import('@/features/pavilion/pavilion-invitation').then((mod) => mod.PavilionInvitation));
 const SnowglobeInvitation = dynamic(() => import('@/features/snowglobe/snowglobe-invitation').then((mod) => mod.SnowglobeInvitation));
 const EnchantedInvitation = dynamic(() => import('@/features/enchanted/enchanted-invitation').then((mod) => mod.EnchantedInvitation));
+const SilkInvitation = dynamic(() => import('@/features/silk/silk-invitation').then((mod) => mod.SilkInvitation));
 const RsvpInlineForm = dynamic(() => import('@/features/rsvp/rsvp-inline-form').then((mod) => mod.RsvpInlineForm), {
   loading: () => <div className="min-h-[36rem]" aria-hidden="true" />,
 });
@@ -286,6 +289,42 @@ export function InviteView({
               hasVenue={Boolean(wedding.venueName || wedding.venueAddress)}
               hasPhotos={wedding.galleryUrls.length > 0}
               music={music.available ? { playing: music.playing, onToggle: music.toggle } : undefined}
+            />
+          </>
+        )}
+      </>
+    );
+  }
+
+  // Template 9 — "Sage & Silk": its own opening AND invitation body with the
+  // RSVP inline. The opening's silk turns into the body's hero, so the body
+  // must render underneath it from the first paint. Music lives in the body's
+  // monogram bar.
+  if (welcomeTemplate === 'silk') {
+    return (
+      <>
+        {!envelopeOpened && (
+          <SilkWelcome guestName={guestName} names={names} weddingDate={wedding.weddingDate} onOpen={music.start} onOpened={openEnvelope} />
+        )}
+        <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
+          <SilkInvitation
+            wedding={wedding}
+            contacts={guestContacts(guest)}
+            opened={envelopeOpened}
+            rsvp={<RsvpInlineForm token={token} wedding={wedding} guest={guest} guestName={guestName} />}
+            onDownload={pdf.download}
+            downloading={pdf.downloading}
+            music={envelopeOpened && music.available ? { playing: music.playing, onToggle: music.toggle } : undefined}
+          />
+        </main>
+        {envelopeOpened && (
+          <>
+            <ScrollProgress className="z-50" />
+            {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
+            <SilkTabBar
+              hasStory={Boolean(wedding.loveStory?.trim())}
+              hasVenue={Boolean(wedding.venueName || wedding.venueAddress)}
+              hasPhotos={wedding.galleryUrls.length > 0}
             />
           </>
         )}

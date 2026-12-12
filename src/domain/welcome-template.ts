@@ -1,7 +1,7 @@
 /**
  * Welcome templates — the opening screen a guest taps through before the
  * invitation itself. Template 1 opens onto the shared invitation body (hero,
- * sections, RSVP sheet); templates 2 to 8 bring a body of their own. Colours
+ * sections, RSVP sheet); templates 2 to 9 bring a body of their own. Colours
  * stay with `themePreset` (lib/theme.ts): a template is layout and motion,
  * never a palette.
  *
@@ -53,8 +53,17 @@
  *              story on a gold thread, a countdown, a save-the-date drawer,
  *              a photo reel, a painted venue map, an inline RSVP and a pill
  *              tab bar. Built for phones. Its own palette (burgundy, gold).
+ *  - silk:     template 9, "Sage & Silk" — a sage envelope on white silk
+ *              under a gold wax seal; the seal cracks, the flap swings back,
+ *              two arched cards rise out and the silk turns into the page.
+ *              Also brings its own body (features/silk): the open envelope
+ *              as hero, arched shortcut tiles, a torn-paper countdown band,
+ *              the story on a drawn line, arched detail cards, an arched
+ *              photo grid, a drawn venue map, an inline RSVP on an arched
+ *              card, a save-the-date keepsake and a tab bar with a raised
+ *              RSVP button. Built for phones. Its own palette (sage, gold).
  */
-export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern', 'snowglobe', 'enchanted'] as const;
+export const WELCOME_TEMPLATES = ['envelope', 'garden', 'heirloom', 'pavilion', 'crimson', 'lantern', 'snowglobe', 'enchanted', 'silk'] as const;
 export type WelcomeTemplate = (typeof WELCOME_TEMPLATES)[number];
 
 export const DEFAULT_WELCOME_TEMPLATE: WelcomeTemplate = 'envelope';
