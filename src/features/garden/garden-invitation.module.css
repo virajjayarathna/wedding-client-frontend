@@ -1,0 +1,287 @@
+/* Hallmark · the body of template 2; the stamp, critique and waivers sit at the top of garden.module.css · v2.0.0 */
+
+/*
+ * "A Garden in Bloom", the invitation (welcome template 2).
+ *
+ * The opening ends on the painting with the couple's names at its foot. This
+ * body starts on exactly that frame: same file, same crop, same names in the
+ * same place, so the opening's fade out is a hand-over and not a cut. On a
+ * phone the painting is the first screen and the invitation follows on paper;
+ * from 768px the painting stays pinned on the left (the opening's own 54%
+ * split) and the invitation scrolls on the right.
+ *
+ * The floral arch is the one motif: the card, the portrait and every photo
+ * frame are arch-topped windows. Page colours are the couple's semantic
+ * tokens; only the painting's shade is fixed (--gd-* in globals.css). Motion is the shared Reveal and
+ * nothing else.
+ */
+
+.root {
+  --gd-gutter: 1.5rem;
+  --gd-measure: 34rem;
+  --gd-rule: color-mix(in oklch, var(--ornament) 55%, transparent);
+  --gd-rule-soft: color-mix(in oklch, var(--ornament) 32%, transparent);
+  background: var(--background);
+}
+
+/* ── The painting ─────────────────────────────────────────────────────── */
+
+.picture {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 34%, var(--card), transparent 62%),
+    var(--surface);
+}
+
+/* Same box as the opening's artwork at the end of its reframe: the 4:5
+   painting covering the screen, centred. */
+.art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 80vh);
+  aspect-ratio: 4 / 5;
+  transform: translate(-50%, -50%);
+}
+
+.artImage {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--gd-shade-top), transparent 34%, transparent 56%, var(--gd-shade-foot));
+}
+
+.names {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+  margin: 0;
+  padding-inline: 1.25rem;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-shadow:
+    0 2px 18px color-mix(in oklch, var(--gd-name-shadow) 85%, transparent),
+    0 1px 3px color-mix(in oklch, var(--gd-name-shadow) 70%, transparent);
+}
+
+/* ── Sections ─────────────────────────────────────────────────────────── */
+
+.section {
+  padding: var(--section-y) var(--gd-gutter);
+}
+
+.band {
+  background: var(--surface);
+}
+
+/* A section whose content runs to the edges (the photo row). */
+.bleed {
+  padding-inline: 0;
+}
+
+/* The footer leaves room for the action pill. */
+.footer {
+  padding-bottom: 9rem;
+}
+
+.inner {
+  max-width: var(--gd-measure);
+  margin-inline: auto;
+}
+
+.title {
+  margin-bottom: 2.5rem;
+  font-size: clamp(2.25rem, 9vw, 3.25rem);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* ── The card: an arch-topped sheet with a second arch drawn inside ───── */
+
+.card {
+  position: relative;
+  border: 1px solid var(--gd-rule);
+  border-radius: 999px 999px 0 0;
+  background: var(--card);
+  padding: clamp(4.5rem, 20vw, 6rem) clamp(1.5rem, 7vw, 3rem) clamp(2.5rem, 9vw, 3.5rem);
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0.55rem 0.55rem 0.55rem;
+  border: 1px solid var(--gd-rule-soft);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.cardFacts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--gd-rule);
+}
+
+.cardFacts > div {
+  padding-top: 1.5rem;
+}
+
+.cardFacts > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.cardFacts > div:nth-child(3) {
+  border-left: 1px solid var(--gd-rule-soft);
+}
+
+/* ── Arch windows (the portrait, photos, the closing crop) ────────────── */
+
+.window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 0 0;
+  background: var(--surface);
+}
+
+/* ── Countdown: four numbers parted by hairlines ──────────────────────── */
+
+.count {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.count > div {
+  display: flex;
+  flex-direction: column-reverse;
+  border-left: 1px solid var(--gd-rule);
+  padding-left: 0.75rem;
+}
+
+.count > div:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+/* ── Photographs: a row of arches, swiped or stepped ──────────────────── */
+
+.track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gd-gutter);
+  padding-inline: var(--gd-gutter);
+  scrollbar-width: none;
+}
+
+.track:focus-visible,
+.pages :focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 3px;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 74%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+/* ── Order of the day: the path is a hairline the stops hang from ─────── */
+
+.stop {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  column-gap: 1.25rem;
+}
+
+.stop > div {
+  border-left: 1px solid var(--gd-rule);
+  padding: 0 0 2.25rem 1.25rem;
+}
+
+.stop:last-child > div {
+  padding-bottom: 0;
+}
+
+/* ── Closing: the couple again, cut from the painting (phones only) ───── */
+
+.closing {
+  width: min(13rem, 60%);
+}
+
+.closing img {
+  transform: scale(2.1);
+  transform-origin: 50% 46%;
+}
+
+/* ── From 768px: the painting pinned left, the invitation on the right ── */
+
+@media (min-width: 768px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 54% minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .picture {
+    position: sticky;
+    top: 0;
+  }
+
+  .names {
+    bottom: clamp(2.5rem, 9vh, 5rem);
+  }
+
+  .pages {
+    min-width: 0;
+    border-left: 1px solid var(--gd-rule-soft);
+  }
+
+  .section {
+    padding-inline: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .bleed {
+    padding-inline: 0;
+  }
+
+  .inner {
+    margin-inline: 0;
+  }
+
+  .title {
+    font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  }
+
+  .track {
+    scroll-padding-inline: clamp(2.5rem, 6vw, 6rem);
+    padding-inline: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .slide {
+    flex-basis: min(80%, 22rem);
+  }
+
+  .closing {
+    display: none;
+  }
+}

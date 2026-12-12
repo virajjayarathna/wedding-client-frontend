@@ -18,6 +18,14 @@ test.describe('security headers', () => {
     expect(headers['x-powered-by']).toBeUndefined();
   });
 
+  test('only admin preview links may be framed, and only by the admin origin', async ({ page }) => {
+    const response = await page.goto('/invite/pv_e2eSignedPreview?guest=Mr.%20%26%20Mrs.%20Silva&template=heirloom');
+    const headers = response?.headers() ?? {};
+    expect(headers['content-security-policy']).toContain('frame-ancestors https://admin.example.test');
+    expect(headers['x-frame-options']).toBeUndefined();
+    await expect(page.getByRole('heading', { name: /Mr\. & Mrs\. Silva/ }).first()).toBeVisible();
+  });
+
   test('robots.txt keeps search crawlers out but lets link-preview bots in', async ({ request }) => {
     const body = await (await request.get('/robots.txt')).text();
     expect(body).toMatch(/User-Agent: \*\s+Disallow: \//i);

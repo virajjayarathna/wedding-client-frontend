@@ -6,7 +6,6 @@ const isProd = process.env.NODE_ENV === 'production';
 // Static security headers. Content-Security-Policy is per-request (it carries
 // a nonce) and is set in src/proxy.ts instead.
 const SECURITY_HEADERS = [
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   // Invite URLs carry the guest's token. no-referrer keeps it from leaking to
   // Google Maps, Spotify, WhatsApp or any other site a guest navigates to.
@@ -41,6 +40,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
+      // Everything but admin preview links (/invite/pv_…), which the admin's
+      // Style tab shows in a phone frame. Those are guarded by CSP
+      // frame-ancestors instead (src/proxy.ts): only the admin origin.
+      { source: '/((?!invite/pv_).*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
       // Guest-specific responses must never be stored by a shared cache.
       { source: '/invite/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },

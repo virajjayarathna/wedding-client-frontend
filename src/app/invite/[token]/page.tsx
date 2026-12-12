@@ -4,6 +4,7 @@ import { getInvite } from '@/features/invite/get-invite.server';
 import { fallbackMetadata, inviteMetadata } from '@/features/invite/metadata';
 import { makeQueryClient } from '@/lib/query-client';
 import { queryKeys } from '@/lib/query-keys';
+import { isAdminPreviewToken, parseAdminPreviewOptions } from '@/domain/admin-preview';
 import { resolveWelcomeTemplate } from '@/domain/welcome-template';
 import { env } from '@/lib/env.server';
 import { weddingThemeCss } from '@/lib/theme';
@@ -16,9 +17,6 @@ export async function generateMetadata({ params }: PageProps<'/invite/[token]'>)
   // Invalid/expired token or API down: generic card, never an error leak.
   return result.ok ? inviteMetadata(result.invite.wedding) : fallbackMetadata;
 }
-
-/** Admin "Preview as guest" links carry a signed `pv_` token (wedding-backend preview-token.util). */
-const isAdminPreview = (token: string) => token.startsWith('pv_');
 
 export default async function InvitePage({ params, searchParams }: PageProps<'/invite/[token]'>) {
   const { token } = await params;
@@ -33,13 +31,21 @@ export default async function InvitePage({ params, searchParams }: PageProps<'/i
   // Opening screen (envelope / garden). Resolved here so the first paint is
   // already the right template. `?template=garden` previews a template in dev
   // and on admin preview links; real guest links only follow the config.
-  const { template } = await searchParams;
+  const query = await searchParams;
+  const { template } = query;
+  const isAdminPreview = isAdminPreviewToken(token);
   const welcomeTemplate = resolveWelcomeTemplate({
     fromWedding: result.invite.wedding.welcomeTemplate,
     weddingSlug: result.invite.wedding.weddingSlug,
     assignments: env.welcomeTemplates,
-    override: env.allowTemplatePreview || isAdminPreview(token) ? template : undefined,
+    override: env.allowTemplatePreview || isAdminPreview ? template : undefined,
   });
+
+  // Admin preview links (the Style tab's phone frame) may also set the guest
+  // name and start muted. Real guest links ignore both.
+  const preview = isAdminPreview
+    ? { ...parseAdminPreviewOptions(query), parentOrigin: env.adminOrigin }
+    : null;
 
   // Seed the client cache with the invite we already have: the client never
   // re-fetches on load (roadmap P1-7 — the payload used to be fetched twice).
@@ -50,7 +56,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<'/i
     <>
       <style id="wedding-theme" dangerouslySetInnerHTML={{ __html: themeCss }} />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <InviteView token={token} welcomeTemplate={welcomeTemplate} />
+        <InviteView token={token} welcomeTemplate={welcomeTemplate} preview={preview} />
       </HydrationBoundary>
     </>
   );

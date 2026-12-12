@@ -2,6 +2,7 @@
 
 import { Download, Loader2, MapPin, Music2, Pause } from 'lucide-react';
 import { m, useReducedMotion } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 interface ActionBarProps {
   onRsvp: () => void;
@@ -9,6 +10,8 @@ interface ActionBarProps {
   downloading?: boolean;
   /** Present only when an uploaded track exists. */
   music?: { playing: boolean; onToggle: () => void };
+  /** Placement override, e.g. to centre the bar over one column of a split layout. */
+  className?: string;
 }
 
 const itemClass =
@@ -19,7 +22,7 @@ const itemClass =
  * RSVP is the primary (filled) action; the rest are quiet icon+label pairs.
  * Lives in components/ (not a feature) — features are passed in as callbacks.
  */
-export function ActionBar({ onRsvp, onDownload, downloading = false, music }: ActionBarProps) {
+export function ActionBar({ onRsvp, onDownload, downloading = false, music, className }: ActionBarProps) {
   const reduced = useReducedMotion();
   return (
     <m.nav
@@ -27,7 +30,7 @@ export function ActionBar({ onRsvp, onDownload, downloading = false, music }: Ac
       initial={reduced ? false : { y: 96, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className={cn('fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]', className)}
     >
       <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1.5 shadow-soft">
         <a href="#venue" className={itemClass}>

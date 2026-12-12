@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * action-bar button. Pauses while the tab is hidden and resumes on return
  * only if it was playing — a guest switching to WhatsApp shouldn't hear it.
  */
-export function useBackgroundMusic(src: string | null) {
+export function useBackgroundMusic(src: string | null, muted = false) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const resumeOnShowRef = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -45,6 +45,11 @@ export function useBackgroundMusic(src: string | null) {
       audioRef.current = null;
     };
   }, [src]);
+
+  // Admin preview only (Style tab mute toggle); guests never set it.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.muted = muted;
+  }, [muted, src]);
 
   const start = useCallback(() => {
     void audioRef.current?.play().catch(() => undefined);

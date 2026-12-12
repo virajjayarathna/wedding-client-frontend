@@ -1,15 +1,19 @@
 /**
  * Welcome templates — the opening screen a guest taps through before the
- * invitation itself. The invitation below it (hero, sections, RSVP, music,
- * PDF) is the same for every template; only the opening differs. Colours stay
- * with `themePreset` (lib/theme.ts): a template is layout and motion, never a
- * palette.
+ * invitation itself. Template 1 opens onto the shared invitation body (hero,
+ * sections, RSVP sheet); templates 2 to 7 bring a body of their own. Colours
+ * stay with `themePreset` (lib/theme.ts): a template is layout and motion,
+ * never a palette.
  *
  *  - envelope: template 1, the sealed envelope with a wax seal (default).
  *  - garden:   template 2, "A Garden in Bloom" — an illustrated garden arch
- *              that reframes to reveal the couple, then their names.
+ *              that reframes to reveal the couple, then their names. Its body
+ *              (features/garden) starts on that same frame, so the opening
+ *              hands over without a cut: the painting stays (pinned left from
+ *              768px), and the card, photos and portrait are arch windows.
+ *              The RSVP stays in the shared sheet and action bar.
  *  - heirloom: template 3, "Golden Heirloom" — a blush envelope under a
- *              scalloped gold seal. Unlike 1 and 2 it also brings its own
+ *              scalloped gold seal. Like 2 it also brings its own
  *              invitation body (features/heirloom): linen paper, a scratch-off
  *              date heart, a story book, arched gallery and an inline RSVP.
  *              Colours still come from the theme.

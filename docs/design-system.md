@@ -31,7 +31,7 @@ Rules:
 | Display names | `.display-script`, `font-script` | Great Vibes. Large sizes only (≥ 2.5rem), never body text |
 | Headings | `font-heading` | The couple's heading font (Playfair, Cormorant, Lora, Cinzel, Montserrat) |
 | Body | `font-sans` | The couple's body font. 16px minimum, line-height 1.65 |
-| Eyebrow | `.eyebrow` | Templates 2 to 5 only (templates 6 and 7 have none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
+| Eyebrow | `.eyebrow` | Templates 3 to 5 only (templates 2, 6 and 7 have none) (0.72rem, 600 weight, 0.32em tracking, uppercase, `primary-ink`). Template 1 and its shared body use no eyebrows and no tracked capitals: labels are the body face, a step smaller, sentence case |
 
 - Fonts are self-hosted with `next/font` (`app/fonts.ts`). There are no requests to Google at runtime.
 - Font sizes use `clamp()`. Headings use `text-wrap: balance`.
@@ -40,7 +40,7 @@ Rules:
 
 - Section padding is `--section-y`, which is `clamp(4.5rem, 10vw, 8rem)`.
 - Max widths: content `72rem`, prose `38rem`.
-- Templates 2 to 5 open a section with eyebrow, heading, hairline ornament, then content. Template 1 opens with a hairline, then a large left-aligned heading (`SectionHeading`), then content.
+- Templates 3 to 5 open a section with eyebrow, heading, hairline ornament, then content. Template 1 opens with a hairline, then a large left-aligned heading (`SectionHeading`), then content.
 - Targets: 375 / 768 / 1024 / 1440. On mobile, content sits in one centred column.
 
 ## Components
@@ -64,6 +64,19 @@ Rules:
 - Touch targets of at least 44px with at least 8px between them. Pinch-zoom is never disabled.
 - Icons are lucide SVGs, never emoji. Icon-only buttons have an `aria-label`.
 - Images have meaningful `alt` text; decorative ones use `alt=""`.
+
+## Template 2 — "A Garden in Bloom" (`features/garden`)
+
+Redesigned with Hallmark (`/hallmark redesign`, full depth, genre editorial, brand mode: palette and faces stay per couple). The opening (tap, petal, reframe from the roses to the arch, names) is unchanged; everything around it was rebuilt.
+
+- **Idea**: one picture, no cut. The body's first screen is the exact frame the opening ends on: the same file and `sizes` (`names.ts`), the same cover crop, the names at the same size and place. The opening's fade out is a hand-over. Keep `<GardenInvitation>` rendering under the welcome (SSR) or the fade has nothing to land on.
+- **Layout**: phones get the painting as the first screen, then the invitation on paper in one 34rem column. From 768px the painting stays pinned on the left at the opening's own 54% split and the invitation scrolls on the right, flush left at the welcome panel's padding.
+- **Signature**: the floral arch. The card, the story portrait, every photo and the closing crop are arch-topped windows (`.window`, `.card`). The card draws a second arch inside its edge.
+- **Welcome sheet**: before the tap, a sheet of the couple's card colour rises from the foot of the painting with the guest's name as its heading, one sentence and "Open invitation". No eyebrow, no ornament. The old line "in the garden" is gone: the venue is whatever the couple booked.
+- **Type**: script for the names only, the couple's heading face for titles (`clamp(2.25rem, 9vw, 3.25rem)`), body face for the rest. No eyebrows, no tracked capitals.
+- **Tokens**: page colours are semantic tokens. Only the painting's own light (petals, the dusk shade at its foot, the names' shadow) is fixed, as `--gd-*` `oklch()` values.
+- **Motion**: the opening's keyframes, and one shared `Reveal` on the story portrait. No parallax, nothing loops: the page is still once the garden has opened.
+- **Sections**: painting + names → arch card → countdown → story with portrait → photo row (swipe or step, "n of N") → order of the day on one hairline path → venue + calendar → reply (opens the shared sheet) → contacts → letter close. The shared action bar (venue, card PDF, music, RSVP) stays.
 
 ## Template 4 — "Gilded Pavilion" (`features/pavilion`)
 
@@ -120,7 +133,7 @@ Made with ui-ux-pro-max (`design`). Reference material: the design3 screenshots 
 
 ## Template 1 — "Envelope" (`features/envelope` + the shared body)
 
-Redesigned with Hallmark (`/hallmark redesign`, full depth, genre editorial, brand mode: the palette, faces and wax stay per couple). The opening is the sealed envelope; the body (hero, card, countdown, story, gallery book, venue, order of events, RSVP, contacts, footer) is shared with template 2.
+Redesigned with Hallmark (`/hallmark redesign`, full depth, genre editorial, brand mode: the palette, faces and wax stay per couple). The opening is the sealed envelope; the body (hero, card, countdown, story, gallery book, venue, order of events, RSVP, contacts, footer) is used by this template only (template 2 now has its own).
 
 - **Idea**: a printed card inside a left-aligned page. The invitation card is the one centred object; everything else is flush left, set large, and parted by hairlines rather than boxes.
 - **No labels above headings.** The old eyebrows are gone: each section opens with a hairline and an `h2` at `clamp(2.25rem, 9vw, 3.5rem)`. Small labels (`dt`, countdown units) are the body face in sentence case. No middle-dot strings, no tracked capitals.

@@ -3,7 +3,9 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { coupleNames, guestContacts, guestDisplayName } from '@/domain/invite-model';
+import type { AdminPreviewOptions } from '@/domain/admin-preview';
 import type { WelcomeTemplate } from '@/domain/welcome-template';
+import { usePreviewBridge } from '@/hooks/use-preview-bridge';
 import { ActionBar } from '@/components/layout/action-bar';
 import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
@@ -38,8 +40,9 @@ import { useInviteUiStore } from '@/stores/invite-ui-store';
 const LoveStoryGallery = dynamic(() => import('@/features/gallery/love-story-gallery').then((mod) => mod.LoveStoryGallery), {
   loading: () => <div className="section min-h-[32rem]" aria-hidden="true" />,
 });
-// Templates 3 to 7 bring their own invitation body and an inline RSVP form;
-// none of it is shipped to guests on the other templates.
+// Templates 2 to 7 bring their own invitation body (3 to 7 with an inline
+// RSVP form); none of it is shipped to guests on the other templates.
+const GardenInvitation = dynamic(() => import('@/features/garden/garden-invitation').then((mod) => mod.GardenInvitation));
 const HeirloomInvitation = dynamic(() => import('@/features/heirloom/heirloom-invitation').then((mod) => mod.HeirloomInvitation));
 const CrimsonInvitation = dynamic(() => import('@/features/crimson/crimson-invitation').then((mod) => mod.CrimsonInvitation));
 const LanternInvitation = dynamic(() => import('@/features/lantern/lantern-invitation').then((mod) => mod.LanternInvitation));
@@ -55,7 +58,18 @@ const RsvpSheet = dynamic(() => import('@/features/rsvp/rsvp-sheet').then((mod) 
  * data comes from useInvite (hydrated from the server), UI state from the
  * invite store, and each section is a self-contained feature component.
  */
-export function InviteView({ token, welcomeTemplate }: { token: string; welcomeTemplate: WelcomeTemplate }) {
+/** Admin preview extras (Style tab phone frame). Null on every real guest link. */
+export type InvitePreview = AdminPreviewOptions & { parentOrigin: string | null };
+
+export function InviteView({
+  token,
+  welcomeTemplate,
+  preview = null,
+}: {
+  token: string;
+  welcomeTemplate: WelcomeTemplate;
+  preview?: InvitePreview | null;
+}) {
   const { wedding, guest } = useInvite(token);
   const envelopeOpened = useInviteUiStore((s) => s.envelopeOpened);
   const openEnvelope = useInviteUiStore((s) => s.openEnvelope);
@@ -72,9 +86,12 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
   }, [envelopeOpened, welcomeTemplate]);
 
   const names = coupleNames(wedding);
-  const guestName = guestDisplayName(guest);
-  const spotifyEmbedUrl = wedding.musicType === 'SPOTIFY' && wedding.musicUrl ? toSpotifyEmbedUrl(wedding.musicUrl) : null;
-  const music = useBackgroundMusic(wedding.musicType === 'SPOTIFY' ? null : wedding.musicUrl);
+  const guestName = preview?.guestName ?? guestDisplayName(guest);
+  const { muted } = usePreviewBridge(preview?.parentOrigin ?? null, preview?.muted ?? false);
+  // A muted preview can't silence Spotify's own player, so it isn't mounted.
+  const spotifyEmbedUrl =
+    wedding.musicType === 'SPOTIFY' && wedding.musicUrl && !muted ? toSpotifyEmbedUrl(wedding.musicUrl) : null;
+  const music = useBackgroundMusic(wedding.musicType === 'SPOTIFY' ? null : wedding.musicUrl, muted);
   const pdf = usePdfDownload(token);
   // Mount the sheet's code only once a guest first asks for it.
   const [rsvpRequested, setRsvpRequested] = useState(false);
@@ -236,14 +253,14 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
     );
   }
 
-  return (
-    <>
-      {/* Opening screen — template 1 (envelope, default) or 2 (garden),
-          resolved on the server. Both start music inside the tap (onOpen)
-          and hand off once (onOpened); `envelopeOpened` is the shared
-          "welcome finished" flag. */}
-      {!envelopeOpened &&
-        (welcomeTemplate === 'garden' ? (
+  // Template 2 — "A Garden in Bloom": its own opening AND invitation body.
+  // The opening ends on the painting the body's hero starts on, so the body
+  // must render underneath it from the first paint. The RSVP stays in the
+  // shared sheet, opened from the action bar and the reply section.
+  if (welcomeTemplate === 'garden') {
+    return (
+      <>
+        {!envelopeOpened && (
           <GardenWelcome
             guestName={guestName}
             names={names}
@@ -251,14 +268,41 @@ export function InviteView({ token, welcomeTemplate }: { token: string; welcomeT
             onOpen={music.start}
             onOpened={openEnvelope}
           />
-        ) : (
-          <EnvelopeWelcome
-            guestName={guestName}
-            monogram={`${names[0].charAt(0)}${names[1].charAt(0)}`.toUpperCase()}
-            onOpen={music.start}
-            onOpened={openEnvelope}
-          />
-        ))}
+        )}
+        <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
+          <GardenInvitation wedding={wedding} guest={guest} guestName={guestName} contacts={guestContacts(guest)} onRsvp={openRsvp} />
+        </main>
+        {envelopeOpened && (
+          <>
+            {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
+            {/* From 768px the painting is pinned on the left 54%: keep the bar over the invitation. */}
+            <ActionBar
+              onRsvp={openRsvp}
+              onDownload={pdf.download}
+              downloading={pdf.downloading}
+              music={music.available ? { playing: music.playing, onToggle: music.toggle } : undefined}
+              className="md:left-[54%]"
+            />
+          </>
+        )}
+        {rsvpRequested && <RsvpSheet open={rsvpOpen} onOpenChange={setRsvpOpen} token={token} wedding={wedding} guest={guest} />}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {/* Opening screen — template 1, the envelope (default). Starts music
+          inside the tap (onOpen) and hands off once (onOpened);
+          `envelopeOpened` is the shared "welcome finished" flag. */}
+      {!envelopeOpened && (
+        <EnvelopeWelcome
+          guestName={guestName}
+          monogram={`${names[0].charAt(0)}${names[1].charAt(0)}`.toUpperCase()}
+          onOpen={music.start}
+          onOpened={openEnvelope}
+        />
+      )}
 
       <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
         <HeroSection wedding={wedding} onRsvp={openRsvp} />

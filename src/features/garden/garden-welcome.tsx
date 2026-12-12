@@ -3,9 +3,9 @@
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Ornament } from '@/components/layout/ornament';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { GARDEN_ART_SIZES, namesSizeClass } from './names';
 import styles from './garden.module.css';
 
 /** Finished illustration: garden, floral arch and couple in one 1122x1402 WebP. */
@@ -118,8 +118,6 @@ export function GardenWelcome({ guestName, names, isHomeComing, onOpen, onOpened
 
   const playing = phase === 'playing';
   const [first, second] = names;
-  // Two long names would wrap to four lines of display script — step down.
-  const longNames = first.length + second.length > 26;
 
   return (
     <AnimatePresence onExitComplete={handOff}>
@@ -144,7 +142,7 @@ export function GardenWelcome({ guestName, names, isHomeComing, onOpen, onOpened
                   fill
                   preload
                   fetchPriority="high"
-                  sizes="(min-width: 768px) 60vw, 180vw"
+                  sizes={GARDEN_ART_SIZES}
                   className={styles.artImage}
                   onLoad={() => setArt('ready')}
                   onError={() => setArt('failed')}
@@ -163,55 +161,37 @@ export function GardenWelcome({ guestName, names, isHomeComing, onOpen, onOpened
                 </div>
                 {/* Live text from the wedding record, in ceremony order. */}
                 <p
-                  className={cn(
-                    styles.names,
-                    'display-script text-white',
-                    longNames
-                      ? 'text-[clamp(2rem,8.5vw,3rem)] md:text-[clamp(2.25rem,3.6vw,3.25rem)]'
-                      : 'text-[clamp(2.5rem,11vw,4.75rem)] md:text-[clamp(3rem,5vw,4.5rem)]',
-                  )}
+                  className={cn(styles.names, 'display-script text-scrim-ink', namesSizeClass(names))}
                   onAnimationEnd={(event) => {
                     if (event.target === event.currentTarget) namesShown();
                   }}
                 >
-                  <span>{first}</span> <span className="font-heading text-[0.5em] italic text-white/85">&amp;</span>{' '}
+                  <span>{first}</span> <span className="font-heading text-[0.5em] italic text-scrim-ink/85">&amp;</span>{' '}
                   <span>{second}</span>
                 </p>
               </>
             )}
           </div>
 
-          <div
-            className={cn(
-              styles.panel,
-              playing
-                ? 'md:bg-card'
-                : 'rounded-2xl bg-card/95 px-6 pb-6 pt-7 shadow-lifted backdrop-blur-sm md:rounded-none md:bg-card md:shadow-none',
-            )}
-          >
+          <div className={styles.panel} data-state={playing ? 'playing' : 'ready'}>
             {playing ? (
-              <>
-                <Ornament className="mb-6 hidden md:flex" />
-                <Button ref={skipRef} type="button" variant="outline" onClick={skip} className="min-w-44">
-                  Skip animation
-                </Button>
-              </>
+              <Button ref={skipRef} type="button" variant="outline" onClick={skip} className="min-w-44">
+                Skip animation
+              </Button>
             ) : (
-              <div className="mx-auto flex w-full max-w-sm flex-col items-center animate-in fade-in-0 slide-in-from-bottom-3 duration-700 fill-mode-both">
-                <p className="eyebrow mb-3">A special invitation for</p>
+              <div className={styles.address}>
                 <h1
                   id="garden-guest"
-                  className="font-heading text-[clamp(1.55rem,6.5vw,2.5rem)] leading-tight text-balance text-foreground [overflow-wrap:anywhere]"
+                  className="font-heading text-[clamp(1.75rem,7.5vw,2.5rem)] leading-[1.1] text-foreground [overflow-wrap:break-word] md:text-[clamp(2.25rem,3.4vw,3.25rem)]"
                 >
                   {guestName}
                 </h1>
-                <Ornament className="my-4" />
-                <p className="mb-5 max-w-[30ch] text-[0.95rem] text-muted-foreground">
+                <p className="mt-3 max-w-[32ch] text-base text-muted-foreground md:mt-5 md:text-lg">
                   {isHomeComing
-                    ? 'Together with our families, we invite you to celebrate our homecoming in the garden.'
-                    : 'Together with our families, we invite you to celebrate our wedding in the garden.'}
+                    ? 'Together with our families, we invite you to celebrate our homecoming.'
+                    : 'Together with our families, we invite you to celebrate our wedding.'}
                 </p>
-                <Button type="button" size="lg" onClick={open} className="min-w-52">
+                <Button type="button" size="lg" onClick={open} className="mt-6 w-full md:mt-9 md:w-auto md:min-w-52">
                   Open invitation
                 </Button>
               </div>

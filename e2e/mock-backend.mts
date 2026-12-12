@@ -335,6 +335,10 @@ const server = createServer(async (req, res) => {
   }
   // Tests that mutate state ask for a fresh guest: any "fresh-…" token
   // gets its own pending invite on first use.
+  // Admin preview links (signed `pv_` tokens on the real backend).
+  if (/^pv_[\w-]+$/.test(token) && !INVITES[token]) {
+    INVITES[token] = { guest: guest({ id: 'preview', firstName: 'Preview', lastName: 'Guest' }), wedding: wedding() };
+  }
   if (/^fresh-[\w-]+$/.test(token) && !INVITES[token]) {
     INVITES[token] = { guest: guest({ id: `guest-${token}` }), wedding: wedding() };
   }

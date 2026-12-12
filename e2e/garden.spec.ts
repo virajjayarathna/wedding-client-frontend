@@ -38,6 +38,30 @@ test.describe('garden welcome (template 2)', () => {
     await expect(page.getByRole('button', { name: 'Skip animation' })).toHaveCount(0);
   });
 
+  test('opens onto its own body: the painting stays, the sections follow', async ({ page }) => {
+    await page.goto(`/invite/${TOKENS.garden}`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open invitation' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Amaya.*Kavin/s })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Painting of Amaya and Kavin/ })).toBeVisible();
+    for (const title of ['Counting down', 'How it began', 'Photographs', 'Order of the day', 'The celebration', 'Kindly respond', 'Get in touch']) {
+      await expect(page.getByRole('heading', { level: 2, name: title })).toBeAttached();
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('photo row steps with its buttons, and the reply opens the RSVP sheet', async ({ page }) => {
+    await page.goto(`/invite/${TOKENS.garden}`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open invitation' }).click();
+    const previous = page.getByRole('button', { name: 'Previous photo' });
+    await previous.scrollIntoViewIfNeeded();
+    await expect(previous).toBeDisabled();
+    await page.getByRole('button', { name: 'Next photo' }).click();
+    await expect(page.getByText('2 of 6', { exact: true })).toBeVisible();
+    await page.locator('#rsvp').getByRole('button', { name: /Respond now|Change my response/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
   test.describe('with motion', () => {
     test.use({ reducedMotion: 'no-preference' });
 

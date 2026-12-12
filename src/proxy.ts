@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isAdminPreviewPath } from '@/domain/admin-preview';
 import { buildCsp } from '@/lib/csp';
 import { env } from '@/lib/env.server';
 
@@ -13,6 +14,9 @@ export function proxy(request: NextRequest) {
     nonce,
     isDev: process.env.NODE_ENV === 'development',
     apiOrigin: new URL(env.apiBaseUrl).origin,
+    // The admin's Style tab frames its own preview link; nothing else may be
+    // framed (X-Frame-Options is skipped for the same paths in next.config).
+    frameAncestor: isAdminPreviewPath(request.nextUrl.pathname) ? env.adminOrigin : null,
   });
 
   const requestHeaders = new Headers(request.headers);

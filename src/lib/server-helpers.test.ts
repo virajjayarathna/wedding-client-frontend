@@ -22,6 +22,13 @@ describe('buildCsp', () => {
     expect(csp).toContain('upgrade-insecure-requests');
   });
 
+  it('lets only the given origin frame an admin preview', () => {
+    const framed = buildCsp({ nonce: 'n', isDev: false, apiOrigin: 'https://api.example.com', frameAncestor: 'https://admin.example.com' });
+    expect(framed).toContain('frame-ancestors https://admin.example.com');
+    expect(framed).not.toContain("frame-ancestors 'none'");
+    expect(buildCsp({ nonce: 'n', isDev: false, apiOrigin: 'https://api.example.com', frameAncestor: null })).toContain("frame-ancestors 'none'");
+  });
+
   it('allows eval only in development', () => {
     expect(buildCsp({ nonce: 'n', isDev: true, apiOrigin: 'http://localhost:4000' })).toContain("'unsafe-eval'");
   });
