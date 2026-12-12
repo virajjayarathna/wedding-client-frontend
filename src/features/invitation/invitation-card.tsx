@@ -29,7 +29,7 @@ export function InvitationCard({ wedding, guestName }: InvitationCardProps) {
 
   return (
     <section id="invitation" aria-label="Your invitation" className="section bg-background">
-      <Reveal className="mx-auto max-w-2xl">
+      <Reveal variant="unfold" className="mx-auto max-w-2xl">
         <article className="frame-double paper-texture rounded-sm bg-card px-6 py-14 text-center shadow-soft sm:px-16 sm:py-20">
           <div className="mb-10 flex justify-center">
             {wedding.pdfLogoUrl ? (

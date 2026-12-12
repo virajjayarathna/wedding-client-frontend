@@ -7,6 +7,7 @@ import type { AdminPreviewOptions } from '@/domain/admin-preview';
 import type { WelcomeTemplate } from '@/domain/welcome-template';
 import { usePreviewBridge } from '@/hooks/use-preview-bridge';
 import { ActionBar } from '@/components/layout/action-bar';
+import { ScrollProgress } from '@/components/layout/scroll-motion';
 import { ContactSection } from '@/features/contacts/contact-section';
 import { CountdownSection } from '@/features/countdown/countdown-section';
 import { CrimsonWelcome } from '@/features/crimson/crimson-welcome';
@@ -298,6 +299,7 @@ export function InviteView({
       {!envelopeOpened && (
         <EnvelopeWelcome
           guestName={guestName}
+          names={names}
           monogram={`${names[0].charAt(0)}${names[1].charAt(0)}`.toUpperCase()}
           onOpen={music.start}
           onOpened={openEnvelope}
@@ -305,7 +307,7 @@ export function InviteView({
       )}
 
       <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
-        <HeroSection wedding={wedding} onRsvp={openRsvp} />
+        <HeroSection wedding={wedding} onRsvp={openRsvp} opened={envelopeOpened} />
         <InvitationCard wedding={wedding} guestName={guestName} />
         <CountdownSection weddingDate={wedding.weddingDate} />
         {wedding.loveStory && <StorySection story={wedding.loveStory} />}
@@ -319,6 +321,7 @@ export function InviteView({
 
       {envelopeOpened && (
         <>
+          <ScrollProgress />
           {spotifyEmbedUrl && <SpotifyPlayer embedUrl={spotifyEmbedUrl} />}
           <ActionBar
             onRsvp={openRsvp}

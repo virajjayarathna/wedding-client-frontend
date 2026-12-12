@@ -54,7 +54,8 @@ Rules:
 
 - Easing: `--ease-out` (expo-out). Durations: 150, 250 and 600ms.
 - No more than 1–2 animated elements per view. Reveal-on-scroll uses fade plus an 8–16px rise, played once.
-- The envelope and the gallery book are the only signature animations. Scroll reveals (`components/layout/reveal.tsx`) never hide content in the server HTML: they act only after hydration, only below the fold, and not at all under reduced motion.
+- The envelope and the gallery book are the only signature animations. Scroll reveals (`components/layout/reveal.tsx`) never hide content in the server HTML: they act only after hydration, only below the fold, and not at all under reduced motion. Variants: `rise` (default), `left`, `right`, `zoom`, `unfold`, `clip`, `stagger`, `heading` (styles in globals.css).
+- Never let reduced motion change rendered markup or a framer `initial`: the server can't know the preference, and a hydration mismatch (React #418) makes React discard the server DOM — early taps are lost. Branch on it only in `animate` / `transition` or CSS.
 - `prefers-reduced-motion` turns off transitions and keyframes globally. Components also check `useReducedMotion()` and skip parallax and particles.
 
 ## Accessibility checklist
@@ -133,12 +134,11 @@ Made with ui-ux-pro-max (`design`). Reference material: the design3 screenshots 
 
 ## Template 1 — "Envelope" (`features/envelope` + the shared body)
 
-Redesigned with Hallmark (`/hallmark redesign`, full depth, genre editorial, brand mode: the palette, faces and wax stay per couple). The opening is the sealed envelope; the body (hero, card, countdown, story, gallery book, venue, order of events, RSVP, contacts, footer) is used by this template only (template 2 now has its own).
+Redesigned with ui-ux-pro-max (`design`), December 2026. Palette, faces and wax stay per couple. The body (hero, card, countdown, story, album, venue, order of events, RSVP, contacts, footer) is used by this template only.
 
-- **Idea**: a printed card inside a left-aligned page. The invitation card is the one centred object; everything else is flush left, set large, and parted by hairlines rather than boxes.
-- **No labels above headings.** The old eyebrows are gone: each section opens with a hairline and an `h2` at `clamp(2.25rem, 9vw, 3.5rem)`. Small labels (`dt`, countdown units) are the body face in sentence case. No middle-dot strings, no tracked capitals.
-- **Hero**: cover photo fills the first screen, the couple's names rest at its foot in the script face (two lines, the second indented), then the date, venue and the RSVP button. Over a photo the copy uses `scrim` / `scrim-ink` (fixed tinted off-black and off-white), never raw black or white.
-- **Compositions**: card (centred) → figures (countdown, four numbers across, hairline-parted) → split (story: head left, text right) → book (unchanged) → split (venue: ruled facts beside the portrait) → rows (order of events) → statement (RSVP) → rows (contacts) → letter close.
-- **Dates**: the date is said in the hero, on the card and at the venue, not in the countdown or the footer.
-- **Tokens**: `--scrim`, `--scrim-ink` and `--shadow-ink` in `:root` (globals.css) cover everything the envelope module used to hard-code (`rgba()` shadows, a hex fill in an inline SVG).
-
+- **Opening**: one centred object on a sheet of stationery framed by a printed double rule — the back of an envelope (liner, letter, three pocket panels, flap, poured wax seal with the monogram). Above it the couple's names in script and the guest's name as the `h1`. Tap: the seal cracks into two jagged halves that fall away, the flap folds back over the top showing its dotted liner, the letter rises out of the pocket with "You are invited to celebrate" and the names, the envelope settles and the sheet fades onto the hero (2.7s). A light buzz on phones. Two seal pulses invite the tap, then stop.
+- **Hero**: the names, details and RSVP wait for the envelope (`opened`), then rise out of a blur one line after another while the cover photo settles from 112%. On scroll the photo drifts down and the copy drifts up and fades.
+- **Headings**: `SectionHeading` is a `Reveal` with the `heading` variant — the hairline (its `::before`) draws across from the left, then the title and lede rise.
+- **Album** (`features/gallery/book`): a cloth-bound album. Cloth = the couple's deepened primary taken most of the way to `scrim`, so `scrim-ink` lettering always reads; gilt = `primary-light`. The cover sets the first photo in an arched, debossed window with the names in script. Every leaf turns in real 3D (`rotateY` motion value per leaf; z-index and page shading follow the turn frame by frame). From 768px it is an open two-page spread (a closed album slides so its board is centred); on phones one page at a time, a turned page swinging off past the spine. Tap a side, swipe, arrow keys / Home / End, or the round buttons with a page count and progress hairline. Only leaves within two of the open one render photos (eager: browsers skip lazy images inside 3D leaves). Tilts up off the table as it scrolls in.
+- **Scroll motion**: card unfolds (`unfold`), countdown figures and story paragraphs stagger, venue facts slide in and the portrait wipes up (`clip`), order of events draws a thread down its left edge with a dot per row (`ScrollThread`), contacts slide in, footer rule draws. A gold reading hairline fills along the top (`ScrollProgress`). All off under reduced motion.
+- **No labels above headings**, no tracked capitals: small labels are the body face in sentence case.

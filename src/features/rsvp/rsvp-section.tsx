@@ -34,7 +34,7 @@ export function RsvpSection({ wedding, guest, onRespond }: RsvpSectionProps) {
     <section id="rsvp" aria-labelledby="rsvp-title" className="section paper-texture bg-surface scroll-mt-4">
       <div className="section-inner">
         <SectionHeading id="rsvp-title" title="Kindly respond" />
-        <Reveal className="max-w-3xl">
+        <Reveal variant="stagger" className="max-w-3xl">
           <p className="font-heading text-[clamp(1.75rem,6vw,2.75rem)] leading-[1.1] text-foreground" aria-live="polite">
             {title}
           </p>

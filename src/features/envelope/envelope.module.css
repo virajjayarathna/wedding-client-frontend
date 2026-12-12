@@ -1,11 +1,24 @@
-/* Hallmark · shape: Invitation Card (a centred card object, the rest left-aligned) · genre: editorial · theme: brand (per-couple palette, fonts and wax from lib/theme.ts) · hero: Ledge · nav: none, a floating action pill · footer: letter close · signature: the sealed envelope opening onto the cover photo
- * axes: couple palette/couple heading + script/couple accent · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, the envelope is the product's own signature so its shape stays; the type, rules and left-aligned rhythm around it are what changed */
-/* Hallmark · waive 47c · one control, the envelope button, with a card and seal inside · the envelope is what the guest taps to open the invitation, so its flaps are the interaction and not a picture standing in for a photograph */
-/* Hallmark · waive 80 · built from flat tonal planes and a monogram seal, a control and not a scene · the envelope opens the guest's invitation and carries the couple's own initials, never a drawing of a place or a person */
-/* Hallmark · dismissed 54 · each section's aria-labelledby names the h2 that SectionHeading renders for it · the linter cannot see through the component, the heading exists in every section */
+/*
+ * Template 1 — the opening envelope.
+ *
+ * One object, centred on a sheet of stationery: the back of an envelope held
+ * shut by the couple's wax seal. Built from layered planes (liner, letter,
+ * pocket, flap, seal) so each can move on its own; colours are the couple's
+ * theme tokens only (card, surface, ornament, envelope paper, seal).
+ *
+ * Stacking inside the envelope, back to front:
+ *   back (liner, 0) → flap once folded (1) → letter (2) → pocket (3)
+ *   → flap while closed (5) → seal (6)
+ */
 
 .overlay {
+  --env-paper: color-mix(in oklch, var(--card) 38%, var(--envelope-paper));
+  --env-paper-hi: color-mix(in oklch, var(--card) 62%, var(--envelope-paper));
+  --env-paper-lo: color-mix(in oklch, var(--env-paper) 86%, var(--shadow-ink));
+  --env-liner-dot: color-mix(in oklch, var(--ornament) 45%, transparent);
+  --env-liner-bg: color-mix(in oklch, var(--card) 88%, var(--ornament));
+  --env-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -13,162 +26,416 @@
   flex-direction: column;
   align-items: center;
   justify-content: safe center;
-  overflow-y: auto;
-  padding: 2rem 1.5rem;
-  background: var(--bg-ivory);
-  perspective: 1200px;
+  gap: clamp(1.75rem, 5svh, 3rem);
+  overflow: hidden auto;
+  padding: max(2.5rem, env(safe-area-inset-top)) 1.5rem max(2.5rem, env(safe-area-inset-bottom));
+  background-color: var(--surface);
+  background-image:
+    var(--env-grain),
+    radial-gradient(110% 70% at 50% 42%, var(--card) 0%, transparent 70%),
+    radial-gradient(140% 100% at 50% 50%, transparent 55%, color-mix(in oklch, var(--shadow-ink) 10%, transparent));
+  text-align: center;
 }
 
-/* The greeting and the envelope share one column, so their left edges line up. */
-.stage {
-  width: min(100%, 34rem);
-}
-
-.envelopeContainer {
-  position: relative;
-  /* Fits both a narrow phone and a short laptop screen, keeping 25:16. */
-  width: min(100%, 34rem, 62svh);
-  aspect-ratio: 25 / 16;
-  flex-shrink: 0;
-  margin-top: 2.5rem;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  filter: drop-shadow(0 18px 24px color-mix(in oklch, var(--shadow-ink) 22%, transparent));
-}
-
-.envelopeBack {
-  position: absolute;
-  inset: 0;
-  background: var(--envelope-paper-dark);
-  border-radius: 3px;
-}
-
-/* The card inside the envelope */
-.cardInside {
-  position: absolute;
-  left: 5%;
-  right: 5%;
-  top: 5%;
-  bottom: 5%;
-  background: var(--card);
-  border: 1px solid color-mix(in oklch, var(--ornament) 55%, transparent);
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1; /* Behind front, above back */
-}
-
-.cardInnerBorder {
-  position: absolute;
-  inset: 8px;
+/* A printed double rule just inside the screen edge: stationery, not an app. */
+.frame {
+  position: fixed;
+  inset: clamp(0.625rem, 2.5vw, 1.25rem);
+  pointer-events: none;
   border: 1px solid color-mix(in oklch, var(--ornament) 45%, transparent);
+  border-radius: 2px;
 }
 
-.cardInitials {
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
-  color: var(--muted-foreground);
-}
-
-.envelopeFront {
+.frame::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  z-index: 3; /* Above the card */
-  border-radius: 3px;
-  overflow: hidden;
+  inset: 5px;
+  border: 1px solid color-mix(in oklch, var(--ornament) 22%, transparent);
+  border-radius: 1px;
 }
 
-/* Three flat planes make the closed side; the tone step between them is the fold. */
-.envelopeLeftFlap,
-.envelopeRightFlap,
-.envelopeBottomFlap {
-  position: absolute;
-  inset: 0;
+/* ── Greeting ─────────────────────────────────────────────────────────── */
+
+.greeting {
+  position: relative;
+  width: min(100%, 30rem);
 }
 
-.envelopeLeftFlap {
-  clip-path: polygon(0 0, 55% 50%, 0 100%);
-  background-color: color-mix(in oklch, var(--envelope-paper) 92%, var(--shadow-ink));
+.couple {
+  font-family: var(--font-script);
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  line-height: 1.1;
+  color: var(--primary-ink);
 }
 
-.envelopeRightFlap {
-  clip-path: polygon(100% 0, 100% 100%, 45% 50%);
-  background-color: color-mix(in oklch, var(--envelope-paper) 88%, var(--shadow-ink));
+.amp {
+  font-size: 0.8em;
+  color: var(--primary-ink);
 }
 
-.envelopeBottomFlap {
-  /* Slightly overlaps the centre */
-  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
-  background-color: var(--envelope-paper);
+.guest {
+  margin-top: 1.25rem;
+  color: var(--foreground);
+  text-wrap: balance;
 }
 
-.envelopeFlap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 60%;
-  z-index: 4; /* Topmost initially */
-  transform-origin: top;
-  filter: drop-shadow(0 6px 8px color-mix(in oklch, var(--shadow-ink) 30%, transparent)); /* One shadow for the flap and the seal together */
-}
-
-.envelopeFlapShape {
-  position: absolute;
-  inset: 0;
-  background-color: color-mix(in oklch, var(--envelope-paper) 96%, var(--card));
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-
-.waxSeal {
-  position: absolute;
-  bottom: -35px; /* Overlap the flap point */
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70px;
-  height: 70px;
-  background: radial-gradient(circle at 35% 35%, var(--seal-light), var(--seal) 55%, var(--seal-dark));
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 12px color-mix(in oklch, var(--seal-dark) 80%, transparent),
-    0 6px 10px color-mix(in oklch, var(--shadow-ink) 35%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 5;
-}
-
-.waxSealInner {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ornament);
-  box-shadow: inset 0 3px 8px color-mix(in oklch, var(--seal-dark) 70%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.waxSealLetter {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-style: italic;
-  letter-spacing: 0.04em;
-  color: var(--wd-primary-light); /* Light accent reads on every seal colour */
-  text-shadow: 0 1px 3px color-mix(in oklch, var(--seal-dark) 90%, transparent);
-  line-height: 1;
-}
-
-/* The line that says what to do; it fades out as the envelope opens. */
-.instructionText {
-  margin-top: 2rem;
-  width: min(100%, 34rem);
+.guestLead {
+  display: block;
   font-family: var(--font-sans);
   font-size: 1rem;
   color: var(--muted-foreground);
+}
+
+.guestName {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 8.5vw, 3rem);
+  line-height: 1.08;
+}
+
+/* ── Envelope ─────────────────────────────────────────────────────────── */
+
+.scene {
+  position: relative;
+  width: min(100%, 30rem, calc(40svh * 1.42));
+  flex-shrink: 0;
+}
+
+.envelope {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.42;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  perspective: 1400px;
+  -webkit-tap-highlight-color: transparent;
+  filter:
+    drop-shadow(0 2px 2px color-mix(in oklch, var(--shadow-ink) 12%, transparent))
+    drop-shadow(0 22px 30px color-mix(in oklch, var(--shadow-ink) 20%, transparent));
+}
+
+.envelope:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 10px;
+}
+
+.envelope:disabled {
+  cursor: default;
+}
+
+/* Soft contact shadow on the table. */
+.floorShadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -7%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--shadow-ink) 20%, transparent), transparent);
+  filter: blur(6px);
+  z-index: -1;
+}
+
+/* Inside back of the envelope: the patterned liner. */
+.back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background-color: var(--env-liner-bg);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--env-liner-dot) 1.2px, transparent 1.6px),
+    radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--ornament) 22%, transparent) 0.8px, transparent 1.2px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--shadow-ink) 16%, transparent), transparent 40%);
+  background-size: 14px 14px, 14px 14px, 100% 100%;
+  background-position: 0 0, 7px 7px, 0 0;
+}
+
+/* ── Letter ───────────────────────────────────────────────────────────── */
+
+.letter {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 88%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7% 8% 0;
+  border-radius: 3px;
+  background-color: var(--card);
+  background-image: var(--env-grain);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--ornament) 30%, transparent),
+    0 -6px 18px -8px color-mix(in oklch, var(--shadow-ink) 25%, transparent);
+}
+
+/* Fine double rule just inside the letter's edge. */
+.letterRule {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid color-mix(in oklch, var(--ornament) 50%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.letterMonogram {
+  display: grid;
+  place-items: center;
+  width: clamp(2.25rem, 10vw, 3rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklch, var(--ornament) 70%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-serif);
+  font-size: clamp(0.85rem, 3.4vw, 1.1rem);
+  letter-spacing: 0.04em;
+  color: var(--primary-ink);
+}
+
+.letterLead {
+  margin-top: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.7rem, 2.8vw, 0.875rem);
+  color: var(--muted-foreground);
+}
+
+.letterNames {
+  margin-top: 0.15rem;
+  font-family: var(--font-script);
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  line-height: 1.15;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+/* ── Pocket (front panels) ────────────────────────────────────────────── */
+
+.pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pocketSide {
+  position: absolute;
+  inset: 0;
+  background-image: var(--env-grain);
+}
+
+.pocketSide[data-side='left'] {
+  clip-path: polygon(0 0, 52% 54%, 0 100%);
+  background-color: var(--env-paper);
+  background-image:
+    var(--env-grain),
+    linear-gradient(90deg, var(--env-paper-hi), var(--env-paper) 45%, var(--env-paper-lo));
+}
+
+.pocketSide[data-side='right'] {
+  clip-path: polygon(100% 0, 100% 100%, 48% 54%);
+  background-color: var(--env-paper);
+  background-image:
+    var(--env-grain),
+    linear-gradient(270deg, var(--env-paper-hi), var(--env-paper) 45%, var(--env-paper-lo));
+}
+
+/* The bottom panel overlaps both sides; its fold edge throws a soft shadow up. */
+.pocketBottomWrap {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 -2px 3px color-mix(in oklch, var(--shadow-ink) 16%, transparent));
+}
+
+.pocketBottom {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 0 97%, 47% 47%, 50% 46%, 53% 47%, 100% 97%, 100% 100%);
+  background-color: var(--env-paper-hi);
+  background-image:
+    var(--env-grain),
+    linear-gradient(to top, var(--env-paper) 0%, var(--env-paper-hi) 70%);
+}
+
+/* ── Flap ─────────────────────────────────────────────────────────────── */
+
+.flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 60%;
+  z-index: 5;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.flapOuter,
+.flapInner {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 53% 96%, 50% 100%, 47% 96%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flapOuter {
+  background-color: var(--env-paper);
+  background-image:
+    var(--env-grain),
+    linear-gradient(to bottom, var(--env-paper-lo) 0%, var(--env-paper) 20%, var(--env-paper-hi) 100%);
+  border-radius: 6px 6px 0 0;
+}
+
+/* The flap's inside carries the liner; seen once it folds back. */
+.flapInner {
+  transform: rotateX(180deg);
+  background-color: var(--env-liner-bg);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--env-liner-dot) 1.2px, transparent 1.6px),
+    radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--ornament) 22%, transparent) 0.8px, transparent 1.2px);
+  background-size: 14px 14px;
+  background-position: 0 0, 7px 7px;
+}
+
+/* ── Seal ─────────────────────────────────────────────────────────────── */
+
+.sealSlot {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  z-index: 6;
+  width: clamp(4rem, 19%, 5.5rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sealHalf {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 3px 4px color-mix(in oklch, var(--seal-dark) 55%, transparent));
+}
+
+/* A jagged crack down the middle; the two halves are exact complements. */
+.sealLeft {
+  clip-path: polygon(0 0, 52% 0, 47% 22%, 55% 40%, 46% 58%, 53% 78%, 48% 100%, 0 100%);
+}
+
+.sealRight {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 53% 78%, 46% 58%, 55% 40%, 47% 22%);
+}
+
+.seal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.sealWax {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--seal);
+}
+
+/* Light from the top left across the poured wax. */
+.seal::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, color-mix(in oklch, var(--seal-light) 85%, transparent), transparent 55%);
+  z-index: 1;
+}
+
+/* The pressed ring of the stamp. */
+.sealRing {
+  position: absolute;
+  inset: 17%;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 55%, var(--seal), var(--seal-dark) 130%);
+  box-shadow:
+    inset 0 2px 5px color-mix(in oklch, var(--seal-dark) 85%, transparent),
+    inset 0 -1px 1px color-mix(in oklch, var(--seal-light) 60%, transparent),
+    0 1px 0 color-mix(in oklch, var(--seal-light) 50%, transparent);
+}
+
+.sealRing::after {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklch, var(--seal-light) 55%, transparent);
+}
+
+.sealLetter {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 4.6vw, 1.35rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: color-mix(in oklch, var(--seal-light) 45%, var(--scrim-ink));
+  text-shadow:
+    0 -1px 0 color-mix(in oklch, var(--seal-dark) 90%, transparent),
+    0 1px 0 color-mix(in oklch, var(--seal-light) 40%, transparent);
+}
+
+/* Two soft rings breathe out from the seal, then stop: an invitation to tap. */
+.sealPulse {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in oklch, var(--seal) 55%, transparent);
+  animation: seal-pulse 2.4s var(--ease-out) 1.8s 3 both;
+}
+
+@keyframes seal-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* ── Hint ─────────────────────────────────────────────────────────────── */
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.hintDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--seal);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--seal) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sealPulse {
+    display: none;
+  }
 }

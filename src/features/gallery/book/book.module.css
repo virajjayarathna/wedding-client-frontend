@@ -1,490 +1,629 @@
 /*
- * THE CHRONICLE — an aged, gilt-edged tome.
+ * The photo album — a cloth-bound book whose leaves turn in 3D.
  *
- * Layout in one paragraph: `.wrap` is an ordinary in-flow column, `.stage` is
- * the fixed-aspect frame the book sits in, and `.spread` is whichever single
- * cover or left-right page pair is currently showing — Book.tsx crossfades
- * one `.spread` out and the next in on every turn. Nothing here is 3D; there
- * is no perspective, no per-strip geometry, no leaf that bows.
+ * `.scene` → `.tilt` (scroll-linked tilt off the table) → `.stage` (fixed
+ * aspect, takes the taps and swipes) → `.book` (slides so a closed album is
+ * centred; holds the perspective) → boards, page block, leaves.
  *
- * Colour comes from theme tokens only; see the --book-* block in globals.css.
+ * Each `.leaf` is one sheet: `transform-style: preserve-3d` for its two faces,
+ * while `.book` itself stays flat, so leaves stack by z-index (set per frame
+ * from the turn) rather than fighting in depth.
+ *
+ * Colours: the couple's theme only. The cloth is their deepened primary taken
+ * most of the way to the fixed `scrim`, so the light `scrim-ink` lettering on
+ * it always reads; paper pages are `card` with the usual guarded text tokens.
  */
 
-/* ── Shell ─────────────────────────────────────────────────────────────── */
-
-/*
- * The book is an ordinary in-flow block. It used to pin itself with a sticky,
- * viewport-tall stage and take over the page's scroll, which was the wrong
- * bargain: the reader could not get past it, and it never fitted a phone.
- * Turning is a hand gesture now — see useSpreadNav.
- */
 .wrap {
+  --bk-oh: clamp(5px, 1.3vw, 11px); /* how far the boards stand proud of the paper */
+  --bk-cloth: color-mix(in oklch, var(--primary-deep) 34%, var(--scrim));
+  --bk-cloth-hi: color-mix(in oklch, var(--bk-cloth) 80%, var(--primary-light));
+  --bk-cloth-lo: color-mix(in oklch, var(--bk-cloth) 70%, var(--scrim));
+  --bk-foil: color-mix(in oklch, var(--primary-light) 75%, var(--ornament));
+  --bk-on-cloth: var(--scrim-ink);
+  --bk-paper-edge: color-mix(in oklch, var(--card) 86%, var(--shadow-ink));
+  --bk-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1rem, 3vw, 2.25rem);
   width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
 }
 
 .heading {
-  text-align: center;
-  pointer-events: none;
+  align-self: stretch;
+}
+
+/* ── Scene ────────────────────────────────────────────────────────────── */
+
+.scene {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  perspective: 1400px;
+  perspective-origin: 50% 0%;
+}
+
+.tilt {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  will-change: transform;
 }
 
 .stage {
   position: relative;
-  /* Sized from the column it sits in, never from the viewport — the section's
-     own padding is what keeps it clear of the screen edges. No max-height:
-     with a definite width, capping the height only breaks the aspect ratio. */
   width: 100%;
-  max-width: 1040px;
-  aspect-ratio: 2 / 1.3;
-  overflow: hidden;
-  /* Vertical panning stays with the browser; horizontal swipes reach us. */
-  touch-action: pan-y;
   outline: none;
   cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Wide enough to read, never taller than the screen around it. */
+.stage[data-layout='spread'] {
+  max-width: min(1000px, calc((100svh - 13rem) * 1.46));
+  aspect-ratio: 1.46;
+}
+
+/* One page at a time: a turned page swings away past the spine and is clipped. */
+.stage[data-layout='single'] {
+  max-width: min(24rem, calc((100svh - 13rem) * 0.74));
+  aspect-ratio: 0.74;
+  overflow-x: clip;
 }
 
 .stage:focus-visible {
-  outline: 1px solid var(--book-gilt);
-  outline-offset: 18px;
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 14px;
+  border-radius: 4px;
 }
 
-@media (max-width: 767px) {
-  .stage {
-    aspect-ratio: 2 / 1.5;
-  }
-}
-
-/* Candle light pooling behind the book. */
-.glow {
-  position: absolute;
-  inset: -18% -12%;
-  pointer-events: none;
-  background: radial-gradient(
-    58% 52% at 50% 44%,
-    rgba(255, 216, 150, 0.22),
-    rgba(255, 190, 120, 0.07) 45%,
-    transparent 72%
-  );
-  opacity: 0.7;
-}
-
-/* The sewn seam down the spine, visible behind every spread. */
-.seam {
-  position: absolute;
-  top: 1%;
-  bottom: 1%;
-  left: 50%;
-  width: 14px;
-  transform: translateX(-50%);
-  border-radius: 3px;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 16px,
-      rgba(255, 226, 175, 0.5) 16px 22px,
-      transparent 22px 38px
-    ),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.5));
-}
-
-/* ── Spread ────────────────────────────────────────────────────────────── */
-
-.spread {
+.book {
   position: absolute;
   inset: 0;
-  display: flex;
+  perspective: 2600px;
 }
 
-.pageLeft,
-.pageRight {
-  width: 50%;
-  height: 100%;
-  display: flex;
+.stage[data-layout='single'] .book {
+  perspective: 1500px;
+  perspective-origin: 0% 50%;
 }
 
-/* A cover stands alone, at one page's width, centred in the stage. */
-.pageSingle {
-  width: 50%;
-  height: 100%;
-  margin: 0 auto;
-  display: flex;
+/* ── Boards and page block ────────────────────────────────────────────── */
+
+.board {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background-color: var(--bk-cloth);
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in oklch, var(--bk-on-cloth) 2.5%, transparent) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, color-mix(in oklch, var(--scrim) 8%, transparent) 0 1px, transparent 1px 2px);
+  box-shadow:
+    0 2px 3px color-mix(in oklch, var(--shadow-ink) 18%, transparent),
+    0 26px 40px -18px color-mix(in oklch, var(--shadow-ink) 45%, transparent);
 }
 
-/* ── Paper ─────────────────────────────────────────────────────────────── */
+.boardLeft {
+  left: 0;
+  right: 50%;
+  border-radius: 4px 0 0 4px;
+}
+
+.boardRight {
+  left: 50%;
+  right: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+/* The edges of the pages still to come (or already read), under the leaves. */
+.block {
+  position: absolute;
+  top: var(--bk-oh);
+  bottom: var(--bk-oh);
+  background: var(--card);
+}
+
+.blockRight {
+  left: 50%;
+  right: var(--bk-oh);
+  box-shadow:
+    1px 1px 0 var(--bk-paper-edge),
+    2px 2px 0 var(--card),
+    3px 3px 0 var(--bk-paper-edge),
+    4px 4px 0 var(--card),
+    5px 5px 0 var(--bk-paper-edge);
+}
+
+.blockLeft {
+  left: var(--bk-oh);
+  right: 50%;
+  box-shadow:
+    -1px 1px 0 var(--bk-paper-edge),
+    -2px 2px 0 var(--card),
+    -3px 3px 0 var(--bk-paper-edge),
+    -4px 4px 0 var(--card),
+    -5px 5px 0 var(--bk-paper-edge);
+}
+
+.stage[data-layout='single'] .blockRight {
+  left: 0;
+}
+
+/* ── Leaves ───────────────────────────────────────────────────────────── */
+
+.leaf {
+  position: absolute;
+  top: var(--bk-oh);
+  bottom: var(--bk-oh);
+  left: 50%;
+  right: var(--bk-oh);
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+}
+
+.stage[data-layout='single'] .leaf {
+  left: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Safari needs the faces on their own layer to honour backface-visibility. */
+  transform: translateZ(0.1px);
+}
+
+.faceBack {
+  transform: rotateY(180deg) translateZ(0.1px);
+}
+
+/* Boards are bigger than the paper: stand them proud on the three outer edges. */
+.faceBoard[data-side='front'] {
+  inset: calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.faceBoard[data-side='back'] {
+  inset: calc(-1 * var(--bk-oh)) 0 calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh));
+  border-radius: 4px 0 0 4px;
+}
+
+/* The phone layout's back board, under every leaf. */
+.base {
+  inset: 0;
+  right: 0;
+  border-radius: 0 4px 4px 0;
+  box-shadow:
+    0 2px 3px color-mix(in oklch, var(--shadow-ink) 18%, transparent),
+    0 26px 40px -18px color-mix(in oklch, var(--shadow-ink) 45%, transparent);
+}
+
+/* Light across a turning page (opacity driven from the turn). */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--shadow-ink);
+  opacity: 0;
+}
+
+/* ── Paper ────────────────────────────────────────────────────────────── */
 
 .paper {
+  position: absolute;
+  inset: 0;
+  background-color: var(--card);
+  background-image:
+    var(--bk-grain),
+    radial-gradient(120% 90% at 50% 40%, transparent 60%, color-mix(in oklch, var(--shadow-ink) 5%, transparent));
+}
+
+/* The gutter: paper curving down into the spine. */
+.paper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  pointer-events: none;
+}
+
+.face[data-side='front'] .paper::before {
+  left: 0;
+  background: linear-gradient(90deg, color-mix(in oklch, var(--shadow-ink) 16%, transparent), color-mix(in oklch, var(--shadow-ink) 4%, transparent) 35%, transparent);
+}
+
+.face[data-side='back'] .paper::before {
+  right: 0;
+  background: linear-gradient(270deg, color-mix(in oklch, var(--shadow-ink) 16%, transparent), color-mix(in oklch, var(--shadow-ink) 4%, transparent) 35%, transparent);
+}
+
+.folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 12px;
+  font-size: clamp(10px, 3.2cqi, 14px);
+  color: var(--muted-foreground);
+}
+
+/* ── Photographs ──────────────────────────────────────────────────────── */
+
+.platePage {
+  display: flex;
+  padding: 9% 9% 13%;
+}
+
+.plate {
   position: relative;
   flex: 1;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--ornament) 10%, var(--card));
+  box-shadow:
+    0 0 0 clamp(3px, 1.4cqi, 7px) var(--bk-on-cloth),
+    0 0 0 calc(clamp(3px, 1.4cqi, 7px) + 1px) color-mix(in oklch, var(--ornament) 30%, transparent),
+    0 12px 24px -10px color-mix(in oklch, var(--shadow-ink) 40%, transparent);
+}
+
+.plateImg {
+  object-fit: cover;
+}
+
+/* ── Text pages ───────────────────────────────────────────────────────── */
+
+.textPage {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(10px, 2.4vw, 30px);
-  background-color: var(--book-paper);
-  background-image:
-    var(--book-grain),
-    radial-gradient(90% 70% at 50% 45%, rgba(255, 252, 244, 0.85), transparent 70%),
-    radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(120, 92, 46, 0.16)),
-    linear-gradient(120deg, rgba(196, 164, 108, 0.14), rgba(150, 118, 66, 0.08));
-  background-size: 160px 160px, auto, auto, auto;
-  background-blend-mode: multiply, normal, normal, normal;
-  overflow: hidden;
-}
-
-/* Foxing — a few faint age blooms, placed differently on each page via --fox. */
-.paper::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  background:
-    radial-gradient(9px 7px at calc(18% + var(--fox, 0) * 7%) 22%, rgba(150, 112, 52, 0.16), transparent 70%),
-    radial-gradient(14px 10px at calc(72% - var(--fox, 0) * 9%) 78%, rgba(150, 112, 52, 0.13), transparent 70%),
-    radial-gradient(6px 6px at calc(44% + var(--fox, 0) * 4%) 61%, rgba(150, 112, 52, 0.14), transparent 70%);
-}
-
-.paperRecto {
-  border-left: 1px solid rgba(96, 66, 24, 0.18);
-  box-shadow: inset 14px 0 26px -8px var(--book-gutter), inset 0 0 40px rgba(120, 92, 46, 0.14);
-}
-
-.paperVerso {
-  border-right: 1px solid rgba(96, 66, 24, 0.18);
-  box-shadow: inset -14px 0 26px -8px var(--book-gutter), inset 0 0 40px rgba(120, 92, 46, 0.14);
-}
-
-/* ── Mounted photographic plate ────────────────────────────────────────── */
-
-.plate {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: rotate(var(--tilt, 0deg));
-}
-
-.plateMount {
-  position: absolute;
-  inset: 0;
-  padding: clamp(5px, 1.1vw, 11px);
-  padding-bottom: clamp(14px, 3vw, 30px);
-  background: linear-gradient(160deg, #fffdf7, #f2ead8);
-  box-shadow:
-    0 1px 2px rgba(60, 40, 12, 0.28),
-    0 10px 22px -8px rgba(40, 24, 6, 0.45);
-}
-
-.plateImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: rgba(120, 92, 46, 0.1);
-}
-
-.plateCaption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(3px, 0.9vw, 9px);
+  padding: 12% 12% 14%;
   text-align: center;
-  font-family: var(--font-script);
-  font-size: clamp(9px, 1.5vw, 15px);
-  color: rgba(76, 54, 22, 0.75);
 }
 
-/* Paper photo-corners. */
-.corner {
-  position: absolute;
-  width: clamp(11px, 2.2vw, 22px);
-  height: clamp(11px, 2.2vw, 22px);
-  background: linear-gradient(135deg, rgba(84, 60, 24, 0.5), rgba(48, 33, 12, 0.72));
-  box-shadow: inset 0 0 4px rgba(255, 240, 210, 0.28);
+.flourish {
+  width: 42%;
+  height: auto;
+  margin: 6% auto;
+  color: var(--ornament);
 }
 
-.cTL { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.cTR { top: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 0); }
-.cBL { bottom: 0; left: 0; clip-path: polygon(0 0, 0 100%, 100% 100%); }
-.cBR { bottom: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-
-/* ── Typography on paper ───────────────────────────────────────────────── */
-
-.rule {
-  width: 46%;
-  height: 1px;
-  margin: clamp(6px, 1.4vh, 14px) auto;
-  background: linear-gradient(90deg, transparent, var(--book-gilt), transparent);
-  opacity: 0.7;
-}
-
-.script {
-  font-family: var(--font-script);
-  color: var(--book-gilt-lo);
-  font-size: clamp(17px, 3.4vw, 40px);
-  line-height: 1.25;
-}
-
-.serif {
+.titleMonogram {
+  display: grid;
+  place-items: center;
+  width: 17cqi;
+  aspect-ratio: 1;
+  margin-bottom: 7%;
+  border: 1px solid var(--ornament);
+  border-radius: 50%;
   font-family: var(--font-serif);
-  color: var(--book-ink);
+  font-size: 18px;
+  font-size: 5.4cqi;
+  letter-spacing: 0.04em;
+  color: var(--primary-ink);
+  box-shadow: 0 0 0 4px var(--card), 0 0 0 5px color-mix(in oklch, var(--ornament) 40%, transparent);
 }
 
-.smallCaps {
+.titleLead {
   font-family: var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.34em;
-  font-size: clamp(7px, 1.05vw, 11px);
-  color: rgba(96, 66, 24, 0.7);
+  font-size: 13px;
+  font-size: 3.8cqi;
+  color: var(--muted-foreground);
+}
+
+.titleNames {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2%;
+  font-family: var(--font-script);
+  font-size: 40px;
+  font-size: 12cqi;
+  line-height: 1.05;
+  color: var(--foreground);
+}
+
+.titleAmp {
+  font-size: 0.6em;
+  line-height: 1.3;
+  color: var(--primary-ink);
+}
+
+.titleDate {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  font-size: 4.2cqi;
+  color: var(--muted-foreground);
 }
 
 .verse {
   font-family: var(--font-serif);
   font-style: italic;
-  color: rgba(58, 42, 20, 0.86);
-  font-size: clamp(10px, 1.5vw, 16px);
-  line-height: 1.85;
-  text-align: center;
+  font-size: 17px;
+  font-size: 5.4cqi;
+  line-height: 1.65;
+  color: var(--foreground);
+  text-wrap: balance;
 }
 
-/* Illuminated initial. */
+.verseLine {
+  display: block;
+}
+
 .dropCap {
-  float: left;
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 1.9em;
+  line-height: 0.5;
+  margin-right: 0.04em;
+  color: var(--primary-ink);
+}
+
+.closingScript {
+  font-family: var(--font-script);
+  font-size: 30px;
+  font-size: 9.5cqi;
+  line-height: 1.15;
+  color: var(--primary-ink);
+}
+
+.closingNames {
+  margin-top: 8%;
   font-family: var(--font-serif);
-  font-size: clamp(34px, 7vw, 74px);
-  line-height: 0.82;
-  margin: 4px 10px 0 0;
-  padding: clamp(4px, 1vw, 10px);
-  color: var(--book-gilt-lo);
-  border: 1px solid var(--book-gilt);
-  background: radial-gradient(circle at 32% 28%, rgba(255, 246, 220, 0.9), rgba(212, 175, 55, 0.16));
-  box-shadow: inset 0 0 0 3px rgba(255, 250, 232, 0.7);
+  font-size: 15px;
+  font-size: 4.6cqi;
+  color: var(--foreground);
 }
 
-/* Faint filigree watermark, so an all-text page never looks bare. */
-.watermark {
-  position: absolute;
-  inset: 14%;
-  pointer-events: none;
-  opacity: 0.07;
-  color: var(--book-gilt-lo);
-}
-
-/* ── Endpapers ─────────────────────────────────────────────────────────── */
+/* ── Endpapers ────────────────────────────────────────────────────────── */
 
 .endpaper {
-  background-color: var(--book-paper);
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in oklch, var(--card) 88%, var(--ornament));
   background-image:
-    var(--book-grain),
-    radial-gradient(circle at 50% 50%, transparent 62%, rgba(96, 66, 24, 0.16)),
-    repeating-conic-gradient(
-      from 30deg at 50% 50%,
-      var(--primary-soft) 0deg 10deg,
-      transparent 10deg 20deg
-    ),
-    linear-gradient(135deg, rgba(150, 118, 66, 0.16), rgba(196, 164, 108, 0.1));
-  background-size: 160px 160px, auto, 90px 90px, auto;
-  background-blend-mode: multiply, normal, normal, normal;
+    radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--ornament) 45%, transparent) 1.2px, transparent 1.7px),
+    radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--ornament) 25%, transparent) 0.8px, transparent 1.3px),
+    radial-gradient(120% 100% at 50% 50%, transparent 55%, color-mix(in oklch, var(--shadow-ink) 12%, transparent));
+  background-size: 16px 16px, 16px 16px, 100% 100%;
+  background-position: 0 0, 8px 8px, 0 0;
+  box-shadow: inset 0 0 0 var(--bk-oh) var(--bk-cloth);
 }
 
-.wax {
-  width: clamp(34px, 6vw, 62px);
-  height: clamp(34px, 6vw, 62px);
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, var(--seal-light), var(--seal) 48%, var(--seal-dark) 100%);
-  box-shadow: 0 4px 10px rgba(40, 6, 6, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-serif);
-  font-size: clamp(12px, 2.2vw, 22px);
-  color: rgba(255, 232, 210, 0.82);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-}
-
-/* ── Cover ─────────────────────────────────────────────────────────────── */
+/* ── Covers ───────────────────────────────────────────────────────────── */
 
 .cover {
-  position: relative;
-  flex: 1;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(16px, 3.6vw, 44px);
-  background-color: var(--book-leather);
-  background-image:
-    var(--book-grain),
-    radial-gradient(110% 85% at 32% 16%, rgba(255, 226, 190, 0.2), transparent 60%),
-    linear-gradient(150deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.8) 100%);
-  background-size: 160px 160px, auto, auto;
-  background-blend-mode: overlay, screen, multiply;
-  overflow: hidden;
-}
-
-.coverFront {
-  box-shadow: inset 12px 0 26px rgba(0, 0, 0, 0.62), inset -2px 0 4px rgba(255, 220, 170, 0.08);
-}
-
-.coverBack {
-  box-shadow: inset -12px 0 26px rgba(0, 0, 0, 0.62), inset 2px 0 4px rgba(255, 220, 170, 0.08);
-}
-
-/* Gilt double rule. */
-.coverRule {
-  position: absolute;
-  inset: clamp(11px, 2.2vw, 22px);
-  border: 1px solid var(--book-gilt);
-  opacity: 0.62;
-  pointer-events: none;
-}
-
-.coverRule::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 2px solid var(--book-gilt);
-  opacity: 0.34;
-}
-
-.fleuron {
-  position: absolute;
-  width: clamp(22px, 4.4vw, 46px);
-  height: clamp(22px, 4.4vw, 46px);
-  color: var(--book-gilt);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.fTL { top: clamp(13px, 2.6vw, 26px); left: clamp(13px, 2.6vw, 26px); }
-.fTR { top: clamp(13px, 2.6vw, 26px); right: clamp(13px, 2.6vw, 26px); transform: scaleX(-1); }
-.fBL { bottom: clamp(13px, 2.6vw, 26px); left: clamp(13px, 2.6vw, 26px); transform: scaleY(-1); }
-.fBR { bottom: clamp(13px, 2.6vw, 26px); right: clamp(13px, 2.6vw, 26px); transform: scale(-1); }
-
-/* Foil-stamped lettering. The sweep costs nothing until the reader hovers. */
-.foil {
-  background: linear-gradient(
-    104deg,
-    var(--book-gilt-lo) 0%,
-    var(--book-gilt) 26%,
-    var(--book-gilt-hi) 42%,
-    #fff6de 50%,
-    var(--book-gilt-hi) 58%,
-    var(--book-gilt) 74%,
-    var(--book-gilt-lo) 100%
-  );
-  background-size: 280% 100%;
-  background-position: 62% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 -1px 0 rgba(255, 232, 190, 0.12));
-  transition: background-position 1.4s ease;
-}
-
-.stage:hover .foil {
-  background-position: 8% 0;
-}
-
-.coverNames {
-  font-family: var(--font-serif);
-  font-size: clamp(19px, 3.6vw, 44px);
-  letter-spacing: 0.06em;
+  padding: 10% 12%;
   text-align: center;
-  line-height: 1.18;
+  background-color: var(--bk-cloth);
+  background-image:
+    radial-gradient(110% 80% at 30% 15%, color-mix(in oklch, var(--bk-cloth-hi) 70%, transparent), transparent 60%),
+    radial-gradient(130% 100% at 50% 50%, transparent 60%, color-mix(in oklch, var(--bk-cloth-lo) 80%, transparent)),
+    repeating-linear-gradient(0deg, color-mix(in oklch, var(--bk-on-cloth) 2.5%, transparent) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, color-mix(in oklch, var(--scrim) 8%, transparent) 0 1px, transparent 1px 2px),
+    var(--bk-grain);
+  color: var(--bk-on-cloth);
 }
 
-.coverKicker {
-  font-family: var(--font-script);
-  font-size: clamp(14px, 2.4vw, 28px);
-  margin-bottom: clamp(4px, 1vh, 10px);
-}
-
-/* Blind-debossed monogram medallion. */
-.medallion {
-  width: clamp(42px, 8vw, 88px);
-  height: clamp(42px, 8vw, 88px);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  margin-bottom: clamp(8px, 2vh, 20px);
-  border: 1px solid rgba(255, 226, 180, 0.22);
-  background: radial-gradient(circle at 38% 32%, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.05));
-  box-shadow:
-    inset 2px 2px 5px rgba(0, 0, 0, 0.72),
-    inset -2px -2px 4px rgba(255, 216, 170, 0.14),
-    0 1px 0 rgba(255, 216, 170, 0.08);
-  font-family: var(--font-serif);
-  font-size: clamp(14px, 2.6vw, 30px);
-  color: rgba(255, 224, 180, 0.34);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8), 0 -1px 0 rgba(255, 226, 180, 0.12);
-}
-
-/* Metal corner plates on the fore-edge corners. */
-.boss {
-  position: absolute;
-  width: clamp(20px, 4vw, 42px);
-  height: clamp(20px, 4vw, 42px);
-  background: linear-gradient(135deg, var(--book-gilt-hi), var(--book-gilt) 45%, var(--book-gilt-lo));
-  box-shadow: inset 0 0 0 1px rgba(60, 40, 8, 0.5), 0 1px 3px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-}
-
-.bossTR { top: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 0); }
-.bossBR { bottom: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-.bossTL { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.bossBL { bottom: 0; left: 0; clip-path: polygon(0 0, 0 100%, 100% 100%); }
-
-/* Raised bands, on the spine-side sliver of the cover. */
-.bands {
+/* The groove where the board bends at the spine. */
+.coverHinge {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: clamp(14px, 2.6vw, 26px);
+  width: 2.2%;
   pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 12%,
-      rgba(0, 0, 0, 0.55) 12% 13.4%,
-      rgba(255, 216, 170, 0.16) 13.4% 14.6%,
-      transparent 14.6% 25%
-    ),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent);
+  background: linear-gradient(90deg, color-mix(in oklch, var(--scrim) 45%, transparent), color-mix(in oklch, var(--bk-on-cloth) 10%, transparent) 60%, transparent);
 }
 
-.bandsLeft { left: 0; }
-.bandsRight { right: 0; transform: scaleX(-1); }
+.face[data-side='front'] .coverHinge {
+  left: 6%;
+}
 
-/* ── Chrome ────────────────────────────────────────────────────────────── */
+.face[data-side='back'] .coverHinge {
+  right: 6%;
+  transform: scaleX(-1);
+}
 
-.hint {
+/* A blind-stamped rule with gilt corners. */
+.coverFrame {
+  position: absolute;
+  inset: 6% 6% 6% 12%;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklch, var(--bk-foil) 55%, transparent);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 4px transparent,
+    inset 0 0 0 5px color-mix(in oklch, var(--bk-foil) 22%, transparent);
+}
+
+.face[data-side='back'] .coverFrame {
+  inset: 6% 12% 6% 6%;
+}
+
+/* The arched window, debossed into the board, with the photograph set in. */
+.coverWindow {
+  position: relative;
+  width: 54%;
+  aspect-ratio: 4 / 5;
+  margin-left: 6%;
+  overflow: hidden;
+  border-radius: 999px 999px 3px 3px;
+  background: var(--bk-cloth-lo);
+  box-shadow:
+    0 0 0 2px var(--bk-foil),
+    0 0 0 6px var(--bk-cloth),
+    0 0 0 7px color-mix(in oklch, var(--bk-foil) 45%, transparent),
+    inset 0 3px 8px color-mix(in oklch, var(--scrim) 60%, transparent);
+  display: grid;
+  place-items: center;
+}
+
+.coverPhoto {
+  object-fit: cover;
+}
+
+.coverMonogram {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-size: 10cqi;
+  color: var(--bk-foil);
+}
+
+.coverNames {
+  margin-top: 9%;
+  margin-left: 6%;
+  font-family: var(--font-script);
+  font-size: 34px;
+  font-size: 10.5cqi;
+  line-height: 1.1;
+  color: var(--bk-on-cloth);
+  text-shadow:
+    0 1px 0 color-mix(in oklch, var(--scrim) 70%, transparent),
+    0 -1px 0 color-mix(in oklch, var(--bk-on-cloth) 15%, transparent);
+  white-space: nowrap;
+}
+
+.coverAmp {
+  color: var(--bk-foil);
+}
+
+.coverDate {
+  margin-top: 3%;
+  margin-left: 6%;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(10px, 1.4vw, 13px);
-  color: var(--muted-foreground);
+  font-size: 14px;
+  font-size: 4cqi;
+  color: color-mix(in oklch, var(--bk-on-cloth) 82%, transparent);
+}
+
+.face[data-side='back'] .coverNames,
+.face[data-side='back'] .coverDate,
+.face[data-side='back'] .coverWindow {
+  margin-left: 0;
+  margin-right: 6%;
+}
+
+.coverBack .coverDate {
+  margin-top: 6%;
+}
+
+.backMonogram {
+  display: grid;
+  place-items: center;
+  width: 24cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-size: 7.5cqi;
+  color: var(--bk-foil);
+  box-shadow:
+    0 0 0 1px var(--bk-foil),
+    0 0 0 5px var(--bk-cloth),
+    0 0 0 6px color-mix(in oklch, var(--bk-foil) 40%, transparent),
+    inset 0 2px 6px color-mix(in oklch, var(--scrim) 55%, transparent);
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────── */
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 24rem);
+  margin-top: clamp(2rem, 5vw, 2.75rem);
+}
+
+.navButton {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--ornament) 60%, transparent);
+  background: var(--card);
+  color: var(--primary-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+.navButton svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (hover: hover) {
+  .navButton:not(:disabled):hover {
+    background: var(--primary-soft);
+  }
+}
+
+.navButton:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.navButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.navButton:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 3px;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
   text-align: center;
-  pointer-events: none;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--muted-foreground);
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
+.progress {
+  position: relative;
+  width: 100%;
   height: 1px;
-  padding: 0;
-  margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  background: var(--border);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .foil { transition: none; }
+.progressFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: var(--ornament);
+  transition: transform 600ms var(--ease-out);
 }

@@ -23,13 +23,14 @@ export function LoveStoryGallery({ images, names, weddingDate }: LoveStoryGaller
   const copy: BookCopy = useMemo(() => {
     const year = formatYear(weddingDate);
     return {
-      brideName: first,
-      groomName: second,
+      firstName: first,
+      secondName: second,
       monogram: `${first.charAt(0)}${second.charAt(0)}`.toUpperCase(),
       dateLabel: formatDate(weddingDate),
-      yearLabel: year ? `est. ${year}` : '',
+      yearLabel: year ? `Est. ${year}` : '',
+      coverSrc: images[0] ?? null,
     };
-  }, [first, second, weddingDate]);
+  }, [first, second, weddingDate, images]);
 
   if (images.length === 0) return null;
 

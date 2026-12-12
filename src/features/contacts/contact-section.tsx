@@ -20,6 +20,7 @@ export function ContactSection({ contacts }: { contacts: RsvpContact[] }) {
             return (
               <Reveal
                 as="li"
+                variant="right"
                 key={contact.id}
                 delay={index * 0.08}
                 className="flex flex-col gap-5 border-b border-border py-7 sm:flex-row sm:items-center sm:justify-between"

@@ -25,7 +25,7 @@ export function VenueSection({ wedding }: { wedding: WeddingInfo }) {
         <div>
           <SectionHeading id="venue-title" title="The celebration" />
 
-          <Reveal delay={0.1}>
+          <Reveal variant="left" delay={0.1}>
             <dl className="border-t border-border">
               <div className="grid gap-1 border-b border-border py-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
                 <dt className="text-base text-muted-foreground">Date & time</dt>
@@ -71,7 +71,7 @@ export function VenueSection({ wedding }: { wedding: WeddingInfo }) {
         </div>
 
         {wedding.heroPhotoUrl && (
-          <Reveal className="mx-auto mt-12 w-full max-w-md md:mt-0">
+          <Reveal variant="clip" delay={0.15} className="mx-auto mt-12 w-full max-w-md md:mt-0">
             <div className="frame-double relative aspect-[4/5] overflow-hidden rounded-sm bg-card p-2">
               <div className="relative h-full w-full overflow-hidden">
                 <MediaImage

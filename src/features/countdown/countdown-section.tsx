@@ -28,8 +28,7 @@ export function CountdownSection({ weddingDate }: { weddingDate: string }) {
       <div className="section-inner">
         <SectionHeading id="countdown-title" title={state?.phase === 'today' ? 'Today is the day' : 'Counting down'} />
         {state?.phase !== 'today' && (
-          <Reveal>
-            <dl className="grid grid-cols-4">
+          <Reveal as="dl" variant="stagger" className="grid grid-cols-4">
               {UNITS.map(({ key, label }) => {
                 const value = state?.phase === 'upcoming' ? state.parts[key] : null;
                 return (
@@ -44,7 +43,6 @@ export function CountdownSection({ weddingDate }: { weddingDate: string }) {
                   </div>
                 );
               })}
-            </dl>
           </Reveal>
         )}
       </div>

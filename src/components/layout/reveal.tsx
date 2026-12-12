@@ -3,25 +3,39 @@
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
+/**
+ * How a block arrives:
+ *  - rise (default): fade + short rise.
+ *  - left / right: fade + slide in from that side.
+ *  - zoom: fade + grow from 94%.
+ *  - unfold: tips up from lying back, like a card stood on the table.
+ *  - clip: wiped in from the bottom edge (photographs).
+ *  - stagger: the block stays put; its direct children rise one after another.
+ *  - heading: the hairline draws across, then the title rises (SectionHeading).
+ */
+export type RevealVariant = 'rise' | 'left' | 'right' | 'zoom' | 'unfold' | 'clip' | 'stagger' | 'heading';
+
 interface RevealProps {
   children: ReactNode;
   className?: string;
   delay?: number;
-  as?: 'div' | 'li' | 'article';
+  variant?: RevealVariant;
+  as?: 'div' | 'li' | 'article' | 'header' | 'figure' | 'ol' | 'ul' | 'dl';
+  id?: string;
 }
 
 /**
- * Fade + short rise the first time content scrolls into view. One motion
- * vocabulary for the whole page.
+ * Plays an entrance the first time content scrolls into view. One motion
+ * vocabulary for the whole page (styles in globals.css).
  *
  * Content is visible in the server HTML and stays visible unless this runs:
  * with scripting off, or under reduced motion, nothing is ever hidden. Only
  * after hydration, and only for blocks still below the fold, does it set
- * `data-reveal="hidden"` and then `"shown"` (styles in globals.css). The
- * attribute is written straight to the DOM, so the server and client render
- * the same markup and there is nothing to mismatch on hydration.
+ * `data-reveal="hidden"` and then `"shown"`. The attribute is written straight
+ * to the DOM, so the server and client render the same markup and there is
+ * nothing to mismatch on hydration.
  */
-export function Reveal({ children, className, delay = 0, as = 'div' }: RevealProps) {
+export function Reveal({ children, className, delay = 0, variant = 'rise', as = 'div', id }: RevealProps) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
@@ -50,7 +64,13 @@ export function Reveal({ children, className, delay = 0, as = 'div' }: RevealPro
   const Component = as;
   const style = delay ? ({ '--reveal-delay': `${delay}s` } as CSSProperties) : undefined;
   return (
-    <Component ref={ref as never} className={className} style={style}>
+    <Component
+      ref={ref as never}
+      id={id}
+      className={className}
+      style={style}
+      data-reveal-variant={variant === 'rise' ? undefined : variant}
+    >
       {children}
     </Component>
   );

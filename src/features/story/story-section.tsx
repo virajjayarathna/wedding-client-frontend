@@ -13,7 +13,7 @@ export function StorySection({ story }: { story: string }) {
     <section aria-labelledby="story-title" className="section bg-background">
       <div className="section-inner grid gap-x-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <SectionHeading id="story-title" title="How it began" className="md:self-start" />
-        <Reveal className="max-w-[40rem] space-y-6 text-[1.125rem] leading-[1.8] text-foreground/90 sm:text-[1.1875rem]">
+        <Reveal variant="stagger" className="max-w-[40rem] space-y-6 text-[1.125rem] leading-[1.8] text-foreground/90 sm:text-[1.1875rem]">
           {paragraphs.map((paragraph, index) => (
             <p
               key={index}

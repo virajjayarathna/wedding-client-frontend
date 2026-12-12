@@ -3,19 +3,17 @@
 import { useCallback, useRef, useState } from 'react';
 
 /**
- * Plain page turning: an index into the spread list, moved by tapping a
- * side, swiping, or the arrow keys. No continuous tracking — a swipe either
- * clears the threshold and turns one spread, or it doesn't and nothing
- * moves. `direction` just says which way the last turn went, for the
- * crossfade's slide offset.
+ * Page turning: how many leaves are turned over (0 = closed on the front
+ * cover, `max` = finished), moved by tapping a side, swiping, the arrow keys
+ * or the buttons under the album. A swipe either clears the threshold and
+ * turns one page, or it doesn't and nothing moves.
  */
 
 const DRAG_SLOP = 6;
-const SWIPE_PX = 50;
+const SWIPE_PX = 40;
 
-export interface SpreadNav {
-  index: number;
-  direction: number;
+export interface PageTurn {
+  turned: number;
   goTo: (i: number) => void;
   next: () => void;
   prev: () => void;
@@ -25,36 +23,29 @@ export interface SpreadNav {
     onPointerDown: (e: React.PointerEvent) => void;
     onPointerMove: (e: React.PointerEvent) => void;
     onPointerUp: (e: React.PointerEvent) => void;
+    onPointerCancel: () => void;
     onKeyDown: (e: React.KeyboardEvent) => void;
   };
 }
 
 const clamp = (v: number, hi: number) => (v < 0 ? 0 : v > hi ? hi : v);
 
-export function useSpreadNav(count: number): SpreadNav {
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const indexRef = useRef(0);
+export function useSpreadNav(max: number): PageTurn {
+  const [rawTurned, setTurned] = useState(0);
+  // The page count changes with the layout (phone ↔ spread); stay in range.
+  const turned = clamp(rawTurned, max);
 
-  const goTo = useCallback(
-    (i: number) => {
-      const target = clamp(i, count - 1);
-      setDirection(target >= indexRef.current ? 1 : -1);
-      indexRef.current = target;
-      setIndex(target);
-    },
-    [count]
-  );
+  const goTo = useCallback((i: number) => setTurned(clamp(i, max)), [max]);
+  const step = useCallback((by: number) => setTurned((t) => clamp(clamp(t, max) + by, max)), [max]);
+  const next = useCallback(() => step(1), [step]);
+  const prev = useCallback(() => step(-1), [step]);
 
-  const next = useCallback(() => goTo(indexRef.current + 1), [goTo]);
-  const prev = useCallback(() => goTo(indexRef.current - 1), [goTo]);
-
-  const drag = useRef<{ id: number; x: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const draggedRef = useRef(false);
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     draggedRef.current = false;
-    drag.current = { id: e.pointerId, x: e.clientX };
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   }, []);
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
@@ -69,16 +60,21 @@ export function useSpreadNav(count: number): SpreadNav {
       if (!d || d.id !== e.pointerId) return;
       drag.current = null;
       const dx = e.clientX - d.x;
-      if (Math.abs(dx) >= SWIPE_PX) {
+      const dy = e.clientY - d.y;
+      if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
         if (dx < 0) next();
         else prev();
-      } else {
-        // Not far enough to be a swipe — let the click handler treat it as a tap.
+      } else if (Math.abs(dx) < DRAG_SLOP) {
+        // Not a swipe — let the click handler treat it as a tap.
         draggedRef.current = false;
       }
     },
-    [next, prev]
+    [next, prev],
   );
+
+  const onPointerCancel = useCallback(() => {
+    drag.current = null;
+  }, []);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -88,18 +84,23 @@ export function useSpreadNav(count: number): SpreadNav {
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault();
         prev();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goTo(max);
       }
     },
-    [next, prev]
+    [next, prev, goTo, max],
   );
 
   return {
-    index,
-    direction,
+    turned,
     goTo,
     next,
     prev,
     draggedRef,
-    handlers: { onPointerDown, onPointerMove, onPointerUp, onKeyDown },
+    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onKeyDown },
   };
 }
