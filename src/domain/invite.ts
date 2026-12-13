@@ -55,6 +55,9 @@ export const guestSchema = z.object({
   rsvpSubmittedAt: nullableString,
   firstRsvpContact: rsvpContactSchema.nullish().catch(null).transform((value) => value ?? null),
   secondRsvpContact: rsvpContactSchema.nullish().catch(null).transform((value) => value ?? null),
+  // Set by the couple on the admin Seating page; null unless they chose to
+  // show tables on invitations and this guest is attending.
+  tableName: nullableString,
 });
 export type GuestDetails = z.infer<typeof guestSchema>;
 

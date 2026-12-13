@@ -40,6 +40,12 @@ describe('invitePayloadSchema', () => {
     expect(guest.firstRsvpContact).toBeNull();
   });
 
+  it('reads the seated table, and treats an older payload without it as unseated', () => {
+    expect(invitePayloadSchema.parse(payload).guest.tableName).toBeNull();
+    const seated = invitePayloadSchema.parse({ ...payload, guest: { ...payload.guest, tableName: 'Table 7' } });
+    expect(seated.guest.tableName).toBe('Table 7');
+  });
+
   it('keeps only strict hex dress code colours (they reach a style attribute)', () => {
     const colours = ['#F7F3EA', 'red', '#fff', 'url(javascript:alert(1))', '#C9A227;background:url(x)', 42, '#c9a227'];
     const { wedding } = invitePayloadSchema.parse({ ...payload, wedding: { ...payload.wedding, dressCodeColors: colours } });

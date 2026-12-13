@@ -46,6 +46,7 @@ test.describe('invitation content', () => {
     await expect(page.getByRole('heading', { level: 1, name: /Kasun.*Ruwanthi/s })).toBeVisible();
     await expect(page.getByText('to celebrate the homecoming of their son & daughter')).toBeVisible();
     await expect(page.getByText('You’re attending')).toBeVisible();
+    await expect(page.getByText('Table 7')).toBeVisible();
   });
 
   test('downloads the PDF card through the app, not the API', async ({ page }) => {

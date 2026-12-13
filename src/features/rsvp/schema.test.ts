@@ -15,6 +15,7 @@ const guest: GuestDetails = {
   rsvpSubmittedAt: null,
   firstRsvpContact: null,
   secondRsvpContact: null,
+  tableName: null,
 };
 
 describe('rsvpFormSchema', () => {

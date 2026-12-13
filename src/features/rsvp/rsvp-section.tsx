@@ -39,6 +39,12 @@ export function RsvpSection({ wedding, guest, onRespond }: RsvpSectionProps) {
             {title}
           </p>
           <p className="mt-5 text-lg text-muted-foreground">{body}</p>
+          {tone === 'yes' && guest.tableName && (
+            <p className="mt-6 inline-flex items-baseline gap-3 border-y border-border py-3 text-lg text-muted-foreground">
+              You’re seated at
+              <span className="font-heading text-[clamp(1.5rem,5vw,2rem)] leading-none text-primary">{guest.tableName}</span>
+            </p>
+          )}
           {wedding.rsvpDeadline && (
             <p className="mt-2 text-base text-muted-foreground">
               {closed ? 'Responses closed' : `Please reply by ${formatDate(wedding.rsvpDeadline)}`}

@@ -101,7 +101,7 @@ function guest(overrides: Record<string, unknown> = {}) {
 const INVITES: Record<string, unknown> = {
   [TOKENS.valid]: { guest: guest(), wedding: wedding() },
   [TOKENS.family]: {
-    guest: guest({ title: 'FAMILY', isFamily: true, rsvpStatus: 'ATTENDING', attendingCount: 2 }),
+    guest: guest({ title: 'FAMILY', isFamily: true, rsvpStatus: 'ATTENDING', attendingCount: 2, tableName: 'Table 7' }),
     wedding: wedding({ ceremonyType: 'HOME_COMING', themePreset: 'emerald' }),
   },
   [TOKENS.midnight]: {
