@@ -50,7 +50,7 @@ Rules (enforced by ESLint `boundaries`):
 - **Untrusted wedding data**: zod parses it at the server boundary. Links must be https and media must be http(s). Theme colours and fonts are allow-listed. `tel:` and `wa.me` links are built from digits only.
 - **RSVP route**: rejects foreign `Origin`, requires JSON, caps body size, validates the request, and returns curated error text only.
 - **Backend rate limits**: the server forwards the guest IP along with `INTERNAL_API_KEY`, so the backend throttles each guest rather than this server.
-- **Fonts**: self-hosted with `next/font`. No third-party request carries the guest's URL.
+- **Fonts**: self-hosted from `src/assets/fonts` with `next/font/local`. No third-party request carries the guest's URL.
 
 ## Environment
 

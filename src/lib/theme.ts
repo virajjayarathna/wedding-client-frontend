@@ -50,7 +50,7 @@ export interface ThemePreset extends ThemeTokens {
 }
 
 /**
- * Fonts that layout.tsx actually loads from Google Fonts. Anything outside
+ * Fonts that src/app/fonts.ts actually loads. Anything outside
  * these lists is rejected rather than passed through — the value ends up inside
  * a generated <style> block, and an unloaded family would silently fall back to
  * a system serif anyway.
