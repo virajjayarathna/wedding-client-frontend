@@ -1,31 +1,25 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import {
-  animate,
-  m,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { m, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { SectionHeading } from '@/components/layout/section-heading';
-import { buildLeaves, FaceContent, isBoard, type BookCopy, type Face, type Leaf } from './pages';
-import { useSpreadNav } from './use-spread-nav';
+import { LeafView } from './leaf';
+import { buildLeaves, FaceContent, isBoard, type BookCopy, type Face } from './pages';
+import { usePageTurn } from './use-page-turn';
 import styles from './book.module.css';
 
 /**
  * The photo album.
  *
  * A cloth-bound album with the couple's photograph set into an arched window
- * on the cover. Tap the cover and it swings open on its spine; every page
- * after that is a real leaf that turns over in 3D — tap a side, swipe, use
- * the arrow keys or the buttons underneath.
+ * on the cover. The cover swings open on its spine; after that every page is
+ * paper, and turns by its corner: pull it across with a finger, or tap a side,
+ * use the arrow keys or the buttons underneath (see use-page-turn.ts).
  *
  * From 768px the album lies open as a two-page spread; on a phone it shows
- * one page at the full width of the column and a turned page swings away to
- * the left. As it scrolls into view the album tilts up off the table.
+ * one page at the full width of the column and a turned page leaves to the
+ * left. The album settles into place each time it scrolls into view.
  */
 
 const SPREAD_QUERY = '(min-width: 768px)';
@@ -45,6 +39,32 @@ function useSpreadLayout(): boolean {
   );
 }
 
+/**
+ * Whether the album is on screen, for its entrance. Null until the browser
+ * has looked, so the server's HTML never hides it. It comes in once a fair
+ * part of it shows and resets only when it has gone completely.
+ */
+function useOnScreen(ref: React.RefObject<HTMLElement | null>): boolean | null {
+  const [onScreen, setOnScreen] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry.isIntersecting) setOnScreen(false);
+        else if (entry.intersectionRatio >= 0.15) setOnScreen(true);
+      },
+      { threshold: [0, 0.15] },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  return onScreen;
+}
+
+/** The edges of the pages: one line per quarter of the book lying on that side. */
+const EDGE_LINES = [1, 2, 3, 4];
+
 interface BookProps {
   images: string[];
   copy: BookCopy;
@@ -58,7 +78,13 @@ export default function Book({ images, copy }: BookProps) {
 
   const leaves = useMemo(() => buildLeaves(images, spread), [images, spread]);
   const max = leaves.length;
-  const { turned, goTo, next, prev, draggedRef, handlers } = useSpreadNav(max);
+  const rigid = useMemo(() => leaves.map((leaf) => isBoard(leaf.front) || isBoard(leaf.back)), [leaves]);
+  const { turned, leaves: motions, goTo, next, prev, holdBy, draggedRef, handlers } = usePageTurn({ rigid, spread, reduced });
+
+  // Photographs load two leaves ahead, and stay: a page on its way back, or
+  // riffling past, must not lose its picture.
+  const [reach, setReach] = useState(2);
+  if (turned + 2 > reach) setReach(turned + 2);
 
   // Page numbers, in reading order, for every face that is a page of paper.
   const folios = useMemo(() => {
@@ -80,18 +106,42 @@ export default function Book({ images, copy }: BookProps) {
     return map;
   }, [leaves, spread]);
 
-  // Tilt up off the table as it scrolls in.
   const sceneRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: sceneRef, offset: ['start end', 'center center'] });
-  const tilt = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [28, 0]);
-  const rise = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [80, 0]);
-  const grow = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.86, 1]);
-  const fade = useTransform(scrollYProgress, [0, 0.5], reduced ? [1, 1] : [0, 1]);
+  const onScreen = useOnScreen(sceneRef);
+
+  // The fold is worked out in pixels, so the page has to be measured.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const width = useMotionValue(0);
+  const height = useMotionValue(0);
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    const observer = new ResizeObserver(() => {
+      width.set(page.offsetWidth);
+      height.set(page.offsetHeight);
+    });
+    observer.observe(page);
+    return () => observer.disconnect();
+  }, [width, height]);
+
+  // A closed spread album is one board wide: it sits with that board centred,
+  // and moves over exactly as fast as the cover opens.
+  const opened = motions[0].progress;
+  const finished = motions[max - 1].progress;
+  const x = useTransform(() => (spread ? `${-25 * (1 - opened.get()) + 25 * finished.get()}%` : '0%'));
+  // The shadow on the table is as wide as the boards lying over it.
+  const leftShadow = useTransform(() => `scaleX(${Math.max(0, -Math.cos(Math.PI * opened.get()))})`);
+  const rightShadow = useTransform(() => `scaleX(${Math.max(0, Math.cos(Math.PI * finished.get()))})`);
+
+  // Page edges lie on the boards, so only where a board lies flat.
+  const leftFlat = useTransform(() => (opened.get() > 0.99 ? 'visible' : 'hidden'));
+  const rightFlat = useTransform(() => (finished.get() < 0.01 || !spread ? 'visible' : 'hidden'));
 
   const closedFront = turned === 0;
   const closedBack = turned === max;
-  // A closed spread album is one board wide: slide it so the board is centred.
-  const shift = !spread ? '0%' : closedFront ? '-25%' : closedBack ? '25%' : '0%';
+  // How much of the paper, leaving out the covers, lies on the left.
+  const papers = rigid.filter((r) => !r).length;
+  const read = Math.min(Math.max(turned - 1, 0), papers) / Math.max(papers, 1);
 
   const status = closedFront
     ? 'Tap the cover to open'
@@ -106,7 +156,7 @@ export default function Book({ images, copy }: BookProps) {
       <SectionHeading title="Our album" description="A few of our favourite moments, bound for you." className={styles.heading} />
 
       <div ref={sceneRef} className={styles.scene}>
-        <m.div className={styles.tilt} style={{ rotateX: tilt, y: rise, scale: grow, opacity: fade }}>
+        <div className={styles.entrance} data-away={onScreen === false || undefined}>
           <div
             className={styles.stage}
             data-layout={spread ? 'spread' : 'single'}
@@ -119,37 +169,48 @@ export default function Book({ images, copy }: BookProps) {
               if (closedFront) return next();
               if (closedBack) return prev();
               const rect = e.currentTarget.getBoundingClientRect();
-              const x = (e.clientX - rect.left) / rect.width;
-              if (x >= (spread ? 0.5 : 0.3)) next();
+              const forward = (e.clientX - rect.left) / rect.width >= (spread ? 0.5 : 0.3);
+              // The page turns by the corner nearest the tap.
+              holdBy(forward ? turned : turned - 1, e.clientY - rect.top < rect.height / 2);
+              if (forward) next();
               else prev();
             }}
             {...handlers}
           >
-            <m.div
-              className={styles.book}
-              initial={false}
-              animate={{ x: shift }}
-              transition={{ duration: reduced ? 0 : 0.9, ease: [0.65, 0, 0.35, 1] }}
-            >
-              {/* Boards and the edge of the page block, under the leaves. */}
+            <m.div className={styles.book} style={{ x }}>
+              <div ref={pageRef} className={`${styles.page} ${styles.measure}`} />
               {spread ? (
                 <>
-                  {!closedFront && <span className={`${styles.board} ${styles.boardLeft}`} />}
-                  {!closedBack && <span className={`${styles.board} ${styles.boardRight}`} />}
-                  {!closedFront && !closedBack && (
-                    <>
-                      <span className={`${styles.block} ${styles.blockLeft}`} />
-                      <span className={`${styles.block} ${styles.blockRight}`} />
-                    </>
-                  )}
+                  <m.span className={`${styles.ground} ${styles.groundLeft}`} style={{ transform: leftShadow }} />
+                  <m.span className={`${styles.ground} ${styles.groundRight}`} style={{ transform: rightShadow }} />
                 </>
               ) : (
-                <>
-                  <div className={`${styles.face} ${styles.base}`} data-side="front">
-                    <FaceContent face={{ kind: 'backcover' }} copy={copy} near={false} />
-                  </div>
-                  {!closedBack && <span className={`${styles.block} ${styles.blockRight}`} />}
-                </>
+                <div className={`${styles.face} ${styles.base}`} data-side="front">
+                  <FaceContent face={{ kind: 'backcover' }} copy={copy} near={false} />
+                </div>
+              )}
+
+              <m.div className={styles.block} style={{ visibility: rightFlat }}>
+                {EDGE_LINES.map((line) => (
+                  <span
+                    key={line}
+                    className={`${styles.edges} ${styles.edgesRight}`}
+                    style={{ '--line': line } as React.CSSProperties}
+                    data-shown={line <= Math.ceil((1 - read) * EDGE_LINES.length) || undefined}
+                  />
+                ))}
+              </m.div>
+              {spread && (
+                <m.div className={styles.block} style={{ visibility: leftFlat }}>
+                  {EDGE_LINES.map((line) => (
+                    <span
+                      key={line}
+                      className={`${styles.edges} ${styles.edgesLeft}`}
+                      style={{ '--line': line } as React.CSSProperties}
+                      data-shown={line <= Math.ceil(read * EDGE_LINES.length) || undefined}
+                    />
+                  ))}
+                </m.div>
               )}
 
               {leaves.map((leaf, i) => (
@@ -158,17 +219,18 @@ export default function Book({ images, copy }: BookProps) {
                   leaf={leaf}
                   index={i}
                   count={max}
-                  flipped={i < turned}
-                  near={Math.abs(i - turned) <= 2}
+                  motion={motions[i]}
+                  width={width}
+                  height={height}
+                  near={i <= reach}
                   folio={folios[i]}
                   copy={copy}
-                  reduced={reduced}
                   spread={spread}
                 />
               ))}
             </m.div>
           </div>
-        </m.div>
+        </div>
       </div>
 
       <div className={styles.controls}>
@@ -209,60 +271,4 @@ function pageLabel(a: number | undefined, b: number | undefined, total: number):
   if (a && b) return `Pages ${a}–${b} of ${total}`;
   const one = a ?? b;
   return one ? `Page ${one} of ${total}` : '';
-}
-
-interface LeafViewProps {
-  leaf: Leaf;
-  index: number;
-  count: number;
-  flipped: boolean;
-  near: boolean;
-  folio: { front?: number; back?: number };
-  copy: BookCopy;
-  reduced: boolean;
-  spread: boolean;
-}
-
-/**
- * One sheet, hinged on the spine. Its rotation is a motion value so the
- * stacking order and the light across the page follow the turn frame by
- * frame: a leaf in mid-air is above everything, a leaf at rest goes to the
- * top of whichever pile it landed on.
- */
-function LeafView({ leaf, index, count, flipped, near, folio, copy, reduced, spread }: LeafViewProps) {
-  const rotate = useMotionValue(flipped ? -180 : 0);
-
-  useEffect(() => {
-    const target = flipped ? -180 : 0;
-    if (rotate.get() === target) return;
-    if (reduced) {
-      rotate.set(target);
-      return;
-    }
-    const controls = animate(rotate, target, {
-      duration: index === 0 ? 1.1 : 0.9,
-      ease: [0.45, 0.05, 0.2, 1],
-    });
-    return () => controls.stop();
-  }, [flipped, reduced, rotate, index]);
-
-  const zIndex = useTransform(rotate, (r) => (r > -0.5 ? count - index + 2 : r < -179.5 ? index + 2 : count + 10 + index));
-  // Light falls off the page as it lifts towards the reader, and back on as it lands.
-  const frontShade = useTransform(rotate, [0, -90], [0, 0.32]);
-  const backShade = useTransform(rotate, [-90, -180], [0.32, 0]);
-  // A turning page lifts a little at its middle.
-  const lift = useTransform(rotate, [0, -90, -180], [0, -14, 0]);
-
-  return (
-    <m.div className={styles.leaf} style={{ rotateY: rotate, zIndex, z: lift }}>
-      <div className={`${styles.face} ${isBoard(leaf.front) ? styles.faceBoard : ''}`} data-side="front">
-        <FaceContent face={leaf.front} copy={copy} folio={folio.front} near={near} />
-        <m.span className={styles.shade} style={{ opacity: frontShade }} />
-      </div>
-      <div className={`${styles.face} ${styles.faceBack} ${isBoard(leaf.back) ? styles.faceBoard : ''}`} data-side="back">
-        {spread ? <FaceContent face={leaf.back} copy={copy} folio={folio.back} near={near} /> : <div className={styles.paper} />}
-        <m.span className={styles.shade} style={{ opacity: backShade }} />
-      </div>
-    </m.div>
-  );
 }

@@ -6,12 +6,12 @@ import styles from './book.module.css';
  *
  * A leaf is one sheet: a front face (seen on the right, before it is turned)
  * and a back face (seen on the left, after). The album is a stack of leaves
- * hinged on the spine; turning a page rotates one leaf over it.
+ * bound at the spine; turning a page carries one leaf over it (see leaf.tsx).
  *
  *  - Spread layout (≥ 768px): both sides of every leaf carry a page, so the
  *    reader sees a left and a right page at once, like an open album.
  *  - Single layout (phones): one page at a time, at the full width of the
- *    column; a turned page swings off to the left, so backs are blank.
+ *    column; a turned page leaves to the left, so backs are plain paper.
  */
 
 export type Face =
@@ -68,7 +68,7 @@ export function buildLeaves(images: string[], spread: boolean): Leaf[] {
     // Cover first; every page after it on a leaf of its own. The back cover
     // is the board left under the stack (see Book), not a leaf.
     const cover: Face = { kind: 'cover' };
-    return [cover, ...content].map((front) => ({ front, back: { kind: 'blank' } }));
+    return [cover, ...content].map((front) => ({ front, back: { kind: front === cover ? 'endpaper' : 'blank' } }));
   }
 
   // Cover, the inside of the cover, the pages, the inside of the back cover
@@ -206,7 +206,7 @@ export function FaceContent({ face, copy, folio, near }: FaceProps) {
                 alt=""
                 fill
                 // Only pages near the open spread render a photo at all, and
-                // browsers skip lazy images inside 3D-turned leaves — so eager.
+                // browsers skip lazy images on pages that are folded away — so eager.
                 loading="eager"
                 sizes="(min-width: 768px) 420px, 85vw"
                 className={styles.plateImg}

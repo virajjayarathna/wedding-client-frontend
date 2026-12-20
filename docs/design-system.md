@@ -55,6 +55,7 @@ Rules:
 - Easing: `--ease-out` (expo-out). Durations: 150, 250 and 600ms.
 - No more than 1–2 animated elements per view. Reveal-on-scroll uses fade plus an 8–16px rise, played once.
 - The envelope and the gallery book are the only signature animations. Scroll reveals (`components/layout/reveal.tsx`) never hide content in the server HTML: they act only after hydration, only below the fold, and not at all under reduced motion. Variants: `rise` (default), `left`, `right`, `zoom`, `unfold`, `clip`, `stagger`, `heading` (styles in globals.css).
+- The gallery book (`features/gallery/book`) turns like paper: pages fold from the corner and follow the finger (`fold.ts` is the geometry, `use-page-turn.ts` the gestures, `leaf.tsx` the drawing); only the covers swing as boards. Corners curl under a mouse, and once by themselves the first time the book is opened. The book fades and settles from 1.2 scale **each** time it scrolls into view — the one exception to "played once", asked for by the owner. Modelled on DearFlip's behaviour; no DearFlip code (its free build is non-commercial, no-derivatives).
 - Never let reduced motion change rendered markup or a framer `initial`: the server can't know the preference, and a hydration mismatch (React #418) makes React discard the server DOM — early taps are lost. Branch on it only in `animate` / `transition` or CSS.
 - `prefers-reduced-motion` turns off transitions and keyframes globally. Components also check `useReducedMotion()` and skip parallax and particles.
 

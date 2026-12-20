@@ -1,13 +1,14 @@
 /*
- * The photo album — a cloth-bound book whose leaves turn in 3D.
+ * The photo album — a cloth-bound book of paper pages.
  *
- * `.scene` → `.tilt` (scroll-linked tilt off the table) → `.stage` (fixed
- * aspect, takes the taps and swipes) → `.book` (slides so a closed album is
- * centred; holds the perspective) → boards, page block, leaves.
+ * `.scene` → `.entrance` (settles in when scrolled to) → `.stage` (fixed
+ * aspect, takes the taps and drags) → `.book` (slides so a closed album is
+ * centred; holds the perspective for the covers) → shadow, page edges, leaves.
  *
- * Each `.leaf` is one sheet: `transform-style: preserve-3d` for its two faces,
- * while `.book` itself stays flat, so leaves stack by z-index (set per frame
- * from the turn) rather than fighting in depth.
+ * Paper is two flat pieces, `.page` (the front, cut back along the crease)
+ * and `.flap` (the back, folded over it); a cover is one `.leaf` that swings
+ * in 3D. `.book` stays flat, so they all stack by z-index: covers at rest 0,
+ * page edges 1, fronts, then flaps, then a cover that is closing.
  *
  * Colours: the couple's theme only. The cloth is their deepened primary taken
  * most of the way to the fixed `scrim`, so the light `scrim-ink` lettering on
@@ -38,20 +39,24 @@
 
 /* ── Scene ────────────────────────────────────────────────────────────── */
 
-.scene {
+.scene,
+.entrance {
   width: 100%;
   display: flex;
   justify-content: center;
-  perspective: 1400px;
-  perspective-origin: 50% 0%;
 }
 
-.tilt {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  transform-origin: 50% 100%;
-  will-change: transform;
+@media (prefers-reduced-motion: no-preference) {
+  .entrance {
+    transition:
+      opacity 1.5s ease,
+      transform 1.5s ease;
+  }
+
+  .entrance[data-away] {
+    opacity: 0;
+    transform: scale(1.2);
+  }
 }
 
 .stage {
@@ -71,11 +76,10 @@
   aspect-ratio: 1.46;
 }
 
-/* One page at a time: a turned page swings away past the spine and is clipped. */
+/* One page at a time: a turned page leaves past the spine, fading as it goes. */
 .stage[data-layout='single'] {
   max-width: min(24rem, calc((100svh - 13rem) * 0.74));
   aspect-ratio: 0.74;
-  overflow-x: clip;
 }
 
 .stage:focus-visible {
@@ -91,86 +95,185 @@
 }
 
 .stage[data-layout='single'] .book {
-  perspective: 1500px;
-  perspective-origin: 0% 50%;
+  perspective: 2200px;
+  perspective-origin: 30% 50%;
 }
 
-/* ── Boards and page block ────────────────────────────────────────────── */
+/* ── Under the pages ──────────────────────────────────────────────────── */
 
-.board {
+/* The album's shadow on the table, one half per board. */
+.ground {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: 4px;
-  background-color: var(--bk-cloth);
-  background-image:
-    repeating-linear-gradient(0deg, color-mix(in oklch, var(--bk-on-cloth) 2.5%, transparent) 0 1px, transparent 1px 2px),
-    repeating-linear-gradient(90deg, color-mix(in oklch, var(--scrim) 8%, transparent) 0 1px, transparent 1px 2px);
   box-shadow:
     0 2px 3px color-mix(in oklch, var(--shadow-ink) 18%, transparent),
     0 26px 40px -18px color-mix(in oklch, var(--shadow-ink) 45%, transparent);
 }
 
-.boardLeft {
+.groundLeft {
   left: 0;
   right: 50%;
-  border-radius: 4px 0 0 4px;
+  transform-origin: 100% 50%;
 }
 
-.boardRight {
+.groundRight {
   left: 50%;
   right: 0;
-  border-radius: 0 4px 4px 0;
+  transform-origin: 0% 50%;
 }
 
-/* The edges of the pages still to come (or already read), under the leaves. */
+/* The edges of the pages under the top one. */
 .block {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.edges {
   position: absolute;
   top: var(--bk-oh);
   bottom: var(--bk-oh);
   background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--bk-paper-edge);
+  opacity: 0;
+  transition: opacity 250ms linear 350ms;
 }
 
-.blockRight {
+.edges[data-shown] {
+  opacity: 1;
+}
+
+.edgesRight {
   left: 50%;
   right: var(--bk-oh);
-  box-shadow:
-    1px 1px 0 var(--bk-paper-edge),
-    2px 2px 0 var(--card),
-    3px 3px 0 var(--bk-paper-edge),
-    4px 4px 0 var(--card),
-    5px 5px 0 var(--bk-paper-edge);
+  transform: translate(calc(var(--line) * 0.8px), calc(var(--line) * 0.7px));
 }
 
-.blockLeft {
+.edgesLeft {
   left: var(--bk-oh);
   right: 50%;
-  box-shadow:
-    -1px 1px 0 var(--bk-paper-edge),
-    -2px 2px 0 var(--card),
-    -3px 3px 0 var(--bk-paper-edge),
-    -4px 4px 0 var(--card),
-    -5px 5px 0 var(--bk-paper-edge);
+  transform: translate(calc(var(--line) * -0.8px), calc(var(--line) * 0.7px));
 }
 
-.stage[data-layout='single'] .blockRight {
+.stage[data-layout='single'] .edgesRight {
   left: 0;
 }
 
-/* ── Leaves ───────────────────────────────────────────────────────────── */
+/* ── Paper leaves ─────────────────────────────────────────────────────── */
 
+.page,
+.flap,
 .leaf {
   position: absolute;
   top: var(--bk-oh);
   bottom: var(--bk-oh);
   left: 50%;
   right: var(--bk-oh);
-  transform-origin: 0% 50%;
-  transform-style: preserve-3d;
 }
 
-.stage[data-layout='single'] .leaf {
+.stage[data-layout='single'] :is(.page, .leaf) {
   left: 0;
+}
+
+.page {
+  overflow: hidden;
+}
+
+.measure {
+  visibility: hidden;
+}
+
+/* The back of a page: its resting place is one page to the left of the spine. */
+.flap {
+  left: var(--bk-oh);
+  right: 50%;
+  transform-origin: 100% 0;
+}
+
+.stage[data-layout='single'] .flap {
+  left: calc(var(--bk-oh) - 100%);
+  right: 100%;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/*
+ * Light along the crease. Each strip is a fixed 100 × 2000px gradient (STRIP
+ * in fold.ts) whose left edge is laid along the crease and scaled to reach.
+ */
+.strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 2000px;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* The roll of the paper: dark in the crease, a sheen where it turns up to the light. */
+.stripFlap {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--shadow-ink) 30%, transparent),
+    color-mix(in oklch, var(--shadow-ink) 12%, transparent) 9%,
+    color-mix(in oklch, var(--card) 34%, transparent) 24%,
+    color-mix(in oklch, var(--card) 10%, transparent) 40%,
+    color-mix(in oklch, var(--shadow-ink) 13%, transparent) 66%,
+    transparent
+  );
+}
+
+/* The front as it starts to lift away from the page below. */
+.stripFront {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--shadow-ink) 26%, transparent),
+    color-mix(in oklch, var(--shadow-ink) 7%, transparent) 45%,
+    transparent
+  );
+}
+
+/* What the fold throws on the page it uncovers. */
+.stripCast {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--shadow-ink) 48%, transparent),
+    color-mix(in oklch, var(--shadow-ink) 16%, transparent) 40%,
+    transparent
+  );
+}
+
+/* What the free edge of the flap throws on the page it passes over. */
+.edgeShadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 14%;
+  pointer-events: none;
+  background: linear-gradient(
+    270deg,
+    color-mix(in oklch, var(--shadow-ink) 30%, transparent),
+    color-mix(in oklch, var(--shadow-ink) 8%, transparent) 45%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+/* ── Boards ───────────────────────────────────────────────────────────── */
+
+.leaf {
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
 }
 
 .face {
@@ -188,14 +291,23 @@
   transform: rotateY(180deg) translateZ(0.1px);
 }
 
+.faceOver {
+  transform: translateZ(0.4px);
+}
+
+.cloth {
+  background-color: var(--bk-cloth);
+}
+
 /* Boards are bigger than the paper: stand them proud on the three outer edges. */
 .faceBoard[data-side='front'] {
   inset: calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) 0;
   border-radius: 0 4px 4px 0;
 }
 
+/* Turned about its own middle, so it needs the same box as the front to end up behind it. */
 .faceBoard[data-side='back'] {
-  inset: calc(-1 * var(--bk-oh)) 0 calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh));
+  inset: calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) 0;
   border-radius: 4px 0 0 4px;
 }
 
@@ -209,7 +321,7 @@
     0 26px 40px -18px color-mix(in oklch, var(--shadow-ink) 45%, transparent);
 }
 
-/* Light across a turning page (opacity driven from the turn). */
+/* Light across a swinging board (opacity driven from the turn). */
 .shade {
   position: absolute;
   inset: 0;
@@ -239,12 +351,12 @@
   pointer-events: none;
 }
 
-.face[data-side='front'] .paper::before {
+[data-side='front'] .paper::before {
   left: 0;
   background: linear-gradient(90deg, color-mix(in oklch, var(--shadow-ink) 16%, transparent), color-mix(in oklch, var(--shadow-ink) 4%, transparent) 35%, transparent);
 }
 
-.face[data-side='back'] .paper::before {
+[data-side='back'] .paper::before {
   right: 0;
   background: linear-gradient(270deg, color-mix(in oklch, var(--shadow-ink) 16%, transparent), color-mix(in oklch, var(--shadow-ink) 4%, transparent) 35%, transparent);
 }
@@ -437,11 +549,11 @@
   background: linear-gradient(90deg, color-mix(in oklch, var(--scrim) 45%, transparent), color-mix(in oklch, var(--bk-on-cloth) 10%, transparent) 60%, transparent);
 }
 
-.face[data-side='front'] .coverHinge {
+[data-side='front'] .coverHinge {
   left: 6%;
 }
 
-.face[data-side='back'] .coverHinge {
+[data-side='back'] .coverHinge {
   right: 6%;
   transform: scaleX(-1);
 }
@@ -458,7 +570,7 @@
     inset 0 0 0 5px color-mix(in oklch, var(--bk-foil) 22%, transparent);
 }
 
-.face[data-side='back'] .coverFrame {
+[data-side='back'] .coverFrame {
   inset: 6% 12% 6% 6%;
 }
 
@@ -519,9 +631,9 @@
   color: color-mix(in oklch, var(--bk-on-cloth) 82%, transparent);
 }
 
-.face[data-side='back'] .coverNames,
-.face[data-side='back'] .coverDate,
-.face[data-side='back'] .coverWindow {
+[data-side='back'] .coverNames,
+[data-side='back'] .coverDate,
+[data-side='back'] .coverWindow {
   margin-left: 0;
   margin-right: 6%;
 }
