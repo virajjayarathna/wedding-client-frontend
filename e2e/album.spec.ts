@@ -52,7 +52,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       const first = gallery.getByText('Page 1 of 8');
       await expect(first).toBeVisible();
       // Let the cover land and the album finish settling in.
-      await page.waitForTimeout(1600);
+      await page.waitForTimeout(2200);
 
       await pull(page, album, 0.04);
       await expect(first).toBeVisible();

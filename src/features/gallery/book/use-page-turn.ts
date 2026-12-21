@@ -21,9 +21,9 @@ const COMMIT = 0.2;
 /** Under reduced motion nothing follows the finger: this far is a swipe. */
 const SWIPE_PX = 40;
 
-const PAGE_SECONDS = 1.05;
-const COVER_SECONDS = 1.3;
-const BOARD_GAP = 0.55;
+const PAGE_SECONDS = 1.6;
+const COVER_SECONDS = 1.9;
+const BOARD_GAP = 0.8;
 const LIFT = 0.3;
 /** How far a curled corner, or a cover nudged by the pointer, has turned. */
 const PEEK_PAGE = 0.13;
