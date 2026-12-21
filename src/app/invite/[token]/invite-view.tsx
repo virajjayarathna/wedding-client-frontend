@@ -379,6 +379,7 @@ export function InviteView({
           guestName={guestName}
           names={names}
           monogram={`${names[0].charAt(0)}${names[1].charAt(0)}`.toUpperCase()}
+          weddingDate={wedding.weddingDate}
           onOpen={music.start}
           onOpened={openEnvelope}
         />

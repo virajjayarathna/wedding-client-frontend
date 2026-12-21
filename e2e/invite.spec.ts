@@ -22,7 +22,15 @@ test.describe('envelope', () => {
     test('plays the opening sequence, then shows the invitation', async ({ page }) => {
       await page.goto(`/invite/${TOKENS.valid}`);
       await page.getByRole('button', { name: 'Open your invitation' }).click();
-      await expect(page.getByRole('navigation', { name: 'Invitation actions' })).toBeVisible({ timeout: 6_000 });
+      await expect(page.getByRole('navigation', { name: 'Invitation actions' })).toBeVisible({ timeout: 9_000 });
+    });
+
+    test('can be skipped part-way through', async ({ page }) => {
+      await page.goto(`/invite/${TOKENS.valid}`);
+      await page.getByRole('button', { name: 'Open your invitation' }).click();
+      await page.getByRole('button', { name: 'Skip' }).click();
+      await expect(page.getByRole('navigation', { name: 'Invitation actions' })).toBeVisible({ timeout: 2_500 });
+      await expect(page.getByRole('dialog')).toHaveCount(0);
     });
   });
 });

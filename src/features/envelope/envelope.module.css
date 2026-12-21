@@ -1,23 +1,35 @@
 /*
  * Template 1 — the opening envelope.
  *
- * One object, centred on a sheet of stationery: the back of an envelope held
- * shut by the couple's wax seal. Built from layered planes (liner, letter,
- * pocket, flap, seal) so each can move on its own; colours are the couple's
- * theme tokens only (card, surface, ornament, envelope paper, seal).
+ * A lace envelope on a marble table. The artwork (lace, wax, marble, roses,
+ * petals) is rendered by scripts/envelope-art.py into public/templates/envelope;
+ * everything else is paper drawn here in the couple's theme tokens. The marble
+ * and the wax are neutral greys blended over a theme colour with `hard-light`,
+ * so they follow every palette, dark ones included.
  *
- * Stacking inside the envelope, back to front:
- *   back (liner, 0) → flap once folded (1) → letter (2) → pocket (3)
- *   → flap while closed (5) → seal (6)
+ * Depth, not z-index, decides what is in front: all the pieces share one 3D
+ * space. Front to back, shut: seal, pocket, lace gates, cover, two leaves, the
+ * last page, the envelope's back.
  */
 
 .overlay {
-  --env-paper: color-mix(in oklch, var(--card) 38%, var(--envelope-paper));
-  --env-paper-hi: color-mix(in oklch, var(--card) 62%, var(--envelope-paper));
-  --env-paper-lo: color-mix(in oklch, var(--env-paper) 86%, var(--shadow-ink));
-  --env-liner-dot: color-mix(in oklch, var(--ornament) 45%, transparent);
-  --env-liner-bg: color-mix(in oklch, var(--card) 88%, var(--ornament));
-  --env-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  /* Envelope width: the whole drawing is sized from it. */
+  --w: min(100vw - 2.25rem, 34rem, 38vh * 1.42);
+  --w: min(100vw - 2.25rem, 34rem, 38svh * 1.42);
+  --env-stone: color-mix(in srgb, var(--surface) 62%, color-mix(in srgb, var(--primary-light) 74%, var(--shadow-ink)));
+  --env-paper: color-mix(in srgb, var(--card) 66%, var(--envelope-paper));
+  --env-paper-hi: color-mix(in srgb, var(--card) 84%, var(--envelope-paper));
+  --env-paper-lo: color-mix(in srgb, var(--env-paper) 84%, var(--shadow-ink));
+  --env-shadow: color-mix(in srgb, var(--shadow-ink) 55%, transparent);
+  --env-glow: color-mix(in srgb, var(--scrim-ink) 72%, var(--ornament));
+  /* Gilt for the botanical ornament (florals-*.svg masks): lit along the top. */
+  --env-gold: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--ornament) 62%, var(--card)),
+    var(--ornament) 45%,
+    color-mix(in srgb, var(--ornament) 78%, var(--shadow-ink))
+  );
+  --env-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
 
   position: fixed;
   inset: 0;
@@ -26,56 +38,121 @@
   flex-direction: column;
   align-items: center;
   justify-content: safe center;
-  gap: clamp(1.75rem, 5svh, 3rem);
+  gap: clamp(1.75rem, 5vh, 3.25rem);
   overflow: hidden auto;
-  padding: max(2.5rem, env(safe-area-inset-top)) 1.5rem max(2.5rem, env(safe-area-inset-bottom));
-  background-color: var(--surface);
-  background-image:
-    var(--env-grain),
-    radial-gradient(110% 70% at 50% 42%, var(--card) 0%, transparent 70%),
-    radial-gradient(140% 100% at 50% 50%, transparent 55%, color-mix(in oklch, var(--shadow-ink) 10%, transparent));
+  padding: max(2.5rem, env(safe-area-inset-top)) 1.125rem max(2.5rem, env(safe-area-inset-bottom));
+  background-color: var(--env-stone);
   text-align: center;
 }
 
-/* A printed double rule just inside the screen edge: stationery, not an app. */
-.frame {
-  position: fixed;
-  inset: clamp(0.625rem, 2.5vw, 1.25rem);
-  pointer-events: none;
-  border: 1px solid color-mix(in oklch, var(--ornament) 45%, transparent);
-  border-radius: 2px;
+.overlay[data-opening] {
+  overflow: hidden;
 }
 
-.frame::after {
-  content: '';
+/* ── The table ────────────────────────────────────────────────────────── */
+
+.table {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.marble {
   position: absolute;
-  inset: 5px;
-  border: 1px solid color-mix(in oklch, var(--ornament) 22%, transparent);
-  border-radius: 1px;
+  inset: -4%;
+  background: var(--env-stone) url('/templates/envelope/marble.webp') center / cover;
+  background-blend-mode: hard-light;
+  animation: drift-in 14s var(--ease-out) both;
+}
+
+/* Window light across the stone, falling away to the corners. */
+.pool {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 55% at 42% 34%, color-mix(in srgb, var(--card) 46%, transparent), transparent 72%),
+    radial-gradient(120% 85% at 50% 45%, transparent 52%, color-mix(in srgb, var(--shadow-ink) 34%, transparent));
+}
+
+.roses {
+  position: absolute;
+  width: min(32rem, 74vw, 42vh);
+  aspect-ratio: 1;
+  background: url('/templates/envelope/roses.webp') center / contain no-repeat;
+  filter: drop-shadow(0 1.5rem 1.25rem color-mix(in srgb, var(--shadow-ink) 38%, transparent));
+}
+
+.rosesTop {
+  top: -3.75rem;
+  right: -3.75rem;
+  animation: roses-top 16s ease-in-out infinite alternate;
+}
+
+.rosesFoot {
+  bottom: -4.25rem;
+  left: -4rem;
+  transform: rotate(184deg);
+  animation: roses-foot 19s ease-in-out infinite alternate;
+}
+
+.resting,
+.petalTurn {
+  background-image: url('/templates/envelope/petals.webp');
+  background-size: 300% 100%;
+}
+
+.resting {
+  position: absolute;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  filter: drop-shadow(2px 5px 4px color-mix(in srgb, var(--shadow-ink) 45%, transparent));
+}
+
+.restingOne {
+  left: 8%;
+  top: 13%;
+  transform: rotate(24deg);
+}
+
+.restingTwo {
+  right: 11%;
+  bottom: 22%;
+  width: 3.25rem;
+  background-position: 50% 0;
+  transform: rotate(-62deg);
+}
+
+.restingThree {
+  right: 27%;
+  bottom: 11%;
+  width: 2.25rem;
+  background-position: 100% 0;
+  transform: rotate(140deg);
 }
 
 /* ── Greeting ─────────────────────────────────────────────────────────── */
 
+/* The marble is darker than the page the theme's muted inks are guarded
+   against, so everything written on it uses the full-strength ink. */
 .greeting {
   position: relative;
-  width: min(100%, 30rem);
+  width: min(100%, 32rem);
+  color: var(--foreground);
 }
 
 .couple {
   font-family: var(--font-script);
-  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
   line-height: 1.1;
-  color: var(--primary-ink);
 }
 
 .amp {
   font-size: 0.8em;
-  color: var(--primary-ink);
 }
 
 .guest {
-  margin-top: 1.25rem;
-  color: var(--foreground);
+  margin-top: 1.1rem;
   text-wrap: balance;
 }
 
@@ -83,256 +160,408 @@
   display: block;
   font-family: var(--font-sans);
   font-size: 1rem;
-  color: var(--muted-foreground);
 }
 
 .guestName {
   display: block;
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 8.5vw, 3rem);
-  line-height: 1.08;
+  font-size: clamp(1.9rem, 8vw, 2.9rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-/* ── Envelope ─────────────────────────────────────────────────────────── */
+/* ── The envelope's 3D space ──────────────────────────────────────────── */
 
 .scene {
   position: relative;
-  width: min(100%, 30rem, calc(40svh * 1.42));
   flex-shrink: 0;
+  width: var(--w);
+  aspect-ratio: 1.42;
+  animation: lay-down 1.3s var(--ease-out) 0.1s both;
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--w) * 2.5);
 }
 
 .envelope {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.42;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  cursor: pointer;
-  perspective: 1400px;
-  -webkit-tap-highlight-color: transparent;
-  filter:
-    drop-shadow(0 2px 2px color-mix(in oklch, var(--shadow-ink) 12%, transparent))
-    drop-shadow(0 22px 30px color-mix(in oklch, var(--shadow-ink) 20%, transparent));
-}
-
-.envelope:focus-visible {
-  outline: 2px solid var(--primary-ink);
-  outline-offset: 10px;
-}
-
-.envelope:disabled {
-  cursor: default;
-}
-
-/* Soft contact shadow on the table. */
-.floorShadow {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -7%;
-  height: 12%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklch, var(--shadow-ink) 20%, transparent), transparent);
-  filter: blur(6px);
-  z-index: -1;
+  inset: 0;
+  transform-style: preserve-3d;
 }
 
-/* Inside back of the envelope: the patterned liner. */
+.ground {
+  position: absolute;
+  inset: 3% 1% -5%;
+  border-radius: 1rem;
+  background: var(--env-shadow);
+  filter: blur(calc(var(--w) * 0.035));
+  transform: translate3d(1.5%, 2%, -2px);
+}
+
 .back {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  border-radius: 6px;
-  background-color: var(--env-liner-bg);
-  background-image:
-    radial-gradient(circle at 50% 50%, var(--env-liner-dot) 1.2px, transparent 1.6px),
-    radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--ornament) 22%, transparent) 0.8px, transparent 1.2px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--shadow-ink) 16%, transparent), transparent 40%);
-  background-size: 14px 14px, 14px 14px, 100% 100%;
-  background-position: 0 0, 7px 7px, 0 0;
-}
-
-/* ── Letter ───────────────────────────────────────────────────────────── */
-
-.letter {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 6%;
-  height: 88%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 7% 8% 0;
-  border-radius: 3px;
-  background-color: var(--card);
-  background-image: var(--env-grain);
+  border-radius: calc(var(--w) * 0.014);
+  background-color: var(--env-paper);
+  background-image: var(--env-grain), linear-gradient(160deg, var(--env-paper-hi), var(--env-paper) 55%, var(--env-paper-lo));
   box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--ornament) 30%, transparent),
-    0 -6px 18px -8px color-mix(in oklch, var(--shadow-ink) 25%, transparent);
+    0 1px 2px var(--env-shadow),
+    0 0 0 0.5px color-mix(in srgb, var(--shadow-ink) 20%, transparent);
 }
 
-/* Fine double rule just inside the letter's edge. */
-.letterRule {
-  position: absolute;
-  inset: 5%;
-  border: 1px solid color-mix(in oklch, var(--ornament) 50%, transparent);
-  border-radius: 2px;
-  pointer-events: none;
-}
+/* ── Sheets that turn ─────────────────────────────────────────────────── */
 
-.letterMonogram {
-  display: grid;
-  place-items: center;
-  width: clamp(2.25rem, 10vw, 3rem);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in oklch, var(--ornament) 70%, transparent);
-  border-radius: 50%;
-  font-family: var(--font-serif);
-  font-size: clamp(0.85rem, 3.4vw, 1.1rem);
-  letter-spacing: 0.04em;
-  color: var(--primary-ink);
-}
-
-.letterLead {
-  margin-top: 0.75rem;
-  font-family: var(--font-sans);
-  font-size: clamp(0.7rem, 2.8vw, 0.875rem);
-  color: var(--muted-foreground);
-}
-
-.letterNames {
-  margin-top: 0.15rem;
-  font-family: var(--font-script);
-  font-size: clamp(1.5rem, 7vw, 2.25rem);
-  line-height: 1.15;
-  color: var(--foreground);
-  white-space: nowrap;
-}
-
-/* ── Pocket (front panels) ────────────────────────────────────────────── */
-
-.pocket {
+.sheet,
+.strip {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  border-radius: 6px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.pocketSide {
-  position: absolute;
-  inset: 0;
-  background-image: var(--env-grain);
-}
-
-.pocketSide[data-side='left'] {
-  clip-path: polygon(0 0, 52% 54%, 0 100%);
-  background-color: var(--env-paper);
-  background-image:
-    var(--env-grain),
-    linear-gradient(90deg, var(--env-paper-hi), var(--env-paper) 45%, var(--env-paper-lo));
-}
-
-.pocketSide[data-side='right'] {
-  clip-path: polygon(100% 0, 100% 100%, 48% 54%);
-  background-color: var(--env-paper);
-  background-image:
-    var(--env-grain),
-    linear-gradient(270deg, var(--env-paper-hi), var(--env-paper) 45%, var(--env-paper-lo));
-}
-
-/* The bottom panel overlaps both sides; its fold edge throws a soft shadow up. */
-.pocketBottomWrap {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(0 -2px 3px color-mix(in oklch, var(--shadow-ink) 16%, transparent));
-}
-
-.pocketBottom {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 100%, 0 97%, 47% 47%, 50% 46%, 53% 47%, 100% 97%, 100% 100%);
-  background-color: var(--env-paper-hi);
-  background-image:
-    var(--env-grain),
-    linear-gradient(to top, var(--env-paper) 0%, var(--env-paper-hi) 70%);
-}
-
-/* ── Flap ─────────────────────────────────────────────────────────────── */
-
-.flap {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 60%;
-  z-index: 5;
-  transform-origin: 50% 0;
   transform-style: preserve-3d;
-  pointer-events: none;
 }
 
-.flapOuter,
-.flapInner {
+.strip {
+  inset: 0 auto auto 100%;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(0deg);
+  transform-origin: 0 50%;
+}
+
+.strip[data-first] {
+  left: 0;
+  width: calc(100% / var(--strips));
+}
+
+.sheet[data-hinge='right'] .strip {
+  inset: 0 100% auto auto;
+  transform-origin: 100% 50%;
+}
+
+.sheet[data-hinge='right'] .strip[data-first] {
+  right: 0;
+}
+
+.face {
   position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 53% 96%, 50% 100%, 47% 96%);
+  /* A hair wider than the strip, or the table shows through the joins. */
+  inset: 0 -0.4px;
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.flapOuter {
-  background-color: var(--env-paper);
-  background-image:
-    var(--env-grain),
-    linear-gradient(to bottom, var(--env-paper-lo) 0%, var(--env-paper) 20%, var(--env-paper-hi) 100%);
-  border-radius: 6px 6px 0 0;
+/* Lace is looked through from both sides: one face, darker as it stands up. */
+.face[data-part='lace'] {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
 }
 
-/* The flap's inside carries the liner; seen once it folds back. */
-.flapInner {
-  transform: rotateX(180deg);
-  background-color: var(--env-liner-bg);
-  background-image:
-    radial-gradient(circle at 50% 50%, var(--env-liner-dot) 1.2px, transparent 1.6px),
-    radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--ornament) 22%, transparent) 0.8px, transparent 1.2px);
-  background-size: 14px 14px;
-  background-position: 0 0, 7px 7px;
+.face[data-back] {
+  transform: rotateY(180deg);
 }
+
+.slice {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--i) * -100%);
+  width: calc(var(--strips) * 100%);
+}
+
+.face[data-back] .slice,
+.sheet[data-hinge='right'] .slice {
+  inset: 0 calc(var(--i) * -100%) 0 auto;
+}
+
+/* One gradient across the whole sheet (each strip shows its own slice of it),
+   so the shading rolls over the bend without stepping at the joins. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--shadow-ink) 6%, transparent),
+    color-mix(in srgb, var(--shadow-ink) 16%, transparent) 45%,
+    color-mix(in srgb, var(--shadow-ink) 42%, transparent)
+  );
+  opacity: 0;
+}
+
+.face[data-back] .shade {
+  transform: scaleX(-1);
+}
+
+/* ── Lace ─────────────────────────────────────────────────────────────── */
+
+.gate {
+  inset: 0 50% 0 0;
+}
+
+.gate[data-hinge='right'] {
+  inset: 0 0 0 50%;
+}
+
+.lace,
+.laceCast {
+  background: url('/templates/envelope/lace.webp') 0 0 / 100% 100% no-repeat;
+}
+
+.lace {
+  position: absolute;
+  inset: 0;
+}
+
+.lace[data-side='right'] {
+  transform: scaleX(-1);
+}
+
+.laceCast {
+  position: absolute;
+  inset: 0 50% 0 0;
+  filter: brightness(0) blur(1.5px) opacity(0.26);
+  transform: translate3d(1%, 1.6%, 6px);
+}
+
+.laceCast[data-side='right'] {
+  transform: translate3d(101%, 1.6%, 6px) scaleX(-1);
+}
+
+/* ── The booklet ──────────────────────────────────────────────────────── */
+
+.booklet {
+  position: absolute;
+  inset: 3.5% 2.6%;
+  transform-style: preserve-3d;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--w) * 0.006);
+  background-color: var(--card);
+  background-image: var(--env-grain);
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
+}
+
+.lastPage {
+  transform: translateZ(1px);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--shadow-ink) 22%, transparent);
+}
+
+/* Shade gathered in the fold, so every page belongs to the same spine. */
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--shadow-ink) 18%, transparent), transparent 9%);
+}
+
+.face[data-back] .page::after {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--shadow-ink) 18%, transparent), transparent 9%);
+}
+
+.plain {
+  background-color: color-mix(in srgb, var(--card) 93%, var(--envelope-paper));
+}
+
+.vellum {
+  background-color: color-mix(in srgb, var(--card) 88%, var(--primary-light));
+}
+
+/* Gold garlands round a ruled panel, after a foil-printed stationery set. */
+.patterned {
+  background-color: color-mix(in srgb, var(--card) 82%, var(--primary-light));
+}
+
+.patterned::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--env-gold);
+  mask: url('/templates/envelope/florals-page.svg') 0 0 / 100% 100% no-repeat;
+}
+
+.coverFront {
+  background-color: var(--env-paper-hi);
+  background-image: var(--env-grain), linear-gradient(170deg, transparent 40%, color-mix(in srgb, var(--shadow-ink) 7%, transparent));
+}
+
+.coverRule,
+.pageRule {
+  position: absolute;
+  inset: 5% 3.6%;
+  border: 1px solid color-mix(in srgb, var(--ornament) 62%, transparent);
+  border-radius: 1px;
+}
+
+.coverRule::after,
+.pageRule::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--ornament) 30%, transparent);
+}
+
+.coverMonogram {
+  margin-top: 4%;
+  font-family: var(--font-serif);
+  font-size: calc(var(--w) * 0.13);
+  letter-spacing: 0.06em;
+  color: var(--primary-ink);
+}
+
+.lastPageCopy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--w) * 0.012);
+}
+
+.pageLead,
+.pageDate {
+  font-family: var(--font-sans);
+  font-size: calc(var(--w) * 0.038);
+  color: var(--muted-foreground);
+}
+
+.pageNames {
+  max-width: 88%;
+  font-family: var(--font-script);
+  font-size: calc(var(--w) * 0.108);
+  line-height: 1.2;
+  color: var(--foreground);
+}
+
+/* ── Pocket ───────────────────────────────────────────────────────────── */
+
+.pocket {
+  position: absolute;
+  inset: 52% 0 0;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(12px);
+}
+
+/* It lifts a little, three times, to show that it opens. Its own element: the
+   fold runs on .pocket, and two animations must not share one transform. */
+.pocketHint {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  animation: peek 4s ease-in-out 1.8s 3;
+}
+
+.overlay[data-opening] .pocketHint {
+  animation-play-state: paused;
+}
+
+.pocketFront,
+.pocketBack,
+.pocketShade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pocketFront {
+  overflow: visible;
+  filter: drop-shadow(0 -1px 1px color-mix(in srgb, var(--shadow-ink) 26%, transparent))
+    drop-shadow(0 -4px 6px color-mix(in srgb, var(--shadow-ink) 24%, transparent));
+}
+
+.pocketBack {
+  transform: rotateX(180deg) scaleY(-1);
+}
+
+/* The liner's garlands, a hair in front of the liner on the side it faces. */
+.pocketArt {
+  position: absolute;
+  inset: 0;
+  background: var(--env-gold);
+  mask: url('/templates/envelope/florals-liner.svg') 0 0 / 100% 100% no-repeat;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(180deg) scaleY(-1) translateZ(0.5px);
+}
+
+.pocketShade {
+  clip-path: polygon(0 88%, 47% 2%, 53% 2%, 100% 88%, 100% 100%, 0 100%);
+  background: var(--shadow-ink);
+  opacity: 0;
+  transform: translateZ(0.5px);
+}
+
+/* Folded paper: lightest along the crease at the point, deeper at the base. */
+.paperHi {
+  stop-color: var(--env-paper-hi);
+}
+
+.paper {
+  stop-color: var(--env-paper);
+}
+
+.paperLo {
+  stop-color: var(--env-paper-lo);
+}
+
+.paperEdge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--env-paper-hi) 60%, var(--card));
+  stroke-width: 3;
+}
+
+.linerBase {
+  fill: color-mix(in srgb, var(--card) 62%, var(--primary-light));
+}
+
+
+
+.linerSheenHi {
+  stop-color: var(--card);
+  stop-opacity: 0.35;
+}
+
+.linerSheenLo {
+  stop-color: var(--shadow-ink);
+  stop-opacity: 0.08;
+}
+
+
+
 
 /* ── Seal ─────────────────────────────────────────────────────────────── */
 
 .sealSlot {
   position: absolute;
   left: 50%;
-  top: 60%;
-  z-index: 6;
-  width: clamp(4rem, 19%, 5.5rem);
+  top: 6%;
+  width: 25%;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  margin: -12.5% 0 0 -12.5%;
+  transform-style: preserve-3d;
 }
 
-.sealHalf {
+.sealShadow {
   position: absolute;
-  inset: 0;
-  filter: drop-shadow(0 3px 4px color-mix(in oklch, var(--seal-dark) 55%, transparent));
-}
-
-/* A jagged crack down the middle; the two halves are exact complements. */
-.sealLeft {
-  clip-path: polygon(0 0, 52% 0, 47% 22%, 55% 40%, 46% 58%, 53% 78%, 48% 100%, 0 100%);
-}
-
-.sealRight {
-  clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 53% 78%, 46% 58%, 55% 40%, 47% 22%);
+  inset: 7%;
+  border-radius: 50%;
+  background: var(--env-shadow);
+  filter: blur(calc(var(--w) * 0.012));
+  transform: translate3d(3%, 9%, 1px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .seal {
@@ -340,102 +569,225 @@
   inset: 0;
   display: grid;
   place-items: center;
+  transform: translateZ(3px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sealWax,
+.sealSheen {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url('/templates/envelope/seal.webp') center / contain no-repeat;
+  mask: url('/templates/envelope/seal.webp') center / contain no-repeat;
 }
 
 .sealWax {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: var(--seal);
+  background: color-mix(in srgb, var(--ornament) 88%, var(--shadow-ink)) url('/templates/envelope/seal.webp') center / contain no-repeat;
+  background-blend-mode: hard-light;
 }
 
-/* Light from the top left across the poured wax. */
-.seal::before {
-  content: '';
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, color-mix(in oklch, var(--seal-light) 85%, transparent), transparent 55%);
-  z-index: 1;
+.sealSheen {
+  background: linear-gradient(115deg, transparent 42%, color-mix(in srgb, var(--scrim-ink) 75%, transparent) 50%, transparent 58%) 0 0 / 320% 100% no-repeat;
+  background-position: 100% 0;
+  mix-blend-mode: soft-light;
+  animation: sheen 1.6s ease-in-out 2.2s 3 both;
 }
 
-/* The pressed ring of the stamp. */
-.sealRing {
-  position: absolute;
-  inset: 17%;
-  z-index: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 55%, var(--seal), var(--seal-dark) 130%);
-  box-shadow:
-    inset 0 2px 5px color-mix(in oklch, var(--seal-dark) 85%, transparent),
-    inset 0 -1px 1px color-mix(in oklch, var(--seal-light) 60%, transparent),
-    0 1px 0 color-mix(in oklch, var(--seal-light) 50%, transparent);
-}
-
-.sealRing::after {
-  content: '';
-  position: absolute;
-  inset: 9%;
-  border-radius: 50%;
-  border: 1px solid color-mix(in oklch, var(--seal-light) 55%, transparent);
-}
-
+/* Raised in the wax like the sprigs round it: lit from above, shaded below. */
 .sealLetter {
   position: relative;
-  z-index: 2;
   font-family: var(--font-serif);
-  font-size: clamp(1rem, 4.6vw, 1.35rem);
-  font-style: italic;
-  letter-spacing: 0.02em;
+  font-size: calc(var(--w) * 0.062);
   line-height: 1;
-  color: color-mix(in oklch, var(--seal-light) 45%, var(--scrim-ink));
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--ornament) 42%, var(--scrim-ink));
   text-shadow:
-    0 -1px 0 color-mix(in oklch, var(--seal-dark) 90%, transparent),
-    0 1px 0 color-mix(in oklch, var(--seal-light) 40%, transparent);
+    0 1px 1px color-mix(in srgb, var(--shadow-ink) 85%, transparent),
+    0 2px 3px color-mix(in srgb, var(--shadow-ink) 55%, transparent);
 }
 
-/* Two soft rings breathe out from the seal, then stop: an invitation to tap. */
-.sealPulse {
+/* ── Controls ─────────────────────────────────────────────────────────── */
+
+.trigger {
   position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in oklch, var(--seal) 55%, transparent);
-  animation: seal-pulse 2.4s var(--ease-out) 1.8s 3 both;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes seal-pulse {
-  0% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
-  }
+.trigger:disabled {
+  visibility: hidden;
 }
 
-/* ── Hint ─────────────────────────────────────────────────────────────── */
+.trigger:focus-visible,
+.skip:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 8px;
+}
 
-.hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
+.foot {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  color: var(--foreground);
+}
+
+.hint,
+.skip {
   font-family: var(--font-sans);
   font-size: 1rem;
-  color: var(--muted-foreground);
 }
 
-.hintDot {
-  width: 0.5rem;
-  height: 0.5rem;
+.skip {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-width: 4rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+/* ── Air: light and petals in front of the lens ───────────────────────── */
+
+.air,
+.wash {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wash {
+  z-index: 3;
+  background-color: var(--card);
+  opacity: 0;
+}
+
+.light {
+  --x: 10%;
+  --y: 10%;
+  --size: 2.5rem;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--seal);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--seal) 18%, transparent);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--env-glow) 62%, transparent) 0 52%,
+    color-mix(in srgb, var(--env-glow) 78%, transparent) 64%,
+    transparent 71%
+  );
+  opacity: 0.6;
+  animation: float-light 11s ease-in-out infinite alternate;
+}
+
+.light:nth-child(1) { --x: 12%; --y: 5%; --size: 2.4rem; }
+.light:nth-child(2) { --x: 41%; --y: 2%; --size: 3.1rem; opacity: 0.42; animation-duration: 14s; }
+.light:nth-child(3) { --x: 5%; --y: 19%; --size: 1.8rem; opacity: 0.5; animation-delay: -4s; }
+.light:nth-child(4) { --x: 82%; --y: 23%; --size: 2.7rem; animation-duration: 13s; }
+.light:nth-child(5) { --x: 62%; --y: 88%; --size: 2rem; opacity: 0.5; animation-delay: -7s; }
+.light:nth-child(6) { --x: 84%; --y: 79%; --size: 3.4rem; animation-duration: 16s; }
+.light:nth-child(7) { --x: 30%; --y: 93%; --size: 2.9rem; animation-delay: -3s; }
+.light:nth-child(8) { --x: 47%; --y: 81%; --size: 1.5rem; opacity: 0.45; animation-delay: -9s; }
+.light:nth-child(9) { --x: 91%; --y: 63%; --size: 1.7rem; opacity: 0.4; animation-duration: 12s; }
+
+.petal {
+  --size: 1.6rem;
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  aspect-ratio: 1;
+  animation: petal-fall var(--fall, 13s) linear var(--wait, 0s) infinite both;
+}
+
+.petalTurn {
+  position: absolute;
+  inset: 0;
+  background-position: var(--kind, 0) 0;
+  animation: petal-turn 5s ease-in-out infinite alternate;
+}
+
+.petal:nth-child(10) { --x: 14%; --fall: 14s; --wait: 1s; }
+.petal:nth-child(11) { --x: 68%; --fall: 17s; --wait: 4s; --kind: 50%; --size: 2rem; }
+.petal:nth-child(12) { --x: 38%; --fall: 12s; --wait: 7s; --kind: 100%; --size: 1.3rem; }
+.petal:nth-child(13) { --x: 88%; --fall: 15s; --wait: 2.5s; --size: 1.4rem; }
+.petal:nth-child(14) { --x: 4%; --fall: 11s; --wait: 9s; --kind: 50%; --size: 3.4rem; filter: blur(3px); }
+.petal:nth-child(15) { --x: 55%; --fall: 16s; --wait: 11s; --kind: 100%; }
+.petal:nth-child(16) { --x: 78%; --fall: 10s; --wait: 6s; --size: 4rem; filter: blur(4px); }
+
+/* ── Keyframes ────────────────────────────────────────────────────────── */
+
+@keyframes drift-in {
+  from { transform: scale(1.1); }
+  to { transform: scale(1); }
+}
+
+@keyframes lay-down {
+  from { opacity: 0; transform: translateY(2.25rem) rotate(-2.5deg) scale(1.05); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes roses-top {
+  to { transform: translate(0.6rem, -0.5rem) rotate(2.5deg); }
+}
+
+@keyframes roses-foot {
+  from { transform: rotate(184deg); }
+  to { transform: translate(-0.5rem, 0.6rem) rotate(181deg); }
+}
+
+@keyframes peek {
+  0%, 36%, 100% { transform: rotateX(0deg); }
+  18% { transform: rotateX(-9deg); }
+}
+
+@keyframes sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes float-light {
+  from { transform: translate(-0.6rem, 0.5rem) scale(0.94); }
+  to { transform: translate(0.8rem, -1.1rem) scale(1.08); }
+}
+
+@keyframes petal-fall {
+  from { transform: translate3d(0, -12vh, 0); }
+  50% { transform: translate3d(2.5rem, 50vh, 0); }
+  to { transform: translate3d(-0.5rem, 112vh, 0); }
+}
+
+@keyframes petal-turn {
+  from { transform: rotate3d(1, 0.4, 0.2, -50deg) rotate(0deg); }
+  to { transform: rotate3d(0.5, 1, 0.3, 60deg) rotate(130deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sealPulse {
+  .marble,
+  .roses,
+  .scene,
+  .light,
+  .pocketHint,
+  .sealSheen {
+    animation: none;
+  }
+
+  .sealSheen,
+  .petal {
     display: none;
   }
 }

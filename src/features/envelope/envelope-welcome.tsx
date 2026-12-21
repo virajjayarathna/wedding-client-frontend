@@ -1,73 +1,134 @@
 'use client';
 
-import { AnimatePresence, m, useReducedMotion, type Transition } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, m, useReducedMotion, useSpring } from 'framer-motion';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { preload } from 'react-dom';
+import { formatLongDate } from '@/lib/format';
+import { CUES, DURATION, easeOut, easePage, span } from './choreography';
+import { Air, Table } from './scenery';
+import { Sheet } from './sheet';
+import { play, usePlay } from './use-play';
 import styles from './envelope.module.css';
 
 interface EnvelopeWelcomeProps {
   guestName: string;
-  /** The couple, in display order — written on the letter inside. */
+  /** The couple, in display order — written on the last page of the booklet. */
   names: [string, string];
   /** Two letters for the wax seal, e.g. "RK". */
   monogram: string;
+  weddingDate: string;
   /** Fired synchronously inside the tap — audio may only start from a gesture. */
   onOpen: () => void;
   /** Fired once the opening sequence has finished. */
   onOpened: () => void;
 }
 
-/**
- * idle → cracking (seal splits) → flap (flap swings up and over) → letter
- * (the letter rises out of the pocket) → handed over to the invitation.
- */
-type Phase = 'idle' | 'opening';
-
-const EASE: Transition['ease'] = [0.22, 1, 0.36, 1];
-const FOLD: Transition['ease'] = [0.65, 0, 0.35, 1];
-/** When the overlay hands over to the invitation, from the tap. */
-const SEQUENCE_MS = 2700;
+/** How far the envelope leans towards a finger or the mouse, in degrees. */
+const LEAN = 5;
 
 /**
- * The sealed envelope a guest taps to open their invitation.
+ * The envelope a guest taps to open their invitation: lace gates over a small
+ * booklet, held shut by a paper pocket and the couple's wax seal, lying on a
+ * marble table among roses.
  *
- * One object on a quiet sheet of stationery: the envelope, seen from the
- * back, held shut by the couple's wax seal. A tap cracks the seal in two,
- * the flap folds back over the top showing its patterned liner, and the
- * letter inside rises out of the pocket with the couple's names on it —
- * then the whole sheet lifts away onto the invitation.
+ * A tap opens it the way a book opens. The pocket folds down with the seal on
+ * it, each lace gate turns out on its own edge and bends like paper, then the
+ * booklet's cover and leaves turn one after another to the page with the
+ * couple's names, which comes up to fill the screen and becomes the invitation.
+ * The timing is all in choreography.ts.
  *
  * A real <button> (keyboard + screen reader). Under reduced motion it opens
- * at once with no sequence.
+ * at once with no sequence; otherwise "Skip" ends it early.
  */
-export function EnvelopeWelcome({ guestName, names, monogram, onOpen, onOpened }: EnvelopeWelcomeProps) {
+export function EnvelopeWelcome({ guestName, names, monogram, weddingDate, onOpen, onOpened }: EnvelopeWelcomeProps) {
+  preload('/templates/envelope/lace.webp', { as: 'image', fetchPriority: 'high' });
+  preload('/templates/envelope/seal.webp', { as: 'image', fetchPriority: 'high' });
+
   const reduced = useReducedMotion();
-  const [phase, setPhase] = useState<Phase>('idle');
+  /** Sheets are cut into strips shortly after the first paint, so the tap has nothing left to build. */
+  const [ready, setReady] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [done, setDone] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const finished = useRef(false);
+
+  useEffect(() => {
+    if (reduced) return;
+    const id = window.setTimeout(() => setReady(true), 1500);
+    return () => window.clearTimeout(id);
+  }, [reduced]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  const finish = () => {
+    if (finished.current) return;
+    finished.current = true;
+    window.clearTimeout(timer.current);
+    setDone(true);
+    onOpened();
+  };
+
   const open = () => {
-    if (phase !== 'idle' || done) return;
+    if (opening || done) return;
     onOpen();
     if (reduced) {
-      setDone(true);
-      onOpened();
+      finish();
       return;
     }
-    setPhase('opening');
+    settle();
+    setOpening(true);
     try {
       navigator.vibrate?.(18);
     } catch {
       /* not supported — fine */
     }
-    timer.current = window.setTimeout(() => {
-      setDone(true);
-      onOpened();
-    }, SEQUENCE_MS);
+    timer.current = window.setTimeout(finish, DURATION * 1000);
   };
 
-  const opening = phase === 'opening';
+  // The envelope leans towards the pointer while it is still shut.
+  const leanX = useSpring(0, { stiffness: 90, damping: 18 });
+  const leanY = useSpring(0, { stiffness: 90, damping: 18 });
+  const lean = (event: PointerEvent) => {
+    if (reduced || opening) return;
+    leanY.set((event.clientX / window.innerWidth - 0.5) * 2 * LEAN);
+    leanX.set((0.5 - event.clientY / window.innerHeight) * 2 * LEAN);
+  };
+  const settle = () => {
+    leanX.set(0);
+    leanY.set(0);
+  };
+
+  const greeting = usePlay<HTMLDivElement>(opening, (el) => [
+    play(el, CUES.greeting, (t) => ({
+      opacity: 1 - span(t, CUES.greeting),
+      transform: `translateY(${-22 * span(t, CUES.greeting)}px)`,
+    })),
+  ]);
+  const seal = usePlay<HTMLSpanElement>(opening, (el) => [
+    play(el, CUES.press, (t) => ({ transform: `scale(${1 - 0.07 * Math.sin(Math.PI * span(t, CUES.press, easeOut))})` })),
+  ]);
+  // The hint's lift stays frozen where the tap caught it (up to 9 degrees), so the fold stops short of flat.
+  const pocket = usePlay<HTMLSpanElement>(opening, (el) => [
+    play(el, CUES.pocket, (t) => ({ transform: `translateZ(12px) rotateX(${(-170 * span(t, CUES.pocket, easePage)).toFixed(2)}deg)` })),
+  ]);
+  const pocketShade = usePlay<HTMLSpanElement>(opening, (el) => [
+    play(el, CUES.pocket, (t) => ({ opacity: Math.sin(Math.PI * span(t, CUES.pocket, easePage)) * 0.35 })),
+  ]);
+  const castLeft = usePlay<HTMLSpanElement>(opening, (el) => [play(el, CUES.gateLeft, (t) => castFade(t, CUES.gateLeft))]);
+  const castRight = usePlay<HTMLSpanElement>(opening, (el) => [play(el, CUES.gateRight, (t) => castFade(t, CUES.gateRight))]);
+  const camera = usePlay<HTMLDivElement>(opening, (el) => [
+    play(el, [CUES.approach[0], DURATION], (t) => ({
+      transform: `translateY(${-7 * span(t, CUES.approach)}%) scale(${1 + 0.1 * span(t, CUES.approach) + 2.1 * span(t, CUES.dive, (x) => x ** 3)})`,
+    })),
+  ]);
+  const lastPage = usePlay<HTMLSpanElement>(opening, (el) => [play(el, CUES.wash, (t) => ({ opacity: 1 - span(t, CUES.wash) }))]);
+  const wash = usePlay<HTMLSpanElement>(opening, (el) => [play(el, CUES.wash, (t) => ({ opacity: span(t, CUES.wash) }))]);
+  // The turning sheets push the air outwards.
+  const air = usePlay<HTMLSpanElement>(opening, (el) => [
+    play(el, CUES.approach, (t) => ({ transform: `scale(${1 + 0.35 * span(t, CUES.approach, easeOut)})` })),
+  ]);
+
+  const bending = ready || opening;
   const [first, second] = names;
 
   return (
@@ -75,20 +136,19 @@ export function EnvelopeWelcome({ guestName, names, monogram, onOpen, onOpened }
       {!done && (
         <m.div
           className={styles.overlay}
+          data-opening={opening || undefined}
           role="dialog"
           aria-modal="true"
           aria-labelledby="envelope-guest"
-          exit={{ opacity: 0, transition: { duration: 0.9, ease: FOLD } }}
+          onPointerMove={lean}
+          onPointerLeave={settle}
+          exit={{ opacity: 0, transition: { duration: 0.7, ease: [0.65, 0, 0.35, 1] } }}
         >
-          <span aria-hidden="true" className={styles.frame} />
+          <Table />
 
           {/* CSS (not JS) entrance: the guest's name is the LCP element, so it
               must paint from the server HTML before hydration. */}
-          <m.div
-            className={styles.greeting}
-            animate={opening ? { opacity: 0, y: -18 } : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE, delay: opening ? 0.9 : 0 }}
-          >
+          <div ref={greeting} className={styles.greeting}>
             <p className={`${styles.couple} animate-in fade-in-0 duration-1000 fill-mode-both motion-reduce:animate-none`}>
               {first} <span className={styles.amp}>&amp;</span> {second}
             </p>
@@ -99,133 +159,171 @@ export function EnvelopeWelcome({ guestName, names, monogram, onOpen, onOpened }
               <span className={styles.guestLead}>A special invitation for</span>
               <span className={styles.guestName}>{guestName}</span>
             </h1>
-          </m.div>
+          </div>
 
-          <m.div
-            className={styles.scene}
-            // `initial` must not depend on reduced motion: the server can't
-            // know it, and a mismatch costs the hydration of the whole page.
-            initial={{ opacity: 0, y: 36, rotate: -2.5 }}
-            animate={
-              opening
-                ? { opacity: 1, y: '18%', rotate: 0, scale: 0.94, transition: { delay: 1.75, duration: 0.9, ease: FOLD } }
-                : {
-                    opacity: 1,
-                    y: 0,
-                    rotate: 0,
-                    scale: 1,
-                    transition: reduced ? { duration: 0 } : { delay: 0.35, duration: 1.1, ease: EASE },
-                  }
-            }
-          >
-            <m.button
-              type="button"
-              onClick={open}
-              disabled={opening}
-              className={styles.envelope}
-              whileHover={!opening && !reduced ? { y: -4 } : undefined}
-              whileTap={!opening && !reduced ? { scale: 0.98 } : undefined}
-              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-            >
-              {/* Accessible name; the envelope art (seal monogram, letter) is decorative. */}
+          <div className={styles.scene}>
+            {/* Everything in here is drawing; the button over it is the control. */}
+            <div ref={camera} aria-hidden="true" className={styles.camera}>
+              <m.div className={styles.envelope} style={{ rotateX: leanX, rotateY: leanY }}>
+                <span className={styles.ground} />
+                <span className={styles.back} />
+
+                {/* The booklet, last page first. */}
+                <span className={styles.booklet}>
+                  <span className={`${styles.page} ${styles.lastPage}`}>
+                    <span ref={lastPage} className={styles.lastPageCopy}>
+                      <span className={styles.pageRule} />
+                      <span className={styles.pageLead}>You are invited to celebrate</span>
+                      <span className={styles.pageNames}>
+                        {first} <span className={styles.amp}>&amp;</span> {second}
+                      </span>
+                      <span className={styles.pageDate}>{formatLongDate(weddingDate)}</span>
+                    </span>
+                  </span>
+                  <Sheet
+                    cue={CUES.leafTwo}
+                    playing={opening}
+                    depth={[2, 2]}
+                    hinge="left"
+                    rest={168}
+                    bending={bending}
+                    front={<span className={`${styles.page} ${styles.vellum}`} />}
+                    back={<span className={`${styles.page} ${styles.vellum}`} />}
+                  />
+                  <Sheet
+                    cue={CUES.leafOne}
+                    playing={opening}
+                    depth={[3, 3]}
+                    hinge="left"
+                    rest={172}
+                    bending={bending}
+                    front={<span className={`${styles.page} ${styles.patterned}`} />}
+                    back={<span className={`${styles.page} ${styles.plain}`} />}
+                  />
+                  <Sheet
+                    cue={CUES.cover}
+                    playing={opening}
+                    depth={[4, 4]}
+                    hinge="left"
+                    rest={176}
+                    stiffness={0.45}
+                    bending={bending}
+                    front={
+                      <span className={`${styles.page} ${styles.coverFront}`}>
+                        <span className={styles.coverRule} />
+                        <span className={styles.coverMonogram}>{monogram}</span>
+                      </span>
+                    }
+                    back={<span className={`${styles.page} ${styles.patterned}`} />}
+                  />
+                </span>
+
+                {/* The lace gates, each with the shadow it throws while shut. */}
+                <span ref={castLeft} className={styles.laceCast} />
+                <span ref={castRight} className={styles.laceCast} data-side="right" />
+                <Sheet
+                  cue={CUES.gateLeft}
+                  playing={opening}
+                  // Over the booklet while shut; under its turned leaves once it lies open.
+                  depth={[8, -4]}
+                  hinge="left"
+                  rest={178}
+                  bending={bending}
+                  className={styles.gate}
+                  front={<span className={styles.lace} />}
+                />
+                <Sheet
+                  cue={CUES.gateRight}
+                  playing={opening}
+                  depth={[8.5, -3.5]}
+                  hinge="right"
+                  rest={178}
+                  bending={bending}
+                  className={styles.gate}
+                  front={<span className={styles.lace} data-side="right" />}
+                />
+
+                {/* The pocket that holds the gates down, and the seal on its point. */}
+                <span ref={pocket} className={styles.pocket}>
+                  <span className={styles.pocketHint}>
+                    <Pocket />
+                    <span ref={pocketShade} className={styles.pocketShade} />
+                    <span ref={seal} className={styles.sealSlot}>
+                      <span className={styles.sealShadow} />
+                      <span className={styles.seal}>
+                        <span className={styles.sealWax} />
+                        <span className={styles.sealSheen} />
+                        <span className={styles.sealLetter}>{monogram}</span>
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </m.div>
+            </div>
+
+            <button type="button" onClick={open} disabled={opening} className={styles.trigger}>
               <span className="sr-only">Open your invitation</span>
+            </button>
+          </div>
 
-              {/* Inside of the envelope: the patterned liner. */}
-              <span aria-hidden="true" className={styles.back} />
-
-              {/* The letter, tucked in the pocket until the flap is open. */}
-              <m.span
+          <div className={styles.foot}>
+            {opening ? (
+              <button type="button" onClick={finish} className={styles.skip}>
+                Skip
+              </button>
+            ) : (
+              <p
                 aria-hidden="true"
-                className={styles.letter}
-                initial={false}
-                animate={opening ? { y: '-62%' } : { y: '0%' }}
-                transition={{ delay: 1.05, duration: 1, ease: EASE }}
+                className={`${styles.hint} animate-in fade-in-0 duration-1000 delay-1000 fill-mode-both motion-reduce:animate-none`}
               >
-                <span className={styles.letterRule} />
-                <span className={styles.letterMonogram}>{monogram}</span>
-                <span className={styles.letterLead}>You are invited to celebrate</span>
-                <span className={styles.letterNames}>
-                  {first} <span className={styles.amp}>&amp;</span> {second}
-                </span>
-              </m.span>
+                Tap the seal to open
+              </p>
+            )}
+          </div>
 
-              {/* The pocket: three folded panels in front of the letter. */}
-              <span aria-hidden="true" className={styles.pocket}>
-                <span className={styles.pocketSide} data-side="left" />
-                <span className={styles.pocketSide} data-side="right" />
-                <span className={styles.pocketBottomWrap}>
-                  <span className={styles.pocketBottom} />
-                </span>
-              </span>
-
-              {/* The flap: paper outside, liner inside. It drops behind the
-                  letter once it has folded past upright. */}
-              <m.span
-                aria-hidden="true"
-                className={styles.flap}
-                initial={false}
-                animate={opening ? { rotateX: 180, zIndex: 1 } : { rotateX: 0, zIndex: 5 }}
-                transition={{
-                  rotateX: { delay: 0.45, duration: 0.85, ease: FOLD },
-                  zIndex: { delay: opening ? 0.9 : 0 },
-                }}
-              >
-                <span className={styles.flapOuter} />
-                <span className={styles.flapInner} />
-              </m.span>
-
-              {/* The seal sits on the flap's tip; it cracks in two and falls away. */}
-              <span aria-hidden="true" className={styles.sealSlot}>
-                {/* Same markup on server and client (reduced motion hides it in CSS). */}
-                {!opening && <span className={styles.sealPulse} />}
-                <m.span
-                  className={`${styles.sealHalf} ${styles.sealLeft}`}
-                  initial={false}
-                  animate={opening ? { x: -26, y: 34, rotate: -28, opacity: 0 } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
-                  transition={{ duration: 0.65, ease: EASE, opacity: { delay: 0.25, duration: 0.4 } }}
-                >
-                  <Seal monogram={monogram} />
-                </m.span>
-                <m.span
-                  className={`${styles.sealHalf} ${styles.sealRight}`}
-                  initial={false}
-                  animate={opening ? { x: 26, y: 40, rotate: 32, opacity: 0 } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
-                  transition={{ duration: 0.65, ease: EASE, opacity: { delay: 0.25, duration: 0.4 } }}
-                >
-                  <Seal monogram={monogram} />
-                </m.span>
-              </span>
-            </m.button>
-            <span aria-hidden="true" className={styles.floorShadow} />
-          </m.div>
-
-          <m.p
-            aria-hidden="true"
-            className={`${styles.hint} animate-in fade-in-0 duration-1000 delay-1000 fill-mode-both motion-reduce:animate-none`}
-            animate={{ opacity: opening ? 0 : 1 }}
-            transition={{ duration: reduced ? 0 : 0.35 }}
-          >
-            <span className={styles.hintDot} />
-            Tap the seal to open
-          </m.p>
+          <span ref={air} aria-hidden="true" className={styles.air}>
+            <Air />
+          </span>
+          <span ref={wash} aria-hidden="true" className={styles.wash} />
         </m.div>
       )}
     </AnimatePresence>
   );
 }
 
-/**
- * A wax seal: an irregular poured rim, a pressed inner ring and the
- * monogram. Rendered twice (one per half) and clipped, so the crack lines up.
- */
-function Seal({ monogram }: { monogram: string }) {
+/** The shadow a gate throws goes as soon as the gate lifts. */
+const castFade = (t: number, cue: readonly [number, number]) => ({ opacity: 1 - Math.min(span(t, cue, easePage) * 3, 1) });
+
+const POCKET = 'M0 392V366Q0 352 12 343L462 14Q500 -12 538 14L988 343Q1000 352 1000 366V392Q1000 400 990 400H10Q0 400 0 392Z';
+
+/** The pocket: up both diagonals to a soft point under the seal. Paper outside; inside, a liner with gold garlands (florals-liner.svg). */
+function Pocket() {
+  const id = useId();
   return (
-    <span className={styles.seal}>
-      <svg viewBox="0 0 100 100" className={styles.sealWax} aria-hidden="true">
-        <path d="M50 3c6 0 9 4 14 5s10-1 13 3 2 9 6 12 9 4 10 9-2 9-1 14 5 9 3 14-7 6-9 11 0 11-4 14-9 1-13 4-6 8-11 9-8-3-13-3-9 4-14 2-5-7-9-10-11-2-13-6 1-10-2-14-9-5-10-10 3-8 3-13-5-9-3-14 7-5 10-9 0-11 4-14 9 0 13-3 6-8 11-9 8 3 13 3z" />
+    <>
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none" className={styles.pocketFront}>
+        <defs>
+          <linearGradient id={`${id}-paper`} x1="0.35" y1="0" x2="0.5" y2="1">
+            <stop offset="0" className={styles.paperHi} />
+            <stop offset="0.55" className={styles.paper} />
+            <stop offset="1" className={styles.paperLo} />
+          </linearGradient>
+        </defs>
+        <path d={POCKET} fill={`url(#${id}-paper)`} />
+        <path d="M12 343L462 14Q500 -12 538 14L988 343" className={styles.paperEdge} />
       </svg>
-      <span className={styles.sealRing} />
-      <span className={styles.sealLetter}>{monogram}</span>
-    </span>
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none" className={styles.pocketBack}>
+        <defs>
+          {/* Light pooling at the open mouth, shade toward the point. */}
+          <linearGradient id={`${id}-sheen`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" className={styles.linerSheenHi} />
+            <stop offset="1" className={styles.linerSheenLo} />
+          </linearGradient>
+        </defs>
+        <path d={POCKET} className={styles.linerBase} />
+        <path d={POCKET} fill={`url(#${id}-sheen)`} />
+      </svg>
+      <span className={styles.pocketArt} />
+    </>
   );
 }
