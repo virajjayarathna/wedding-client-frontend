@@ -271,7 +271,130 @@ function divider() {
   return svg(W, H, body);
 }
 
+// ── The invitation inside the envelope: a lace edge and gilt filigree ────────
+//
+// Same box as a booklet page (1447 x 1000). The roses and pearls in two
+// opposite corners are raster art (letter-roses.webp); this is everything
+// around them, after a lace-edged card with flowering corners.
+
+const LW = 1447;
+const LH = 1000;
+
+/** A circle as a sub-path, for cutting holes with evenodd. */
+const ring = (x, y, r) => `M${n(x - r)} ${n(y)}A${n(r)} ${n(r)} 0 1 0 ${n(x + r)} ${n(y)}A${n(r)} ${n(r)} 0 1 0 ${n(x - r)} ${n(y)}Z`;
+
+/**
+ * The lace band round the card: solid at the edge, scalloped on the inside,
+ * pierced with a row of eyelets and a row of pin holes.
+ */
+function lace() {
+  const [flat, bump, period] = [34, 15, 30];
+  // The inner edge: a run of scallops along each side, clockwise from the top left.
+  const side = (x0, y0, x1, y1) => {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const count = Math.max(1, Math.round(len / period));
+    const [ux, uy] = [(x1 - x0) / len, (y1 - y0) / len];
+    const [nx, ny] = [-uy, ux]; // inwards, for a clockwise walk
+    let d = '';
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * len;
+      const b = ((i + 1) / count) * len;
+      const m = (a + b) / 2;
+      d += `Q${n(x0 + ux * m + nx * bump * 2)} ${n(y0 + uy * m + ny * bump * 2)} ${n(x0 + ux * b)} ${n(y0 + uy * b)}`;
+    }
+    return { d, count, ux, uy, nx, ny, len };
+  };
+  const corners = [
+    [flat, flat],
+    [LW - flat, flat],
+    [LW - flat, LH - flat],
+    [flat, LH - flat],
+  ];
+  let inner = `M${corners[0][0]} ${corners[0][1]}`;
+  let holes = '';
+  for (let k = 0; k < 4; k++) {
+    const [x0, y0] = corners[k];
+    const [x1, y1] = corners[(k + 1) % 4];
+    const s = side(x0, y0, x1, y1);
+    inner += s.d;
+    for (let i = 0; i < s.count; i++) {
+      const m = ((i + 0.5) / s.count) * s.len;
+      const [cx, cy] = [x0 + s.ux * m, y0 + s.uy * m];
+      // An eyelet in each scallop, a pin hole between the scallop and the edge.
+      holes += ring(cx + s.nx * 7, cy + s.ny * 7, 4.2);
+      holes += ring(cx - s.nx * 14, cy - s.ny * 14, 2.2);
+      if (i < s.count - 1) {
+        const e = ((i + 1) / s.count) * s.len;
+        holes += ring(x0 + s.ux * e - s.nx * 7, y0 + s.uy * e - s.ny * 7, 3);
+      }
+    }
+  }
+  inner += 'Z';
+  const outer = `M0 0H${LW}V${LH}H0Z`;
+  return svg(LW, LH, `<path fill-rule="evenodd" d="${outer}${inner}${holes}"/>`);
+}
+
+/**
+ * A gilt filigree arm along the points: a fine stem that throws a tight
+ * curl to alternate sides every so often, a small leaf where each curl
+ * leaves it, a bead on every other node, and a curl at the tip.
+ */
+function filigree(points, { size, stem, seed, every = 2, turn = 1 }) {
+  const rand = random(seed);
+  const path = spline(points);
+  let out = `<path fill="none" stroke="#000" stroke-width="${stem}" stroke-linecap="round" stroke-opacity="0.9" d="${path.d}"/>`;
+  const count = Math.max(3, Math.floor(path.total / (size * 0.9)));
+  for (let i = 1; i < count; i++) {
+    const u = i / count;
+    const p = path.at(u);
+    const side = i % 2 ? 1 : -1;
+    const scale = 1 - 0.5 * u;
+    if (i % every === 0) {
+      const a = p.a + side * 0.9;
+      out += tendril(p.x, p.y, a, size * 1.25 * scale * (0.9 + rand() * 0.2), side * turn, n(stem * 0.62));
+      out += place(p.x, p.y, p.a - side * 0.7, leaf(size * 0.62 * scale, 0.7));
+    } else {
+      out += `<circle cx="${n(p.x + Math.cos(p.a + side * 1.57) * size * 0.32)}" cy="${n(p.y + Math.sin(p.a + side * 1.57) * size * 0.32)}" r="${n(stem * 1.25 * scale + 1.2)}" fill-opacity="0.85"/>`;
+      out += place(p.x, p.y, p.a + side * 0.75, leaf(size * 0.48 * scale, 0.55));
+    }
+  }
+  const last = path.at(1);
+  out += tendril(last.x, last.y, last.a, size * 1.3, turn, n(stem * 0.7));
+  return out;
+}
+
+function letter() {
+  const [r1, r2] = [54, 66];
+  const style = { size: 46, stem: 3.6 };
+
+  // The top-right corner, round the rose spray (which covers roughly the box
+  // x > 930, y < 560 here): one arm along the top, one down the side.
+  const roses =
+    filigree([[968, 96], [880, 90], [790, 102], [700, 92], [610, 98]], { ...style, size: 40, seed: 3, turn: -1 }) +
+    filigree([[1350, 548], [1358, 620], [1346, 690], [1356, 760]], { ...style, size: 40, seed: 9 });
+
+  // The two bare corners: a small bloom in the angle with sprays both ways.
+  const bare =
+    vine([[42, 18], [110, 10], [170, 22]], { leafLen: 30, stem: 3.4, seed: 21, sprigs: 0 }) +
+    vine([[18, 42], [10, 104], [22, 158]], { leafLen: 30, stem: 3.4, seed: 27, sprigs: 0, turn: -1 }) +
+    place(20, 20, 0.78, bud(24)) +
+    place(14, 14, 0, flower(22, 18));
+
+  const body =
+    `<g fill="none" stroke="#000">` +
+    `<rect x="${r1}" y="${r1}" width="${LW - r1 * 2}" height="${LH - r1 * 2}" rx="4" stroke-width="3.4" stroke-opacity="0.85"/>` +
+    `<rect x="${r2}" y="${r2}" width="${LW - r2 * 2}" height="${LH - r2 * 2}" rx="2" stroke-width="1.6" stroke-opacity="0.55"/>` +
+    `</g>` +
+    roses +
+    `<g transform="translate(${LW} ${LH}) scale(-1 -1)">${roses}</g>` +
+    `<g transform="translate(${r2 + 14} ${LH - r2 - 14}) scale(1 -1)">${bare}</g>` +
+    `<g transform="translate(${LW - r2 - 14} ${r2 + 14}) scale(-1 1)">${bare}</g>`;
+  return svg(LW, LH, body);
+}
+
 writeFileSync(new URL('florals-page.svg', OUT), page());
 writeFileSync(new URL('florals-liner.svg', OUT), liner());
 writeFileSync(new URL('florals-divider.svg', OUT), divider());
-console.log('wrote florals-page.svg, florals-liner.svg, florals-divider.svg');
+writeFileSync(new URL('florals-letter.svg', OUT), letter());
+writeFileSync(new URL('lace-letter.svg', OUT), lace());
+console.log('wrote florals-page.svg, florals-liner.svg, florals-divider.svg, florals-letter.svg, lace-letter.svg');

@@ -13,6 +13,13 @@
  * Colours: the couple's theme only. The cloth is their deepened primary taken
  * most of the way to the fixed `scrim`, so the light `scrim-ink` lettering on
  * it always reads; paper pages are `card` with the usual guarded text tokens.
+ *
+ * Look: an antique tooled-leather album with rounded boards — gilt corner
+ * pieces set with gems in the couple's primary, a double gilt rule, a round
+ * photo medallion and a parchment name plate in a gilt cartouche — and aged
+ * parchment pages with an embossed floral border. Every ornament is an SVG
+ * mask (the --bk-gilt-*, --bk-flor-* data URIs: black on clear) over a themed
+ * fill, so the palette drives the colour and no hex is baked in.
  */
 
 .wrap {
@@ -23,6 +30,32 @@
   --bk-foil: color-mix(in oklch, var(--primary-light) 75%, var(--ornament));
   --bk-on-cloth: var(--scrim-ink);
   --bk-paper-edge: color-mix(in oklch, var(--card) 86%, var(--shadow-ink));
+  --bk-gold-hi: color-mix(in oklch, var(--bk-foil) 52%, var(--card));
+  --bk-gold-lo: color-mix(in oklch, var(--bk-foil) 55%, var(--scrim));
+  --bk-gold: linear-gradient(135deg, var(--bk-gold-hi), var(--bk-foil) 28%, var(--bk-gold-lo) 50%, var(--bk-foil) 68%, var(--bk-gold-hi) 100%);
+  --bk-parchment: color-mix(in oklch, var(--card) 84%, var(--ornament));
+  /* Board and page corners: round on the outer edges, nearly square at the spine. */
+  --bk-r-out: clamp(10px, 3.4vw, 20px);
+  --bk-r-in: 4px;
+  --bk-r-paper: clamp(6px, 2.2vw, 13px);
+  --bk-gilt-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E %3Cpath fill-rule='evenodd' d='M3 3 H72 C68 9 60 11 53 10 C47 9 43 12 41 17 C36 14 28 15 25 21 C19 24 15 29 17 36 C12 40 9 46 10 53 C11 60 9 68 3 72 Z M22 13 A9 9 0 1 0 22.01 13 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M72 6 C86 1 99 8 98 17 C97 24 88 26 86 20 C84 16 90 13 92 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M6 72 C1 86 8 99 17 98 C24 97 26 88 20 86 C16 84 13 90 17 92'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M98 11 H120 M11 98 V120'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='M44 20 C53 24 56 33 50 38 M20 44 C24 53 33 56 38 50'/%3E %3Cpath d='M36 36 C46 36 56 44 60 60 C44 56 36 46 36 36 Z'/%3E %3Ccircle cx='67' cy='67' r='3.2'/%3E %3Ccircle cx='80' cy='14' r='2'/%3E%3Ccircle cx='14' cy='80' r='2'/%3E %3C/svg%3E");
+  --bk-gilt-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E %3Cpath fill-rule='evenodd' d='M3 3 H72 C68 9 60 11 53 10 C47 9 43 12 41 17 C36 14 28 15 25 21 C19 24 15 29 17 36 C12 40 9 46 10 53 C11 60 9 68 3 72 Z M22 13 A9 9 0 1 0 22.01 13 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M72 6 C86 1 99 8 98 17 C97 24 88 26 86 20 C84 16 90 13 92 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M6 72 C1 86 8 99 17 98 C24 97 26 88 20 86 C16 84 13 90 17 92'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M98 11 H120 M11 98 V120'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='M44 20 C53 24 56 33 50 38 M20 44 C24 53 33 56 38 50'/%3E %3Cpath d='M36 36 C46 36 56 44 60 60 C44 56 36 46 36 36 Z'/%3E %3Ccircle cx='67' cy='67' r='3.2'/%3E %3Ccircle cx='80' cy='14' r='2'/%3E%3Ccircle cx='14' cy='80' r='2'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-gilt-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='translate(0 120) scale(1 -1)'%3E %3Cpath fill-rule='evenodd' d='M3 3 H72 C68 9 60 11 53 10 C47 9 43 12 41 17 C36 14 28 15 25 21 C19 24 15 29 17 36 C12 40 9 46 10 53 C11 60 9 68 3 72 Z M22 13 A9 9 0 1 0 22.01 13 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M72 6 C86 1 99 8 98 17 C97 24 88 26 86 20 C84 16 90 13 92 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M6 72 C1 86 8 99 17 98 C24 97 26 88 20 86 C16 84 13 90 17 92'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M98 11 H120 M11 98 V120'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='M44 20 C53 24 56 33 50 38 M20 44 C24 53 33 56 38 50'/%3E %3Cpath d='M36 36 C46 36 56 44 60 60 C44 56 36 46 36 36 Z'/%3E %3Ccircle cx='67' cy='67' r='3.2'/%3E %3Ccircle cx='80' cy='14' r='2'/%3E%3Ccircle cx='14' cy='80' r='2'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-gilt-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='translate(120 120) scale(-1 -1)'%3E %3Cpath fill-rule='evenodd' d='M3 3 H72 C68 9 60 11 53 10 C47 9 43 12 41 17 C36 14 28 15 25 21 C19 24 15 29 17 36 C12 40 9 46 10 53 C11 60 9 68 3 72 Z M22 13 A9 9 0 1 0 22.01 13 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M72 6 C86 1 99 8 98 17 C97 24 88 26 86 20 C84 16 90 13 92 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M6 72 C1 86 8 99 17 98 C24 97 26 88 20 86 C16 84 13 90 17 92'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M98 11 H120 M11 98 V120'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='M44 20 C53 24 56 33 50 38 M20 44 C24 53 33 56 38 50'/%3E %3Cpath d='M36 36 C46 36 56 44 60 60 C44 56 36 46 36 36 Z'/%3E %3Ccircle cx='67' cy='67' r='3.2'/%3E %3Ccircle cx='80' cy='14' r='2'/%3E%3Ccircle cx='14' cy='80' r='2'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-cartouche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='7' d='M38 24 H262 A14 14 0 0 0 276 38 V112 A14 14 0 0 0 262 126 H38 A14 14 0 0 0 24 112 V38 A14 14 0 0 0 38 24 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M44 32 H256 A10 10 0 0 0 268 44 V106 A10 10 0 0 0 256 118 H44 A10 10 0 0 0 32 106 V44 A10 10 0 0 0 44 32 Z'/%3E %3Ccircle cx='24' cy='24' r='7'/%3E%3Ccircle cx='276' cy='24' r='7'/%3E %3Ccircle cx='24' cy='126' r='7'/%3E%3Ccircle cx='276' cy='126' r='7'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' d='M24 56 C8 56 3 75 15 75 C3 75 8 94 24 94'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' d='M276 56 C292 56 297 75 285 75 C297 75 292 94 276 94'/%3E %3Ccircle cx='9' cy='75' r='3.5'/%3E%3Ccircle cx='291' cy='75' r='3.5'/%3E %3Cpath fill-rule='evenodd' d='M118 24 C128 12 140 6 150 1 C160 6 172 12 182 24 Z M150 9 A5 5 0 1 0 150.01 9 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M112 24 C112 13 103 9 96 14 C92 17 95 22 99 20'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M188 24 C188 13 197 9 204 14 C208 17 205 22 201 20'/%3E %3Cpath d='M124 126 C134 138 144 144 150 149 C156 144 166 138 176 126 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M118 126 C116 136 106 139 100 134 M182 126 C184 136 194 139 200 134'/%3E %3C/svg%3E");
+  --bk-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E %3Ccircle fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' cx='50' cy='50' r='38'/%3E %3Ccircle fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' cx='50' cy='50' r='32'/%3E %3Ccircle fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6' cx='42' cy='54' r='13'/%3E %3Ccircle fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6' cx='58' cy='54' r='13'/%3E %3Cpath d='M50 24 L55 32 L50 40 L45 32 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M91.00 50.00 L98.00 50.00'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M78.99 78.99 L83.94 83.94'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M50.00 91.00 L50.00 98.00'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21.01 78.99 L16.06 83.94'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9.00 50.00 L2.00 50.00'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21.01 21.01 L16.06 16.06'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M50.00 9.00 L50.00 2.00'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M78.99 21.01 L83.94 16.06'/%3E%3C/svg%3E");
+  --bk-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M27 5 A16 16 0 1 0 27 35 A12.5 12.5 0 1 1 27 5 Z'/%3E%3Ccircle cx='35' cy='9' r='1.6'/%3E%3Ccircle cx='33' cy='30' r='1.2'/%3E%3C/svg%3E");
+  --bk-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M30.00 20.00 L36.00 20.00'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M28.66 25.00 L31.69 26.75'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M25.00 28.66 L28.00 33.86'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M20.00 30.00 L20.00 33.50'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M15.00 28.66 L12.00 33.86'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M11.34 25.00 L8.31 26.75'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M10.00 20.00 L4.00 20.00'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M11.34 15.00 L8.31 13.25'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M15.00 11.34 L12.00 6.14'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M20.00 10.00 L20.00 6.50'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M25.00 11.34 L28.00 6.14'/%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M28.66 15.00 L31.69 13.25'/%3E%3C/svg%3E");
+  --bk-flor-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E %3Cdefs%3E%3Cg id='v'%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M22 9 C34 3 44 15 57 10 C67 6 76 8 86 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M40 11 C39 20 48 22 50 17 C51 14 47 12 46 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M66 8 C70 2 78 2 80 6'/%3E %3Cpath d='M29 8 C33 2 40 1 43 3 C39 8 34 9 29 8 Z'/%3E %3Cpath d='M57 10 C61 16 68 19 73 17 C69 12 63 10 57 10 Z'/%3E %3Cpath d='M48 9 C50 4 55 2 58 3 C56 7 52 9 48 9 Z'/%3E %3Ccircle cx='86' cy='15' r='1.6'/%3E %3C/g%3E%3C/defs%3E %3Cuse href='%23v'/%3E%3Cuse href='%23v' transform='matrix(0 1 1 0 0 0)'/%3E %3Ccircle cx='13' cy='13' r='4'/%3E %3Ccircle cx='20.20' cy='13.00' r='3'/%3E%3Ccircle cx='16.60' cy='19.24' r='3'/%3E%3Ccircle cx='9.40' cy='19.24' r='3'/%3E%3Ccircle cx='5.80' cy='13.00' r='3'/%3E%3Ccircle cx='9.40' cy='6.76' r='3'/%3E%3Ccircle cx='16.60' cy='6.76' r='3'/%3E %3Cpath d='M21 21 C29 22 35 28 37 37 C28 35 22 29 21 21 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.2' d='M27 27 C33 26 38 22 39 17 M27 27 C26 33 22 38 17 39'/%3E %3C/svg%3E");
+  --bk-flor-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='translate(100 0) scale(-1 1)'%3E %3Cdefs%3E%3Cg id='v'%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M22 9 C34 3 44 15 57 10 C67 6 76 8 86 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M40 11 C39 20 48 22 50 17 C51 14 47 12 46 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M66 8 C70 2 78 2 80 6'/%3E %3Cpath d='M29 8 C33 2 40 1 43 3 C39 8 34 9 29 8 Z'/%3E %3Cpath d='M57 10 C61 16 68 19 73 17 C69 12 63 10 57 10 Z'/%3E %3Cpath d='M48 9 C50 4 55 2 58 3 C56 7 52 9 48 9 Z'/%3E %3Ccircle cx='86' cy='15' r='1.6'/%3E %3C/g%3E%3C/defs%3E %3Cuse href='%23v'/%3E%3Cuse href='%23v' transform='matrix(0 1 1 0 0 0)'/%3E %3Ccircle cx='13' cy='13' r='4'/%3E %3Ccircle cx='20.20' cy='13.00' r='3'/%3E%3Ccircle cx='16.60' cy='19.24' r='3'/%3E%3Ccircle cx='9.40' cy='19.24' r='3'/%3E%3Ccircle cx='5.80' cy='13.00' r='3'/%3E%3Ccircle cx='9.40' cy='6.76' r='3'/%3E%3Ccircle cx='16.60' cy='6.76' r='3'/%3E %3Cpath d='M21 21 C29 22 35 28 37 37 C28 35 22 29 21 21 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.2' d='M27 27 C33 26 38 22 39 17 M27 27 C26 33 22 38 17 39'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-flor-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='translate(0 100) scale(1 -1)'%3E %3Cdefs%3E%3Cg id='v'%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M22 9 C34 3 44 15 57 10 C67 6 76 8 86 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M40 11 C39 20 48 22 50 17 C51 14 47 12 46 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M66 8 C70 2 78 2 80 6'/%3E %3Cpath d='M29 8 C33 2 40 1 43 3 C39 8 34 9 29 8 Z'/%3E %3Cpath d='M57 10 C61 16 68 19 73 17 C69 12 63 10 57 10 Z'/%3E %3Cpath d='M48 9 C50 4 55 2 58 3 C56 7 52 9 48 9 Z'/%3E %3Ccircle cx='86' cy='15' r='1.6'/%3E %3C/g%3E%3C/defs%3E %3Cuse href='%23v'/%3E%3Cuse href='%23v' transform='matrix(0 1 1 0 0 0)'/%3E %3Ccircle cx='13' cy='13' r='4'/%3E %3Ccircle cx='20.20' cy='13.00' r='3'/%3E%3Ccircle cx='16.60' cy='19.24' r='3'/%3E%3Ccircle cx='9.40' cy='19.24' r='3'/%3E%3Ccircle cx='5.80' cy='13.00' r='3'/%3E%3Ccircle cx='9.40' cy='6.76' r='3'/%3E%3Ccircle cx='16.60' cy='6.76' r='3'/%3E %3Cpath d='M21 21 C29 22 35 28 37 37 C28 35 22 29 21 21 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.2' d='M27 27 C33 26 38 22 39 17 M27 27 C26 33 22 38 17 39'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-flor-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='translate(100 100) scale(-1 -1)'%3E %3Cdefs%3E%3Cg id='v'%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M22 9 C34 3 44 15 57 10 C67 6 76 8 86 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M40 11 C39 20 48 22 50 17 C51 14 47 12 46 15'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.3' d='M66 8 C70 2 78 2 80 6'/%3E %3Cpath d='M29 8 C33 2 40 1 43 3 C39 8 34 9 29 8 Z'/%3E %3Cpath d='M57 10 C61 16 68 19 73 17 C69 12 63 10 57 10 Z'/%3E %3Cpath d='M48 9 C50 4 55 2 58 3 C56 7 52 9 48 9 Z'/%3E %3Ccircle cx='86' cy='15' r='1.6'/%3E %3C/g%3E%3C/defs%3E %3Cuse href='%23v'/%3E%3Cuse href='%23v' transform='matrix(0 1 1 0 0 0)'/%3E %3Ccircle cx='13' cy='13' r='4'/%3E %3Ccircle cx='20.20' cy='13.00' r='3'/%3E%3Ccircle cx='16.60' cy='19.24' r='3'/%3E%3Ccircle cx='9.40' cy='19.24' r='3'/%3E%3Ccircle cx='5.80' cy='13.00' r='3'/%3E%3Ccircle cx='9.40' cy='6.76' r='3'/%3E%3Ccircle cx='16.60' cy='6.76' r='3'/%3E %3Cpath d='M21 21 C29 22 35 28 37 37 C28 35 22 29 21 21 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.2' d='M27 27 C33 26 38 22 39 17 M27 27 C26 33 22 38 17 39'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-flor-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30'%3E %3Cpath d='M50 3 C55 9 55 16 50 23 C45 16 45 9 50 3 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C40 6 29 7 27 14 C25 20 33 22 35 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C60 6 71 7 73 14 C75 20 67 22 65 17'/%3E %3Cpath d='M24 14 C17 9 9 10 4 15 C10 18 18 18 24 14 Z'/%3E %3Cpath d='M76 14 C83 9 91 10 96 15 C90 18 82 18 76 14 Z'/%3E %3Ccircle cx='50' cy='27' r='1.8'/%3E %3C/svg%3E");
+  --bk-flor-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30'%3E%3Cg transform='translate(0 30) scale(1 -1)'%3E %3Cpath d='M50 3 C55 9 55 16 50 23 C45 16 45 9 50 3 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C40 6 29 7 27 14 C25 20 33 22 35 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C60 6 71 7 73 14 C75 20 67 22 65 17'/%3E %3Cpath d='M24 14 C17 9 9 10 4 15 C10 18 18 18 24 14 Z'/%3E %3Cpath d='M76 14 C83 9 91 10 96 15 C90 18 82 18 76 14 Z'/%3E %3Ccircle cx='50' cy='27' r='1.8'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-flor-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 100'%3E%3Cg transform='matrix(0 1 1 0 0 0)'%3E %3Cpath d='M50 3 C55 9 55 16 50 23 C45 16 45 9 50 3 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C40 6 29 7 27 14 C25 20 33 22 35 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C60 6 71 7 73 14 C75 20 67 22 65 17'/%3E %3Cpath d='M24 14 C17 9 9 10 4 15 C10 18 18 18 24 14 Z'/%3E %3Cpath d='M76 14 C83 9 91 10 96 15 C90 18 82 18 76 14 Z'/%3E %3Ccircle cx='50' cy='27' r='1.8'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-flor-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 100'%3E%3Cg transform='translate(30 0) scale(-1 1) matrix(0 1 1 0 0 0)'%3E %3Cpath d='M50 3 C55 9 55 16 50 23 C45 16 45 9 50 3 Z'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C40 6 29 7 27 14 C25 20 33 22 35 17'/%3E %3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M50 15 C60 6 71 7 73 14 C75 20 67 22 65 17'/%3E %3Cpath d='M24 14 C17 9 9 10 4 15 C10 18 18 18 24 14 Z'/%3E %3Cpath d='M76 14 C83 9 91 10 96 15 C90 18 82 18 76 14 Z'/%3E %3Ccircle cx='50' cy='27' r='1.8'/%3E %3C/g%3E%3C/svg%3E");
+  --bk-flor-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect x='1.5' y='1.5' width='97' height='97' rx='2.5' fill='none' stroke='black' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3Crect x='3.2' y='3.2' width='93.6' height='93.6' rx='1.5' fill='none' stroke='black' stroke-width='0.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --bk-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' preserveAspectRatio='none'%3E %3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='4' seed='7' result='c'/%3E %3CfeColorMatrix in='c' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.9 0 0 0 -0.72' result='b'/%3E %3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='3' result='s'/%3E %3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -4.6' result='d'/%3E %3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='d'/%3E%3C/feMerge%3E %3C/filter%3E %3Crect width='400' height='400' filter='url(%23m)'/%3E %3C/svg%3E");
   --bk-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
 
   display: flex;
@@ -115,12 +148,14 @@
 .groundLeft {
   left: 0;
   right: 50%;
+  border-radius: var(--bk-r-out) var(--bk-r-in) var(--bk-r-in) var(--bk-r-out);
   transform-origin: 100% 50%;
 }
 
 .groundRight {
   left: 50%;
   right: 0;
+  border-radius: var(--bk-r-in) var(--bk-r-out) var(--bk-r-out) var(--bk-r-in);
   transform-origin: 0% 50%;
 }
 
@@ -148,12 +183,14 @@
 .edgesRight {
   left: 50%;
   right: var(--bk-oh);
+  border-radius: 0 var(--bk-r-paper) var(--bk-r-paper) 0;
   transform: translate(calc(var(--line) * 0.8px), calc(var(--line) * 0.7px));
 }
 
 .edgesLeft {
   left: var(--bk-oh);
   right: 50%;
+  border-radius: var(--bk-r-paper) 0 0 var(--bk-r-paper);
   transform: translate(calc(var(--line) * -0.8px), calc(var(--line) * 0.7px));
 }
 
@@ -302,20 +339,20 @@
 /* Boards are bigger than the paper: stand them proud on the three outer edges. */
 .faceBoard[data-side='front'] {
   inset: calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: var(--bk-r-in) var(--bk-r-out) var(--bk-r-out) var(--bk-r-in);
 }
 
 /* Turned about its own middle, so it needs the same box as the front to end up behind it. */
 .faceBoard[data-side='back'] {
   inset: calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) calc(-1 * var(--bk-oh)) 0;
-  border-radius: 4px 0 0 4px;
+  border-radius: var(--bk-r-out) var(--bk-r-in) var(--bk-r-in) var(--bk-r-out);
 }
 
 /* The phone layout's back board, under every leaf. */
 .base {
   inset: 0;
   right: 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: var(--bk-r-in) var(--bk-r-out) var(--bk-r-out) var(--bk-r-in);
   box-shadow:
     0 2px 3px color-mix(in oklch, var(--shadow-ink) 18%, transparent),
     0 26px 40px -18px color-mix(in oklch, var(--shadow-ink) 45%, transparent);
@@ -332,13 +369,67 @@
 
 /* ── Paper ────────────────────────────────────────────────────────────── */
 
+/* Aged parchment: cloudy stains, darker toward the edges, rounded outer corners. */
 .paper {
   position: absolute;
   inset: 0;
-  background-color: var(--card);
+  overflow: hidden;
+  /* Own stacking context, so the stains and border (z-index -1) sit under the text and photo. */
+  isolation: isolate;
+  background-color: color-mix(in oklch, var(--card) 93%, var(--ornament));
   background-image:
     var(--bk-grain),
-    radial-gradient(120% 90% at 50% 40%, transparent 60%, color-mix(in oklch, var(--shadow-ink) 5%, transparent));
+    radial-gradient(55% 40% at 28% 22%, color-mix(in oklch, var(--ornament) 9%, transparent), transparent 72%),
+    radial-gradient(50% 38% at 78% 68%, color-mix(in oklch, var(--ornament) 11%, transparent), transparent 70%),
+    radial-gradient(42% 30% at 22% 82%, color-mix(in oklch, var(--ornament) 8%, transparent), transparent 70%),
+    radial-gradient(140% 118% at 50% 48%, transparent 52%, color-mix(in oklch, var(--ornament) 34%, transparent) 84%, color-mix(in oklch, var(--shadow-ink) 34%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ornament) 30%, transparent);
+}
+
+[data-side='front'] .paper {
+  border-radius: 0 var(--bk-r-paper) var(--bk-r-paper) 0;
+}
+
+[data-side='back'] .paper {
+  border-radius: var(--bk-r-paper) 0 0 var(--bk-r-paper);
+}
+
+/* Mottling and specks, in a darkened ornament tone. */
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--ornament) 65%, var(--shadow-ink));
+  opacity: 0.26;
+  -webkit-mask: var(--bk-mottle) 0 0 / 100% 100% no-repeat;
+  mask: var(--bk-mottle) 0 0 / 100% 100% no-repeat;
+}
+
+/* The embossed floral border: raised (light below, shade above). */
+.paperFrame {
+  position: absolute;
+  inset: 3.4%;
+  z-index: -1;
+  pointer-events: none;
+  filter: drop-shadow(0.6px 0.9px 0 color-mix(in oklch, var(--card) 85%, transparent))
+    drop-shadow(-0.4px -0.6px 0.3px color-mix(in oklch, var(--shadow-ink) 26%, transparent));
+}
+
+.paperFrame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--ornament) 58%, var(--card));
+  -webkit-mask-image: var(--bk-flor-tl), var(--bk-flor-tr), var(--bk-flor-bl), var(--bk-flor-br), var(--bk-flor-top), var(--bk-flor-left), var(--bk-flor-right), var(--bk-flor-rule);
+  mask-image: var(--bk-flor-tl), var(--bk-flor-tr), var(--bk-flor-bl), var(--bk-flor-br), var(--bk-flor-top), var(--bk-flor-left), var(--bk-flor-right), var(--bk-flor-rule);
+  -webkit-mask-position: left top, right top, left bottom, right bottom, center top, left center, right center, 0 0;
+  mask-position: left top, right top, left bottom, right bottom, center top, left center, right center, 0 0;
+  -webkit-mask-size: 27cqi 27cqi, 27cqi 27cqi, 27cqi 27cqi, 27cqi 27cqi, 26cqi 7.8cqi, 7.8cqi 26cqi, 7.8cqi 26cqi, 100% 100%;
+  mask-size: 27cqi 27cqi, 27cqi 27cqi, 27cqi 27cqi, 27cqi 27cqi, 26cqi 7.8cqi, 7.8cqi 26cqi, 7.8cqi 26cqi, 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 /* The gutter: paper curving down into the spine. */
@@ -365,7 +456,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4%;
+  bottom: 4.6%;
   text-align: center;
   font-family: var(--font-serif);
   font-style: italic;
@@ -378,7 +469,7 @@
 
 .platePage {
   display: flex;
-  padding: 9% 9% 13%;
+  padding: 11% 10% 14%;
 }
 
 .plate {
@@ -405,7 +496,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12% 12% 14%;
+  padding: 15% 14% 16%;
   text-align: center;
 }
 
@@ -503,6 +594,49 @@
   color: var(--foreground);
 }
 
+/* The flyleaf: the couple's monogram between two gilt sprays, "with love" and the year. */
+.flyleafWreath {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: 9cqi;
+}
+
+.flyleafWreath::before,
+.flyleafWreath::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 34cqi;
+  height: 10cqi;
+  translate: -50% 0;
+  background: color-mix(in oklch, var(--ornament) 72%, var(--card));
+  -webkit-mask: var(--bk-flor-top) center / 100% 100% no-repeat;
+  mask: var(--bk-flor-top) center / 100% 100% no-repeat;
+}
+
+.flyleafWreath::before {
+  top: 0;
+}
+
+.flyleafWreath::after {
+  bottom: 0;
+  rotate: 180deg;
+}
+
+.flyleafWreath .titleMonogram {
+  margin-bottom: 0;
+}
+
+.flyleafScript {
+  margin-bottom: 3%;
+  font-family: var(--font-script);
+  font-size: 28px;
+  font-size: 9cqi;
+  line-height: 1.15;
+  color: var(--primary-ink);
+}
+
 /* ── Endpapers ────────────────────────────────────────────────────────── */
 
 .endpaper {
@@ -520,23 +654,44 @@
 
 /* ── Covers ───────────────────────────────────────────────────────────── */
 
+/*
+ * Tooled leather in the couple's cloth colour: worn lighter in the middle,
+ * darker at the edges, mottled. All sizes in cqi (the board's width) so the
+ * cover scales as one piece from phone to spread.
+ */
 .cover {
+  --bk-cs: 30cqi; /* corner piece */
+  --bk-ci: 2.6cqi; /* corner piece inset */
+  --bk-gem: calc(var(--bk-cs) * 0.145);
+
   position: absolute;
   inset: 0;
+  overflow: hidden;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10% 12%;
   text-align: center;
   background-color: var(--bk-cloth);
   background-image:
-    radial-gradient(110% 80% at 30% 15%, color-mix(in oklch, var(--bk-cloth-hi) 70%, transparent), transparent 60%),
-    radial-gradient(130% 100% at 50% 50%, transparent 60%, color-mix(in oklch, var(--bk-cloth-lo) 80%, transparent)),
-    repeating-linear-gradient(0deg, color-mix(in oklch, var(--bk-on-cloth) 2.5%, transparent) 0 1px, transparent 1px 2px),
-    repeating-linear-gradient(90deg, color-mix(in oklch, var(--scrim) 8%, transparent) 0 1px, transparent 1px 2px),
+    radial-gradient(70% 55% at 50% 45%, color-mix(in oklch, var(--bk-cloth-hi) 75%, transparent), transparent 75%),
+    radial-gradient(130% 105% at 50% 50%, transparent 52%, color-mix(in oklch, var(--bk-cloth-lo) 92%, transparent)),
     var(--bk-grain);
   color: var(--bk-on-cloth);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--bk-foil) 18%, transparent),
+    inset 0 0 18px color-mix(in oklch, var(--scrim) 55%, transparent);
+}
+
+/* Mottled, worn leather. */
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scrim);
+  opacity: 0.45;
+  -webkit-mask: var(--bk-mottle) 0 0 / 100% 100% no-repeat;
+  mask: var(--bk-mottle) 0 0 / 100% 100% no-repeat;
 }
 
 /* The groove where the board bends at the spine. */
@@ -544,52 +699,177 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2.2%;
+  width: 2%;
   pointer-events: none;
-  background: linear-gradient(90deg, color-mix(in oklch, var(--scrim) 45%, transparent), color-mix(in oklch, var(--bk-on-cloth) 10%, transparent) 60%, transparent);
+  background: linear-gradient(90deg, color-mix(in oklch, var(--scrim) 50%, transparent), color-mix(in oklch, var(--bk-on-cloth) 10%, transparent) 60%, transparent);
 }
 
 [data-side='front'] .coverHinge {
-  left: 6%;
+  left: 1.2%;
 }
 
 [data-side='back'] .coverHinge {
-  right: 6%;
+  right: 1.2%;
   transform: scaleX(-1);
 }
 
-/* A blind-stamped rule with gilt corners. */
+/* Double gilt rule joining the corner pieces. */
 .coverFrame {
   position: absolute;
-  inset: 6% 6% 6% 12%;
+  inset: calc(var(--bk-ci) + var(--bk-cs) * 0.092);
   pointer-events: none;
-  border: 1px solid color-mix(in oklch, var(--bk-foil) 55%, transparent);
+  border: 1.5px solid color-mix(in oklch, var(--bk-foil) 80%, transparent);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 color-mix(in oklch, var(--scrim) 55%, transparent);
+}
+
+.coverFrame::after {
+  content: '';
+  position: absolute;
+  inset: 2.2cqi;
+  border: 1px solid color-mix(in oklch, var(--bk-foil) 45%, transparent);
   border-radius: 2px;
+}
+
+/* Raised gilt: shadows the masked gold below it. */
+.gilt {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.5px color-mix(in oklch, var(--scrim) 70%, transparent))
+    drop-shadow(0 -0.5px 0 color-mix(in oklch, var(--bk-gold-hi) 60%, transparent));
+}
+
+.gilt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bk-gold);
+  -webkit-mask: var(--bk-mask) center / 100% 100% no-repeat;
+  mask: var(--bk-mask) center / 100% 100% no-repeat;
+}
+
+.giltCorners {
+  inset: var(--bk-ci);
+}
+
+.giltCorners::before {
+  -webkit-mask-image: var(--bk-gilt-tl), var(--bk-gilt-tr), var(--bk-gilt-bl), var(--bk-gilt-br), var(--bk-flor-top), var(--bk-flor-bottom);
+  mask-image: var(--bk-gilt-tl), var(--bk-gilt-tr), var(--bk-gilt-bl), var(--bk-gilt-br), var(--bk-flor-top), var(--bk-flor-bottom);
+  -webkit-mask-position: left top, right top, left bottom, right bottom, center 0.4cqi, center calc(100% - 0.4cqi);
+  mask-position: left top, right top, left bottom, right bottom, center 0.4cqi, center calc(100% - 0.4cqi);
+  -webkit-mask-size: var(--bk-cs) var(--bk-cs), var(--bk-cs) var(--bk-cs), var(--bk-cs) var(--bk-cs), var(--bk-cs) var(--bk-cs), 20cqi 6cqi, 20cqi 6cqi;
+  mask-size: var(--bk-cs) var(--bk-cs), var(--bk-cs) var(--bk-cs), var(--bk-cs) var(--bk-cs), var(--bk-cs) var(--bk-cs), 20cqi 6cqi, 20cqi 6cqi;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Cabochons set in the corner pieces, in the couple's primary. */
+.gem {
+  position: absolute;
+  width: var(--bk-gem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 34% 30%, color-mix(in oklch, var(--card) 85%, transparent) 0 9%, color-mix(in oklch, var(--primary) 70%, var(--card)) 16%, var(--primary) 45%, color-mix(in oklch, var(--primary) 45%, var(--scrim)) 100%);
   box-shadow:
-    inset 0 0 0 4px transparent,
-    inset 0 0 0 5px color-mix(in oklch, var(--bk-foil) 22%, transparent);
+    0 0 0 1px color-mix(in oklch, var(--bk-gold-lo) 80%, transparent),
+    inset 0 -1px 2px color-mix(in oklch, var(--scrim) 50%, transparent);
+  --bk-gem-at: calc(var(--bk-ci) + var(--bk-cs) * 22 / 120 - var(--bk-gem) / 2);
 }
 
-[data-side='back'] .coverFrame {
-  inset: 6% 12% 6% 6%;
+.gemTl {
+  top: var(--bk-gem-at);
+  left: var(--bk-gem-at);
 }
 
-/* The arched window, debossed into the board, with the photograph set in. */
-.coverWindow {
+.gemTr {
+  top: var(--bk-gem-at);
+  right: var(--bk-gem-at);
+}
+
+.gemBl {
+  bottom: var(--bk-gem-at);
+  left: var(--bk-gem-at);
+}
+
+.gemBr {
+  bottom: var(--bk-gem-at);
+  right: var(--bk-gem-at);
+}
+
+/* Diamond studs halfway down the rule. */
+.stud {
+  position: absolute;
+  top: 50%;
+  width: 6.4cqi;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, color-mix(in oklch, var(--bk-on-cloth) 70%, var(--ornament)) 0 18%, transparent 24%),
+    var(--bk-gold);
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--scrim) 70%, transparent),
+    inset 0 0 0 1px color-mix(in oklch, var(--bk-gold-lo) 70%, transparent);
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 1px;
+}
+
+.studLeft {
+  left: calc(var(--bk-ci) + var(--bk-cs) * 0.092);
+}
+
+.studRight {
+  left: calc(100% - var(--bk-ci) - var(--bk-cs) * 0.092);
+}
+
+/* Everything inside the rule, stacked: medallion, name plate, emblem. */
+.coverBody {
   position: relative;
-  width: 54%;
-  aspect-ratio: 4 / 5;
-  margin-left: 6%;
-  overflow: hidden;
-  border-radius: 999px 999px 3px 3px;
-  background: var(--bk-cloth-lo);
-  box-shadow:
-    0 0 0 2px var(--bk-foil),
-    0 0 0 6px var(--bk-cloth),
-    0 0 0 7px color-mix(in oklch, var(--bk-foil) 45%, transparent),
-    inset 0 3px 8px color-mix(in oklch, var(--scrim) 60%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5cqi;
+  width: 100%;
+}
+
+.celestial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqi;
+}
+
+.moon,
+.sun {
+  position: relative;
+  width: 8cqi;
+  aspect-ratio: 1;
+}
+
+.moon {
+  --bk-mask: var(--bk-moon);
+}
+
+.sun {
+  --bk-mask: var(--bk-sun);
+}
+
+/* The photograph (or monogram) in a round gilt bezel. */
+.medallion {
+  position: relative;
   display: grid;
   place-items: center;
+  width: 34cqi;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bk-cloth-lo);
+  box-shadow:
+    0 0 0 0.6cqi var(--bk-foil),
+    0 0 0 1.5cqi color-mix(in oklch, var(--bk-cloth) 90%, transparent),
+    0 0 0 1.9cqi color-mix(in oklch, var(--bk-foil) 70%, transparent),
+    0 3px 8px color-mix(in oklch, var(--scrim) 60%, transparent),
+    inset 0 2px 8px color-mix(in oklch, var(--scrim) 65%, transparent);
 }
 
 .coverPhoto {
@@ -603,60 +883,106 @@
   color: var(--bk-foil);
 }
 
+/* Gilt cartouche with a parchment plate for the names. */
+.cartouche {
+  position: relative;
+  width: 76cqi;
+  aspect-ratio: 2;
+  display: grid;
+  place-items: center;
+}
+
+.cartoucheGilt {
+  inset: 0;
+  --bk-mask: var(--bk-cartouche);
+}
+
+.namePlate {
+  position: absolute;
+  inset: 20% 11.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6cqi;
+  padding: 0 4cqi;
+  border-radius: 2px;
+  background-color: var(--bk-parchment);
+  background-image:
+    radial-gradient(60% 70% at 50% 45%, color-mix(in oklch, var(--card) 70%, transparent), transparent 80%),
+    radial-gradient(120% 140% at 50% 50%, transparent 55%, color-mix(in oklch, var(--ornament) 35%, transparent)),
+    var(--bk-grain);
+  box-shadow: inset 0 1px 4px color-mix(in oklch, var(--shadow-ink) 30%, transparent);
+}
+
+/* The cartouche draws over the name plate's edges. */
+.cartouche .cartoucheGilt {
+  z-index: 1;
+}
+
 .coverNames {
-  margin-top: 9%;
-  margin-left: 6%;
   font-family: var(--font-script);
-  font-size: 34px;
-  font-size: 10.5cqi;
-  line-height: 1.1;
-  color: var(--bk-on-cloth);
-  text-shadow:
-    0 1px 0 color-mix(in oklch, var(--scrim) 70%, transparent),
-    0 -1px 0 color-mix(in oklch, var(--bk-on-cloth) 15%, transparent);
-  white-space: nowrap;
+  font-size: 30px;
+  font-size: 7.4cqi;
+  line-height: 1.05;
+  color: var(--primary-ink);
+  text-wrap: balance;
 }
 
 .coverAmp {
-  color: var(--bk-foil);
+  color: var(--primary-ink);
+  opacity: 0.8;
 }
 
 .coverDate {
-  margin-top: 3%;
-  margin-left: 6%;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 14px;
-  font-size: 4cqi;
-  color: color-mix(in oklch, var(--bk-on-cloth) 82%, transparent);
+  font-size: 12px;
+  font-size: 3.4cqi;
+  color: var(--muted-foreground);
 }
 
-[data-side='back'] .coverNames,
-[data-side='back'] .coverDate,
-[data-side='back'] .coverWindow {
-  margin-left: 0;
-  margin-right: 6%;
+.emblem {
+  position: relative;
+  width: 17cqi;
+  aspect-ratio: 1;
+  --bk-mask: var(--bk-emblem);
 }
 
-.coverBack .coverDate {
-  margin-top: 6%;
+/* Push the stack off the spine side, away from the hinge. */
+[data-side='front'] .coverBody {
+  padding-left: 2cqi;
 }
 
+[data-side='back'] .coverBody {
+  padding-right: 2cqi;
+}
+
+/* Back cover: a monogram medallion and the year on a small plate. */
 .backMonogram {
   display: grid;
   place-items: center;
-  width: 24cqi;
+  width: 28cqi;
   aspect-ratio: 1;
   border-radius: 50%;
   font-family: var(--font-serif);
   font-size: 24px;
-  font-size: 7.5cqi;
+  font-size: 8.5cqi;
   color: var(--bk-foil);
+  background: var(--bk-cloth-lo);
   box-shadow:
-    0 0 0 1px var(--bk-foil),
-    0 0 0 5px var(--bk-cloth),
-    0 0 0 6px color-mix(in oklch, var(--bk-foil) 40%, transparent),
-    inset 0 2px 6px color-mix(in oklch, var(--scrim) 55%, transparent);
+    0 0 0 0.6cqi var(--bk-foil),
+    0 0 0 1.5cqi color-mix(in oklch, var(--bk-cloth) 90%, transparent),
+    0 0 0 1.9cqi color-mix(in oklch, var(--bk-foil) 70%, transparent),
+    inset 0 2px 8px color-mix(in oklch, var(--scrim) 65%, transparent);
+}
+
+.backYear {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  font-size: 4cqi;
+  color: color-mix(in oklch, var(--bk-on-cloth) 85%, transparent);
 }
 
 /* ── Controls ─────────────────────────────────────────────────────────── */

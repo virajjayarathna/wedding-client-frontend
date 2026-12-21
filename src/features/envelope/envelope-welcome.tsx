@@ -43,6 +43,8 @@ const LEAN = 5;
 export function EnvelopeWelcome({ guestName, names, monogram, weddingDate, onOpen, onOpened }: EnvelopeWelcomeProps) {
   preload('/templates/envelope/lace.webp', { as: 'image', fetchPriority: 'high' });
   preload('/templates/envelope/seal.webp', { as: 'image', fetchPriority: 'high' });
+  preload('/templates/envelope/letter-roses.webp', { as: 'image' });
+  preload('/templates/envelope/letter-roses-foot.webp', { as: 'image' });
 
   const reduced = useReducedMotion();
   /** Sheets are cut into strips shortly after the first paint, so the tap has nothing left to build. */
@@ -170,13 +172,18 @@ export function EnvelopeWelcome({ guestName, names, monogram, weddingDate, onOpe
 
                 {/* The booklet, last page first. */}
                 <span className={styles.booklet}>
+                  {/* The invitation itself: a lace-edged card with roses and pearls in two corners. */}
                   <span className={`${styles.page} ${styles.lastPage}`}>
+                    <span className={styles.letterLace} />
+                    <span className={styles.letterGilt} />
+                    <span className={styles.letterRoses} />
+                    <span className={styles.letterRoses} data-corner="foot" />
                     <span ref={lastPage} className={styles.lastPageCopy}>
-                      <span className={styles.pageRule} />
                       <span className={styles.pageLead}>You are invited to celebrate</span>
                       <span className={styles.pageNames}>
                         {first} <span className={styles.amp}>&amp;</span> {second}
                       </span>
+                      <span className={styles.pageDivider} />
                       <span className={styles.pageDate}>{formatLongDate(weddingDate)}</span>
                     </span>
                   </span>

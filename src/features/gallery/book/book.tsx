@@ -70,7 +70,7 @@ interface BookProps {
   copy: BookCopy;
 }
 
-const counted = (face: Face) => !isBoard(face) && face.kind !== 'blank';
+const counted = (face: Face) => !isBoard(face) && face.kind !== 'blank' && face.kind !== 'flyleaf';
 
 export default function Book({ images, copy }: BookProps) {
   const reduced = useReducedMotion() ?? false;
@@ -139,9 +139,16 @@ export default function Book({ images, copy }: BookProps) {
 
   const closedFront = turned === 0;
   const closedBack = turned === max;
-  // How much of the paper, leaving out the covers, lies on the left.
+  // Edge lines stand for the paper lying *under* the top page on each side,
+  // as a share of all the paper (covers left out). Leaves 1..papers are paper:
+  // on the right, leaf `turned` is on top and the rest lie under it; on the
+  // left, leaf `turned - 1` is on top of `turned - 2` others. Under the last
+  // page there is only the board: no edges there, or a white sheet would show
+  // through while that page turns.
   const papers = rigid.filter((r) => !r).length;
-  const read = Math.min(Math.max(turned - 1, 0), papers) / Math.max(papers, 1);
+  const share = (sheets: number) => Math.min(Math.max(sheets, 0), papers) / Math.max(papers, 1);
+  const underRight = share(papers - turned);
+  const underLeft = share(turned - 2);
 
   const status = closedFront
     ? 'Tap the cover to open'
@@ -196,7 +203,7 @@ export default function Book({ images, copy }: BookProps) {
                     key={line}
                     className={`${styles.edges} ${styles.edgesRight}`}
                     style={{ '--line': line } as React.CSSProperties}
-                    data-shown={line <= Math.ceil((1 - read) * EDGE_LINES.length) || undefined}
+                    data-shown={line <= Math.ceil(underRight * EDGE_LINES.length) || undefined}
                   />
                 ))}
               </m.div>
@@ -207,7 +214,7 @@ export default function Book({ images, copy }: BookProps) {
                       key={line}
                       className={`${styles.edges} ${styles.edgesLeft}`}
                       style={{ '--line': line } as React.CSSProperties}
-                      data-shown={line <= Math.ceil(read * EDGE_LINES.length) || undefined}
+                      data-shown={line <= Math.ceil(underLeft * EDGE_LINES.length) || undefined}
                     />
                   ))}
                 </m.div>

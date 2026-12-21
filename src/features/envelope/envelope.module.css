@@ -354,8 +354,16 @@
   box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
 }
 
+/* The invitation: warm card, lighter in the middle and toned towards the
+   lace edge, like the stationery it is modelled on. */
 .lastPage {
+  overflow: hidden;
   transform: translateZ(1px);
+  background-color: color-mix(in srgb, var(--env-paper) 88%, var(--ornament));
+  background-image:
+    var(--env-grain),
+    radial-gradient(68% 60% at 50% 48%, color-mix(in srgb, var(--card) 55%, transparent), transparent 80%),
+    radial-gradient(135% 125% at 50% 50%, transparent 46%, color-mix(in srgb, var(--ornament) 24%, transparent) 82%, color-mix(in srgb, var(--shadow-ink) 18%, transparent));
   box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--shadow-ink) 22%, transparent);
 }
 
@@ -397,16 +405,14 @@
   background-image: var(--env-grain), linear-gradient(170deg, transparent 40%, color-mix(in srgb, var(--shadow-ink) 7%, transparent));
 }
 
-.coverRule,
-.pageRule {
+.coverRule {
   position: absolute;
   inset: 5% 3.6%;
   border: 1px solid color-mix(in srgb, var(--ornament) 62%, transparent);
   border-radius: 1px;
 }
 
-.coverRule::after,
-.pageRule::after {
+.coverRule::after {
   content: '';
   position: absolute;
   inset: 3px;
@@ -421,6 +427,46 @@
   color: var(--primary-ink);
 }
 
+/* Lace round the edge (lace-letter.svg), in a deeper tone of the card. */
+.letterLace,
+.letterGilt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.letterLace {
+  background: color-mix(in srgb, var(--ornament) 34%, var(--env-paper-lo));
+  mask: url('/templates/envelope/lace-letter.svg') 0 0 / 100% 100% no-repeat;
+}
+
+/* Gilt rules and filigree (florals-letter.svg), in the couple's gold. */
+.letterGilt {
+  background: var(--env-gold);
+  mask: url('/templates/envelope/florals-letter.svg') 0 0 / 100% 100% no-repeat;
+}
+
+/* Roses and pearls (scripts/envelope-art.py), top right and bottom left. */
+.letterRoses {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 41%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: url('/templates/envelope/letter-roses.webp') right top / contain no-repeat;
+  filter: drop-shadow(calc(var(--w) * 0.002) calc(var(--w) * 0.006) calc(var(--w) * 0.006) color-mix(in srgb, var(--shadow-ink) 28%, transparent));
+}
+
+.letterRoses[data-corner='foot'] {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  background-image: url('/templates/envelope/letter-roses-foot.webp');
+  background-position: left bottom;
+}
+
 .lastPageCopy {
   position: absolute;
   inset: 0;
@@ -429,6 +475,14 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--w) * 0.012);
+}
+
+/* A gold bloom with garlands between the names and the date (florals-divider.svg). */
+.pageDivider {
+  width: 34%;
+  aspect-ratio: 1000 / 150;
+  background: var(--env-gold);
+  mask: url('/templates/envelope/florals-divider.svg') 0 0 / 100% 100% no-repeat;
 }
 
 .pageLead,

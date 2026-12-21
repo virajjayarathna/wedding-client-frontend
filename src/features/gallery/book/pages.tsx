@@ -11,7 +11,9 @@ import styles from './book.module.css';
  *  - Spread layout (≥ 768px): both sides of every leaf carry a page, so the
  *    reader sees a left and a right page at once, like an open album.
  *  - Single layout (phones): one page at a time, at the full width of the
- *    column; a turned page leaves to the left, so backs are plain paper.
+ *    column; a turned page leaves to the left, so backs are plain paper —
+ *    except the last, whose back is seen across the whole turn over the
+ *    dark back board, so it carries the couple's monogram (a flyleaf).
  */
 
 export type Face =
@@ -19,6 +21,8 @@ export type Face =
   | { kind: 'backcover' }
   | { kind: 'endpaper' }
   | { kind: 'blank' }
+  /** The last leaf of paper before the back board: a printed keepsake page, never left empty. */
+  | { kind: 'flyleaf' }
   | { kind: 'title' }
   | { kind: 'verse'; lines: string[] }
   | { kind: 'closing' }
@@ -68,13 +72,17 @@ export function buildLeaves(images: string[], spread: boolean): Leaf[] {
     // Cover first; every page after it on a leaf of its own. The back cover
     // is the board left under the stack (see Book), not a leaf.
     const cover: Face = { kind: 'cover' };
-    return [cover, ...content].map((front) => ({ front, back: { kind: front === cover ? 'endpaper' : 'blank' } }));
+    const fronts = [cover, ...content];
+    return fronts.map((front, i) => ({
+      front,
+      back: { kind: front === cover ? 'endpaper' : i === fronts.length - 1 ? 'flyleaf' : 'blank' },
+    }));
   }
 
   // Cover, the inside of the cover, the pages, the inside of the back cover
   // and the back cover, in pairs. The back cover must be the last back face.
   const faces: Face[] = [{ kind: 'cover' }, { kind: 'endpaper' }, ...content];
-  if (faces.length % 2 === 0) faces.push({ kind: 'blank' });
+  if (faces.length % 2 === 0) faces.push({ kind: 'flyleaf' });
   faces.push({ kind: 'backcover' });
   const leaves: Leaf[] = [];
   for (let i = 0; i < faces.length; i += 2) leaves.push({ front: faces[i], back: faces[i + 1] });
@@ -99,6 +107,28 @@ function Flourish({ className }: { className?: string }) {
   );
 }
 
+/** The board's tooling: hinge groove, gilt rule, corner pieces, gems and studs. */
+function CoverDecor() {
+  return (
+    <>
+      <span className={styles.coverHinge} aria-hidden="true" />
+      <span className={styles.coverFrame} aria-hidden="true" />
+      <span className={`${styles.gilt} ${styles.giltCorners}`} aria-hidden="true" />
+      <span className={`${styles.gem} ${styles.gemTl}`} aria-hidden="true" />
+      <span className={`${styles.gem} ${styles.gemTr}`} aria-hidden="true" />
+      <span className={`${styles.gem} ${styles.gemBl}`} aria-hidden="true" />
+      <span className={`${styles.gem} ${styles.gemBr}`} aria-hidden="true" />
+      <span className={`${styles.stud} ${styles.studLeft}`} aria-hidden="true" />
+      <span className={`${styles.stud} ${styles.studRight}`} aria-hidden="true" />
+    </>
+  );
+}
+
+/** Embossed floral border printed on every paper page (drawn first, under the content). */
+function PaperFrame() {
+  return <span className={styles.paperFrame} aria-hidden="true" />;
+}
+
 // ── Faces ──────────────────────────────────────────────────────────────────
 
 interface FaceProps {
@@ -115,29 +145,42 @@ export function FaceContent({ face, copy, folio, near }: FaceProps) {
     case 'cover':
       return (
         <div className={styles.cover}>
-          <span className={styles.coverHinge} />
-          <span className={styles.coverFrame} />
-          <div className={styles.coverWindow}>
-            {copy.coverSrc && near ? (
-              <MediaImage src={copy.coverSrc} alt="" fill loading="eager" sizes="(min-width: 768px) 260px, 60vw" className={styles.coverPhoto} />
-            ) : (
-              <span className={styles.coverMonogram}>{copy.monogram}</span>
-            )}
+          <CoverDecor />
+          <div className={styles.coverBody}>
+            <div className={styles.celestial} aria-hidden="true">
+              <span className={`${styles.gilt} ${styles.moon}`} />
+              <div className={styles.medallion}>
+                {copy.coverSrc && near ? (
+                  <MediaImage src={copy.coverSrc} alt="" fill loading="eager" sizes="(min-width: 768px) 180px, 36vw" className={styles.coverPhoto} />
+                ) : (
+                  <span className={styles.coverMonogram}>{copy.monogram}</span>
+                )}
+              </div>
+              <span className={`${styles.gilt} ${styles.sun}`} />
+            </div>
+            <div className={styles.cartouche}>
+              <div className={styles.namePlate}>
+                <p className={styles.coverNames}>
+                  {copy.firstName} <span className={styles.coverAmp}>&amp;</span> {copy.secondName}
+                </p>
+                {copy.dateLabel && <p className={styles.coverDate}>{copy.dateLabel}</p>}
+              </div>
+              <span className={`${styles.gilt} ${styles.cartoucheGilt}`} aria-hidden="true" />
+            </div>
+            <span className={`${styles.gilt} ${styles.emblem}`} aria-hidden="true" />
           </div>
-          <p className={styles.coverNames}>
-            {copy.firstName} <span className={styles.coverAmp}>&amp;</span> {copy.secondName}
-          </p>
-          {copy.dateLabel && <p className={styles.coverDate}>{copy.dateLabel}</p>}
         </div>
       );
 
     case 'backcover':
       return (
-        <div className={`${styles.cover} ${styles.coverBack}`}>
-          <span className={styles.coverHinge} />
-          <span className={styles.coverFrame} />
-          <span className={styles.backMonogram}>{copy.monogram}</span>
-          {copy.yearLabel && <p className={styles.coverDate}>{copy.yearLabel}</p>}
+        <div className={styles.cover}>
+          <CoverDecor />
+          <div className={styles.coverBody}>
+            <span className={styles.backMonogram}>{copy.monogram}</span>
+            {copy.yearLabel && <p className={styles.backYear}>{copy.yearLabel}</p>}
+            <span className={`${styles.gilt} ${styles.emblem}`} aria-hidden="true" />
+          </div>
         </div>
       );
 
@@ -145,11 +188,29 @@ export function FaceContent({ face, copy, folio, near }: FaceProps) {
       return <div className={styles.endpaper} />;
 
     case 'blank':
-      return <div className={styles.paper} />;
+      return (
+        <div className={styles.paper}>
+          <PaperFrame />
+        </div>
+      );
+
+    case 'flyleaf':
+      return (
+        <div className={`${styles.paper} ${styles.textPage}`}>
+          <PaperFrame />
+          <span className={styles.flyleafWreath} aria-hidden="true">
+            <span className={styles.titleMonogram}>{copy.monogram}</span>
+          </span>
+          <Flourish className={styles.flourish} />
+          <p className={styles.flyleafScript}>with love</p>
+          {copy.yearLabel && <p className={styles.titleDate}>{copy.yearLabel}</p>}
+        </div>
+      );
 
     case 'title':
       return (
         <div className={`${styles.paper} ${styles.textPage}`}>
+          <PaperFrame />
           <span className={styles.titleMonogram}>{copy.monogram}</span>
           <p className={styles.titleLead}>The story of</p>
           <p className={styles.titleNames}>
@@ -166,6 +227,7 @@ export function FaceContent({ face, copy, folio, near }: FaceProps) {
     case 'verse':
       return (
         <div className={`${styles.paper} ${styles.textPage}`}>
+          <PaperFrame />
           <Flourish className={styles.flourish} />
           <p className={styles.verse}>
             {face.lines.map((line, i) => (
@@ -183,6 +245,7 @@ export function FaceContent({ face, copy, folio, near }: FaceProps) {
     case 'closing':
       return (
         <div className={`${styles.paper} ${styles.textPage}`}>
+          <PaperFrame />
           <p className={styles.closingScript}>…and so our story continues</p>
           <Flourish className={styles.flourish} />
           <p className={styles.verse}>
@@ -199,6 +262,7 @@ export function FaceContent({ face, copy, folio, near }: FaceProps) {
     case 'plate':
       return (
         <div className={`${styles.paper} ${styles.platePage}`}>
+          <PaperFrame />
           <figure className={styles.plate}>
             {near ? (
               <MediaImage

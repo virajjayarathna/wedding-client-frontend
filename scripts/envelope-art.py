@@ -5,7 +5,7 @@ or surfaces and lit from the top of the screen, so nothing here is a stock
 photo and every piece can be re-rendered at another size.
 
     pip install numpy numba pillow
-    python scripts/envelope-art.py [lace seal marble roses petals] [--out DIR]
+    python scripts/envelope-art.py [lace seal marble roses petals letter-roses] [--out DIR]
 
 The marble and the seal are neutral greys meant for `hard-light` blending over
 a theme colour (mid grey = the colour itself). Lace and flowers are full colour.
@@ -646,12 +646,106 @@ def petals():
     save("petals", strip, (480, 160), 80)
 
 
+def pearls(S, beads, rng):
+    """Ivory pearls as an RGBA layer: lit from the top left, with a sharp
+    highlight, a soft bounce light underneath and a faint rose-gold lustre."""
+    yy, xx = np.mgrid[0:S, 0:S].astype(float)
+    rgb, a = np.zeros((S, S, 3)), np.zeros((S, S))
+    key = np.array([-0.45, -0.6, 0.66])
+    key /= np.linalg.norm(key)
+    for x, y, r in beads:
+        dx, dy = (xx - x) / r, (yy - y) / r
+        d2 = dx * dx + dy * dy
+        inside = d2 < 1
+        if not inside.any():
+            continue
+        nz = np.sqrt(np.clip(1 - d2, 0, 1))
+        diff = np.clip(dx * key[0] + dy * key[1] + nz * key[2], 0, 1)
+        spec = np.clip(dx * key[0] + dy * key[1] + nz * key[2], 0, 1) ** 38
+        bounce = np.clip(dy * 0.8 + nz * 0.2, 0, 1) ** 2 * 0.18
+        rim = (1 - nz) ** 3
+        base = np.array([0.97, 0.93, 0.86])
+        lustre = np.array([1.0, 0.86, 0.80]) * (rim * 0.25)[..., None]
+        col = base * (0.52 + 0.46 * diff)[..., None] + lustre + (bounce + spec * 0.85)[..., None]
+        cover = np.clip((1 - np.sqrt(d2)) * r * 1.2, 0, 1)
+        put = cover > a
+        rgb[put], a[put] = col[put], cover[put]
+    # A soft contact shadow under each pearl, so they sit on the paper.
+    shadow = np.zeros((S, S))
+    for x, y, r in beads:
+        shadow = np.maximum(shadow, np.clip(1 - np.hypot(xx - x - r * 0.25, yy - y - r * 0.45) / (r * 1.25), 0, 1))
+    shadow = blur(shadow, 3) * 0.35
+    return rgb, a, shadow
+
+
+def letter_roses(foot=False):
+    """The corner spray on the invitation inside the envelope: blush roses,
+    leaves and strings of pearls, in focus (the envelope's roses are not).
+    Laid out for the top-right corner, running off the top and right edges;
+    `foot` turns the layout round for the bottom-left but keeps the light
+    coming from the top left, so the two corners are lit alike."""
+    rng = np.random.default_rng(17)
+    S = 1100
+    # Positions are written for the top right; the foot spray is the same layout turned half round.
+    at = (lambda x, y: (S - x, S - y)) if foot else (lambda x, y: (x, y))
+    turn = math.pi if foot else 0.0
+    zbuf, gbuf = np.full((S, S), -1e9), np.zeros((S, S, 6))
+    P, along, age = rose_points()
+    deep, mid, pale = np.array([0.82, 0.38, 0.34]), np.array([0.96, 0.66, 0.60]), np.array([1.0, 0.89, 0.84])
+    for x, y, z, scale, tilt, spin, roll in (
+        (S - 215, 205, 60, 240, 0.5, 0.6, 0.3),
+        (S - 500, 120, -30, 165, 0.7, 2.3, -0.6),
+        (S - 140, 495, -40, 165, 0.65, 4.2, 1.1),
+        (S - 690, 52, -120, 105, 0.55, 1.3, 0.2),
+        (S - 70, 700, -120, 105, 0.6, 3.4, 0.9),
+    ):
+        m = np.clip(along * 0.75 + age * 0.45, 0, 1)[..., None]
+        col = np.where(m < 0.5, deep + (mid - deep) * m * 2, mid + (pale - mid) * (m * 2 - 1))
+        x, y = at(x, y)
+        add_surface(zbuf, gbuf, P, col, rotation(tilt, spin, roll + turn), scale, (x, y, z))
+    for ang, ln, x, y in (
+        (3.35, 210, S - 590, 205), (2.95, 170, S - 760, 120), (3.6, 150, S - 380, 270),
+        (1.75, 210, S - 265, 560), (1.35, 170, S - 120, 770), (2.2, 190, S - 330, 360),
+        (2.55, 150, S - 430, 300), (1.95, 150, S - 250, 470),
+    ):
+        L, u, v = blade_surface(ln, ln * 0.26, 0.12)
+        vein = np.exp(-((u / 0.05) ** 2)) + 0.45 * np.exp(-((np.sin(v * 26 - np.abs(u) * 5) / 0.22) ** 2))
+        green = np.array([0.34, 0.40, 0.27]) * (0.85 + 0.15 * rng.random()) + vein[..., None] * 0.06
+        x, y = at(x, y)
+        add_surface(zbuf, gbuf, L, green, rotation(0.25, 0, ang + turn - math.pi / 2), 1.0, (x, y, -230))
+    rgb, a = light_flowers(zbuf, gbuf, 0.54)
+
+    # Strings of pearls trailing out of the spray along both edges, getting smaller.
+    beads = []
+    for (x0, y0), (dx, dy), count, sway in (((S - 780, 170), (-1, 0.08), 11, 1), ((S - 250, 820), (0.06, 1), 10, -1)):
+        for k in range(count):
+            t = k / count
+            r = 21 * (1 - 0.6 * t)
+            step = 40 * (1 - 0.45 * t)
+            off = math.sin(t * 5.0) * 30 * sway
+            beads.append((x0 + dx * k * step * 1.05 + dy * off, y0 + dy * k * step * 1.05 - dx * off * 0.6, r))
+    for x, y, r in ((S - 420, 330, 15), (S - 455, 362, 11), (S - 400, 368, 9), (S - 330, 420, 14), (S - 300, 455, 10),
+                    (S - 650, 175, 12), (S - 610, 196, 9), (S - 215, 650, 12), (S - 190, 690, 9)):
+        beads.append((x, y, r))
+    beads = [(*at(x, y), r) for x, y, r in beads]
+    prgb, pa, shadow = pearls(S, beads, rng)
+
+    # Pearls under the flowers: composite pearl layer first, then the flowers over it.
+    under_a = np.clip(shadow + pa - shadow * pa, 0, 1)
+    under = (prgb * pa[..., None] + np.array([0.35, 0.22, 0.18]) * (shadow * (1 - pa))[..., None])
+    out_a = a + under_a * (1 - a)
+    out = (rgb * a[..., None] + under * (1 - a)[..., None]) / np.maximum(out_a, 1e-4)[..., None]
+    # A touch of softness only, so the edges are not jagged.
+    pre, out_a = blur(out * out_a[..., None], 1), blur(out_a, 1)
+    save("letter-roses-foot" if foot else "letter-roses", np.dstack([pre / np.maximum(out_a, 1e-3)[..., None], out_a]), (640, 640), 82)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if "--out" in args:
         i = args.index("--out")
         OUT = Path(args[i + 1])
         del args[i : i + 2]
-    every = {"lace": lace, "seal": seal, "marble": marble, "roses": roses, "petals": petals}
+    every = {"lace": lace, "seal": seal, "marble": marble, "roses": roses, "petals": petals, "letter-roses": lambda: (letter_roses(), letter_roses(foot=True))}
     for name in args or every:
         every[name]()
