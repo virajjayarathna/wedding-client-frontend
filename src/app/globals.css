@@ -178,6 +178,17 @@
     @apply border-border;
   }
 
+  /* No scrollbars anywhere on the invite: the page, the opening overlay and
+     the album all still scroll by touch, wheel and keys. A desktop gutter
+     breaks the phone-first art (and the admin's iPhone preview). */
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
