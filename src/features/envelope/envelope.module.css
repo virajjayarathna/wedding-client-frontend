@@ -12,10 +12,10 @@
  * last page, the envelope's back.
  */
 
-.overlay {
-  /* Envelope width: the whole drawing is sized from it. */
-  --w: min(100vw - 2.25rem, 34rem, 38vh * 1.42);
-  --w: min(100vw - 2.25rem, 34rem, 38svh * 1.42);
+/* The couple's colours mixed into stone, paper and gilt: shared by the
+   opening (.overlay) and the opened page laid on the same table (.setting). */
+.overlay,
+.setting {
   --env-stone: color-mix(in srgb, var(--surface) 62%, color-mix(in srgb, var(--primary-light) 74%, var(--shadow-ink)));
   --env-paper: color-mix(in srgb, var(--card) 66%, var(--envelope-paper));
   --env-paper-hi: color-mix(in srgb, var(--card) 84%, var(--envelope-paper));
@@ -30,6 +30,12 @@
     color-mix(in srgb, var(--ornament) 78%, var(--shadow-ink))
   );
   --env-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+.overlay {
+  /* Envelope width: the whole drawing is sized from it. */
+  --w: min(100vw - 2.25rem, 34rem, 38vh * 1.42);
+  --w: min(100vw - 2.25rem, 34rem, 38svh * 1.42);
 
   position: fixed;
   inset: 0;
@@ -728,6 +734,138 @@
 .petal:nth-child(14) { --x: 4%; --fall: 11s; --wait: 9s; --kind: 50%; --size: 3.4rem; filter: blur(3px); }
 .petal:nth-child(15) { --x: 55%; --fall: 16s; --wait: 11s; --kind: 100%; }
 .petal:nth-child(16) { --x: 78%; --fall: 10s; --wait: 6s; --size: 4rem; filter: blur(4px); }
+
+/* ── The opened page: the invitation left lying on the table ─────────── */
+
+/* The marble and its roses, under everything (the hero photo covers them). */
+.settingTable {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.settingTable .roses {
+  width: min(24rem, 58vw, 34vh);
+}
+
+/* Over the page, below the action bar and sheets. */
+.settingAir {
+  z-index: 30;
+}
+
+/* Over text the candlelight is only a glint, and only a few of them. */
+.settingAir .light {
+  opacity: 0.22;
+}
+
+.settingAir .light:nth-child(n + 6) {
+  display: none;
+}
+
+/* A long sheet of stationery, ruled in gold, laid over the foot of the hero. */
+.sheet {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 1.75rem, 54rem);
+  margin: -2.5rem auto 2.5rem;
+  background-color: var(--background);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--shadow-ink) 8%, transparent),
+    0 1.25rem 2.5rem -1rem color-mix(in srgb, var(--shadow-ink) 40%, transparent),
+    0 3rem 5rem -2rem color-mix(in srgb, var(--shadow-ink) 26%, transparent);
+}
+
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0.55rem;
+  z-index: 2;
+  border: 1px solid color-mix(in srgb, var(--ornament) 60%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--ornament) 34%, transparent);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+
+.sheet > :global(section),
+.sheet > :global(footer) {
+  position: relative;
+}
+
+/* A gold garland on every seam between sections. It hangs from the top of
+   the lower section, except above the album, which clips what leaves it:
+   there the section before it carries the garland on its foot instead. */
+.sheet > :global(section) + :is(:global(section), :global(footer)):not(:global(#gallery))::before,
+.sheet > :global(section):has(+ :global(#gallery))::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 2;
+  width: min(20rem, 76%);
+  aspect-ratio: 1000 / 150;
+  background: var(--env-gold);
+  mask: url('/templates/envelope/florals-divider.svg') 0 0 / 100% 100% no-repeat;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sheet > :global(section):has(+ :global(#gallery))::after {
+  top: auto;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+}
+
+/* Roses tucked under the corners of the sheet, and at two seams, hanging
+   off its edge (the page clips them at the screen) and clear of the text. */
+.sheetRose,
+.sheet > :global(#venue)::after,
+.sheet > :global(#rsvp)::after {
+  position: absolute;
+  z-index: 3;
+  aspect-ratio: 1;
+  background: url('/templates/envelope/roses.webp') center / contain no-repeat;
+  filter: drop-shadow(0 0.75rem 0.75rem color-mix(in srgb, var(--shadow-ink) 34%, transparent));
+  pointer-events: none;
+}
+
+.sheetRose {
+  width: clamp(6.5rem, 28vw, 11rem);
+}
+
+.sheetRose[data-corner='top-left'] {
+  top: 0;
+  left: 0;
+  transform: translate(-42%, -42%) rotate(-100deg);
+}
+
+.sheetRose[data-corner='top-right'] {
+  top: 0;
+  right: 0;
+  transform: translate(42%, -38%) rotate(10deg);
+}
+
+.sheetRose[data-corner='bottom-right'] {
+  bottom: 0;
+  right: 0;
+  transform: translate(40%, 35%) rotate(80deg);
+}
+
+.sheet > :global(#venue)::after,
+.sheet > :global(#rsvp)::after {
+  content: '';
+  top: 0;
+  width: clamp(5.5rem, 22vw, 9rem);
+}
+
+.sheet > :global(#venue)::after {
+  right: 0;
+  transform: translate(32%, -50%) rotate(-30deg);
+}
+
+.sheet > :global(#rsvp)::after {
+  left: 0;
+  transform: translate(-32%, -50%) rotate(150deg);
+}
 
 /* ── Keyframes ────────────────────────────────────────────────────────── */
 

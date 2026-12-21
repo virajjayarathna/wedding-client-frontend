@@ -8,7 +8,8 @@
  * The files are masks: shapes are black and their opacity is the tone. CSS
  * paints them in the couple's gold through `mask-image`, so they follow every
  * palette. Each viewBox has the true aspect ratio of the paper it lies on
- * (the pocket liner and a booklet page), so nothing is stretched.
+ * (the pocket liner, a booklet page, a divider between sections of the opened
+ * page), so nothing is stretched.
  */
 
 import { writeFileSync } from 'node:fs';
@@ -253,6 +254,24 @@ function liner() {
   return svg(W, H, body);
 }
 
+// ── A divider between sections of the opened page: a bloom with garlands ─────
+
+function divider() {
+  const [W, H] = [1000, 150];
+  const style = { leafLen: 34, stem: 3.6 };
+  const arm = vine([[548, 76], [640, 62], [740, 84], [840, 66], [920, 76]], { ...style, seed: 53 });
+  const body =
+    arm +
+    `<g transform="translate(${W} 0) scale(-1 1)">${arm}</g>` +
+    place(500, 75, Math.PI * 0.12, bud(24)) +
+    place(500, 75, Math.PI * 0.88, bud(24)) +
+    place(500, 75, -Math.PI * 0.18, leaf(40, 0.6)) +
+    place(500, 75, -Math.PI * 0.82, leaf(40, 0.6)) +
+    place(500, 75, 0, bloom(36, 0));
+  return svg(W, H, body);
+}
+
 writeFileSync(new URL('florals-page.svg', OUT), page());
 writeFileSync(new URL('florals-liner.svg', OUT), liner());
-console.log('wrote florals-page.svg, florals-liner.svg');
+writeFileSync(new URL('florals-divider.svg', OUT), divider());
+console.log('wrote florals-page.svg, florals-liner.svg, florals-divider.svg');

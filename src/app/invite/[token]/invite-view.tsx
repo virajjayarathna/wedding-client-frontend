@@ -15,6 +15,7 @@ import { CrimsonSoundButton } from '@/features/crimson/venue-and-footer';
 import { EnchantedWelcome } from '@/features/enchanted/enchanted-welcome';
 import { EnchantedTabBar } from '@/features/enchanted/tab-bar';
 import { EnvelopeWelcome } from '@/features/envelope/envelope-welcome';
+import { OpenedScene } from '@/features/envelope/scene';
 import { GardenWelcome } from '@/features/garden/garden-welcome';
 import { HeirloomWelcome } from '@/features/heirloom/heirloom-welcome';
 import { SoundButton } from '@/features/heirloom/venue-and-footer';
@@ -387,15 +388,18 @@ export function InviteView({
 
       <main inert={!envelopeOpened} aria-hidden={!envelopeOpened ? true : undefined}>
         <HeroSection wedding={wedding} onRsvp={openRsvp} opened={envelopeOpened} />
-        <InvitationCard wedding={wedding} guestName={guestName} />
-        <CountdownSection weddingDate={wedding.weddingDate} />
-        {wedding.loveStory && <StorySection story={wedding.loveStory} />}
-        <LoveStoryGallery images={wedding.galleryUrls} names={names} weddingDate={wedding.weddingDate} />
-        <VenueSection wedding={wedding} />
-        <TimelineSection timeline={wedding.timeline} />
-        <RsvpSection wedding={wedding} guest={guest} onRespond={openRsvp} />
-        <ContactSection contacts={guestContacts(guest)} />
-        <InviteFooter wedding={wedding} />
+        {/* The rest lies on the envelope's marble table, petals still falling. */}
+        <OpenedScene opened={envelopeOpened}>
+          <InvitationCard wedding={wedding} guestName={guestName} />
+          <CountdownSection weddingDate={wedding.weddingDate} />
+          {wedding.loveStory && <StorySection story={wedding.loveStory} />}
+          <LoveStoryGallery images={wedding.galleryUrls} names={names} weddingDate={wedding.weddingDate} />
+          <VenueSection wedding={wedding} />
+          <TimelineSection timeline={wedding.timeline} />
+          <RsvpSection wedding={wedding} guest={guest} onRespond={openRsvp} />
+          <ContactSection contacts={guestContacts(guest)} />
+          <InviteFooter wedding={wedding} />
+        </OpenedScene>
       </main>
 
       {envelopeOpened && (
